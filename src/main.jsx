@@ -1,0 +1,47 @@
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import App from "./App.jsx";
+import "./index.css";
+import "./App.css";
+import { BrowserRouter } from "react-router-dom";
+import { ConfigProvider } from "antd";
+
+createRoot(document.getElementById("root")).render(
+  <StrictMode>
+    <BrowserRouter>
+      <ConfigProvider
+        theme={{
+          token: {
+            fontFamily: "Roboto",
+            colorPrimary: "#4678EE",
+            borderRadius: 6,
+            colorBorder: "#b2b2b2",
+            components: {
+              Button: {
+                borderRadius: 6,
+              },
+              Input: {
+                borderRadius: 6,
+              },
+              Select: {
+                borderRadius: 6,
+              },
+              InputNumber: {
+                borderRadius: 6,
+              },
+              DatePicker: {
+                borderRadius: 6,
+              },
+              Card: {
+                borderRadius: 8,
+                colorBorder: "#b2b2b2",
+              },
+            },
+          },
+        }}
+      >
+        <App />
+      </ConfigProvider>
+    </BrowserRouter>
+  </StrictMode>
+);
