@@ -6,15 +6,13 @@ import Icon from "../../../lib/Icon";
 import { logo } from "../../../assets";
 import { Link } from "react-router-dom";
 import NotificationDrawer from "../../ui/notification";
+import { Flex } from "antd";
 
 const Header = () => {
   return (
     <div className="h-[90px] w-full flex items-center px-5">
       <div className="flex  items-center justify-between w-full">
         <div className="flex items-center gap-5">
-          <div className="w-64 h-auto flex items-center justify-center object-cover">
-            <img src={logo} alt="" className="w-full h-full object-cover" />
-          </div>
           <div className="input input-bordered flex items-center gap-2 rounded-full max-w-[300px] w-full relative">
             <input
               type="text"
@@ -40,12 +38,12 @@ const Header = () => {
           </Link>
           <div className="flex items-center gap-3 ml-5">
             <div className="h-12 w-12 rounded-full bg-cardbg"></div>
-            <div>
-              <p className="font-medium">MineSafe360</p>
+            <Flex vertical gap={3}>
+              <span className="font-medium">MineSafe360</span>
               <span className="text-sm text-[#8A8A8F]">
                 MineSafe360@mail.com
               </span>
-            </div>
+            </Flex>
           </div>
         </div>
       </div>
