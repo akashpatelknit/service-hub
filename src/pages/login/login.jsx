@@ -1,9 +1,44 @@
 import { Checkbox, Input } from "antd";
 import { Button } from "../../components/ui/button";
 import { logo } from "../../assets";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import axios from "axios";
+import setAuthToken from "../../helper/setAuthToken";
 
 const Signup = () => {
+  const navigate = useNavigate();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [username, setUsername] = useState("");
+
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    if (token) {
+      navigate("/");
+    }
+  }, []);
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    axios
+      .post("/users/login", {
+        email: email,
+        password: password,
+      })
+      .then(({ data }) => {
+        if (data.statusCode === 200) {
+          localStorage.removeItem("token");
+          localStorage.setItem("token", data.data.accessToken);
+          setAuthToken(data.data.accessToken);
+          navigate("/");
+        }
+      })
+      .catch((err) => {
+        console.error(err);
+      });
+  };
+
   return (
     <div className="min-h-screen w-full flex items-center justify-center">
       <div className="flex w-screen flex-wrap text-slate-800">
@@ -38,30 +73,26 @@ const Signup = () => {
             <p className="text-center text-3xl font-bold md:text-left md:leading-tight">
               Welcome back
             </p>
-            <p className="mt-6 text-center font-medium md:text-left">
-              Don't have an account yet?
-              <Link
-                to="/signup"
-                className="whitespace-nowrap font-semibold text-blue-700 ml-2"
+
+            <div className="flex flex-col gap-5 items-stretch pt-3 md:pt-8 w-full">
+              <Input
+                size="large"
+                placeholder="username or email"
+                onChange={(e) => setEmail(e.target.value)}
+              />
+              <Input
+                size="large"
+                placeholder="password"
+                onChange={(e) => setPassword(e.target.value)}
+              />
+              <Button
+                variant="primary"
+                className="w-full h-14 py-5"
+                onClick={handleSubmit}
               >
-                Signup here
-              </Link>
-            </p>
-            <Button variant="secondary" className="h-10">
-              Continue with Google
-            </Button>
-            <div className="relative mt-8 flex h-px place-items-center bg-gray-200">
-              <div className="absolute left-1/2 h-6 -translate-x-1/2 bg-white px-4 text-center text-sm text-gray-500 whitespace-nowrap">
-                Or use email instead
-              </div>
-            </div>
-            <form className="flex flex-col gap-5 items-stretch pt-3 md:pt-8 w-full">
-              <Input className="h-10" placeholder="username" />
-              <Input className="h-10" placeholder="*******" />
-              <Button variant="primary" className="w-full h-14 py-5">
                 Login
               </Button>
-            </form>
+            </div>
           </div>
         </div>
       </div>

@@ -34,7 +34,7 @@ const Sidebar = () => {
       children: [
         {
           key: "3",
-          to: "/kyclist",
+          to: "/kyc",
           label: "Vendor KYC",
           icon: <VscServerProcess style={{ fontSize: 16 }} />,
         },
@@ -89,11 +89,18 @@ const Sidebar = () => {
       label: "Reporting & Analysis",
       icon: <IoAnalyticsOutline style={{ fontSize: 16 }} />,
     },
+
     {
       key: "12",
       to: "/",
       label: "Profile",
       icon: <UserOutlined style={{ fontSize: 16 }} />,
+    },
+    {
+      key: "13",
+      to: "/servicecategory",
+      label: "Service Category",
+      icon: <IoAnalyticsOutline style={{ fontSize: 16 }} />,
     },
   ];
 
@@ -129,7 +136,10 @@ const Sidebar = () => {
 
   return (
     <div className="fixed w-54 min-h-screen bg-[#f9f9f9] border-r">
-      <div className="flex h-full w-full items-center flex-col justify-between min-h-screen">
+      <div className="flex h-full w-full items-center flex-col min-h-screen">
+        <div className="flex items-center justify-center w-full h-4 mt-10">
+          <img src="/logo.svg" alt="" />
+        </div>
         <Menu
           defaultSelectedKeys={["1"]}
           mode="inline"
@@ -137,6 +147,7 @@ const Sidebar = () => {
           items={menuItems}
           style={{
             height: "100%",
+            marginTop: 40,
           }}
         />
       </div>

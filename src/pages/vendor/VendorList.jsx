@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Table,
   Button,
@@ -13,11 +13,9 @@ import {
   EditOutlined,
   DeleteOutlined,
   EyeOutlined,
-  CrownOutlined,
   PlusOutlined,
 } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
-import { BiCloudDownload } from "react-icons/bi";
 import {
   DateColumn,
   PhoneNoColumn,
@@ -25,26 +23,45 @@ import {
   StatusColumn,
   VendorNameColumn,
 } from "../../components/common/Columns";
+import axios from "axios";
 
 const { RangePicker } = DatePicker;
 
 const VendorList = () => {
   const navigate = useNavigate();
+  const [loading, setLoading] = useState(false);
+  const [data, setData] = useState([]);
+  const [tableData, setTableData] = useState([]);
+  const [search, setSearch] = useState("");
 
-  const handleEdit = (record) => {
-    console.log("Edit", record);
-  };
+  useEffect(() => {
+    if (search.length > 0) {
+      const filteredData = data.filter((item) => {
+        return item.firstName.toLowerCase().includes(search.toLowerCase());
+      });
+      setTableData(filteredData);
+    } else {
+      handleGetKYCList();
+    }
+  }, [search]);
 
-  const handleDelete = (record) => {
-    console.log("Delete", record);
-  };
+  console.log("tableData", tableData);
 
-  const handleView = (record) => {
-    console.log("View", record);
-  };
-
-  const handleMakeAdmin = (record) => {
-    console.log("Make Admin", record);
+  const handleGetKYCList = () => {
+    setLoading(true);
+    axios
+      .get("/vendor")
+      .then((res) => {
+        console.log(res.data);
+        setData(res.data);
+        setTableData(res.data);
+      })
+      .catch((err) => {
+        console.log(err);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   };
 
   return (
@@ -54,7 +71,11 @@ const VendorList = () => {
         <Flex align="center" gap={8}>
           <Input.Search placeholder="Search Vendor" />
           <RangePicker />
-          <Button type="primary" icon={<PlusOutlined />}>
+          <Button
+            type="primary"
+            icon={<PlusOutlined />}
+            onClick={() => navigate("/vendor/add")}
+          >
             Add Vendor
           </Button>
         </Flex>
@@ -77,7 +98,7 @@ const VendorList = () => {
               <Flex gap={8}>
                 <Button
                   icon={<EyeOutlined />}
-                  onClick={() => navigate("/vendor/1")}
+                  onClick={() => navigate(`/vendor/${record._id}`)}
                 />
                 <Button icon={<EditOutlined />} />
                 <Button danger icon={<DeleteOutlined />} />
@@ -87,14 +108,7 @@ const VendorList = () => {
         ]}
         bordered
         size="small"
-        pagination={false}
-        dataSource={Array(5).fill({
-          key: "1",
-          profile: "",
-          vendorName: "John Doe",
-          phoneNumber: "1234567890",
-          accountStatus: "Active",
-        })}
+        dataSource={tableData}
       />
     </Card>
   );

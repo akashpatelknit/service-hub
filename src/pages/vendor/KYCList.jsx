@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Table,
   Button,
@@ -18,26 +18,51 @@ import {
 } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
 import { BiCloudDownload } from "react-icons/bi";
+import axios from "axios";
+import {
+  AddressColumn,
+  DateColumn,
+  StatusColumn,
+  VendorNameColumn,
+} from "../../components/common/Columns";
 
 const { RangePicker } = DatePicker;
 
 const VendorList = () => {
   const navigate = useNavigate();
+  const [loading, setLoading] = useState(false);
+  const [data, setData] = useState([]);
+  const [tableData, setTableData] = useState([]);
+  const [search, setSearch] = useState("");
 
-  const handleEdit = (record) => {
-    console.log("Edit", record);
-  };
+  useEffect(() => {
+    if (search.length > 0) {
+      const filteredData = data.filter((item) => {
+        return item.firstName.toLowerCase().includes(search.toLowerCase());
+      });
+      setTableData(filteredData);
+    } else {
+      handleGetKYCList();
+    }
+  }, [search]);
 
-  const handleDelete = (record) => {
-    console.log("Delete", record);
-  };
+  console.log("tableData", tableData);
 
-  const handleView = (record) => {
-    console.log("View", record);
-  };
-
-  const handleMakeAdmin = (record) => {
-    console.log("Make Admin", record);
+  const handleGetKYCList = () => {
+    setLoading(true);
+    axios
+      .get("/vendor/vendor-kyc")
+      .then((res) => {
+        console.log(res.data);
+        setData(res.data);
+        setTableData(res.data);
+      })
+      .catch((err) => {
+        console.log(err);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   };
 
   return (
@@ -48,10 +73,15 @@ const VendorList = () => {
           <Input.Search
             placeholder="Search Vendor"
             style={{ width: "250px" }}
+            onChange={(e) => setSearch(e.target.value)}
           />
           <RangePicker style={{ width: "250px" }} />
-          <Button type="primary" icon={<PlusOutlined />}>
-            Add Vendor
+          <Button
+            type="primary"
+            icon={<PlusOutlined />}
+            onClick={() => navigate("/kyc/add")}
+          >
+            Add Vendor KYC
           </Button>
         </Flex>
       }
@@ -63,9 +93,10 @@ const VendorList = () => {
           {
             title: "Profile",
             width: "5%",
-            render: () => (
+            dataIndex: "selfieImage",
+            render: (value) => (
               <img
-                src="https://zos.alipayobjects.com/rmsportal/jkjgkEfvpUPVyRjUImniVslZfWPnJuuZ.png"
+                src={value}
                 style={{
                   width: 40,
                   height: 40,
@@ -74,35 +105,28 @@ const VendorList = () => {
               />
             ),
           },
-          {
-            title: "Date & Time",
-            dataIndex: "dateTime",
-            width: "10%",
-          },
-          {
-            title: "User Name",
-            dataIndex: "vendorName",
-          },
+          DateColumn(),
+          VendorNameColumn(),
           {
             title: "Phone Number",
             dataIndex: "phoneNumber",
           },
-          {
-            title: "Account Status",
-            dataIndex: "accountStatus",
-          },
-          {
-            title: "Address",
-            dataIndex: "address",
-          },
+          StatusColumn(),
+          AddressColumn(),
           {
             title: "View",
             dataIndex: "action",
             render: (_, record) => (
-              <Button
-                icon={<EyeOutlined />}
-                onClick={() => navigate("/kyclist/1")}
-              />
+              <Flex>
+                <Button
+                  icon={<EditOutlined />}
+                  onClick={() => navigate(`/kyc/edit/${record?._id}`)}
+                />
+                <Button
+                  icon={<EyeOutlined />}
+                  onClick={() => navigate(`/kyc/${record?._id}`)}
+                />
+              </Flex>
             ),
           },
         ]}
@@ -114,16 +138,9 @@ const VendorList = () => {
         }}
         bordered
         size="small"
-        pagination={false}
-        dataSource={Array(5).fill({
-          key: "1",
-          profile: "",
-          dateTime: "12/12/2021",
-          vendorName: "John Doe",
-          phoneNumber: "1234567890",
-          accountStatus: "Active",
-          address: "Indian Institute of Technology Kanpur",
-        })}
+        // pagination={false}
+        loading={loading}
+        dataSource={tableData}
       />
     </Card>
   );

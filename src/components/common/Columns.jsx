@@ -1,6 +1,15 @@
+import dayjs from "dayjs";
+import StatusTag from "../StatusTag";
+
 const DateColumn = () => ({
   title: "Date & Time",
-  dataIndex: "date",
+  dataIndex: "createdAt",
+  render: (createdAt) => (
+    <>
+      <div>{dayjs(createdAt).format("DD-MM-YYYY")}</div>
+      <div>{dayjs(createdAt).format("hh:mm A")}</div>
+    </>
+  ),
 });
 
 const OrderNumberColumn = () => ({
@@ -21,6 +30,7 @@ const AmountColumn = () => ({
 const StatusColumn = () => ({
   title: "Status",
   dataIndex: "status",
+  render: (value) => <StatusTag status={value} />,
 });
 
 const LocationColumn = () => ({
@@ -31,9 +41,10 @@ const LocationColumn = () => ({
 const ProfileImageColumn = () => ({
   title: "Profile",
   width: "5%",
-  render: () => (
+  dataIndex: "selfieImage",
+  render: (value) => (
     <img
-      src="https://zos.alipayobjects.com/rmsportal/jkjgkEfvpUPVyRjUImniVslZfWPnJuuZ.png"
+      src={value}
       style={{
         width: 40,
         height: 40,
@@ -51,6 +62,13 @@ const PhoneNoColumn = () => ({
 const VendorNameColumn = () => ({
   title: "Vendor Name",
   dataIndex: "vendorName",
+  render: (_, record) => (
+    <>
+      {record?.firstName && <span>{record?.firstName} </span>}
+      {record?.middleName && <span>{record?.middleName} </span>}
+      {record?.lastName && <span>{record?.lastName}</span>}
+    </>
+  ),
 });
 
 const UserNameColumn = () => ({
@@ -61,6 +79,17 @@ const UserNameColumn = () => ({
 const AddressColumn = () => ({
   title: "Address",
   dataIndex: "address",
+  width: "20%",
+  render: (_, record) => (
+    <>
+      {record?.addressLine1 && <span>{record?.addressLine1} </span>}
+      {record?.addressLine2 && <span>{record?.addressLine2} </span>}
+      {record?.city && <span>{record?.city}, </span>}
+      {record?.state && <span>{record?.state}, </span>}
+      {record?.country && <span>{record?.country}, </span>}
+      {record?.zipCode && <span>{record?.zipCode} </span>}
+    </>
+  ),
 });
 
 export {

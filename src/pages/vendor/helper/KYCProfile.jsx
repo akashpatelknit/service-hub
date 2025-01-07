@@ -1,14 +1,56 @@
 import { Avatar, Button, Card, Flex, Table } from "antd";
 import TextArea from "antd/es/input/TextArea";
-import React from "react";
+import axios from "axios";
+import React, { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import StatusTag from "../../../components/StatusTag";
+import dayjs from "dayjs";
+
+import { LeftOutlined } from "@ant-design/icons";
 
 const KYCProfile = () => {
+  const params = useParams();
+  const navigate = useNavigate();
+  const [kycProfile, setKycProfile] = useState({});
+
+  useEffect(() => {
+    handleGetKycProfile();
+  }, []);
+
+  const handleGetKycProfile = () => {
+    axios.get(`/vendor/vendor-kyc/${params?.id}`).then((res) => {
+      console.log(res.data);
+      setKycProfile(res.data);
+    });
+  };
+
+  const handleApprove = () => {
+    axios
+      .post(`/vendor/vendor-kyc/update/${params?.id}`, {
+        status: "approved",
+      })
+      .then((res) => {
+        console.log(res.data);
+        handleGetKycProfile();
+      });
+  };
+
   return (
     <Flex vertical gap={16}>
-      <Card style={{ borderColor: "#d9d9d9", overflow: "hidden" }}>
+      <Button
+        icon={<LeftOutlined />}
+        className="w-fit"
+        onClick={() => navigate(-1)}
+      >
+        Back
+      </Button>
+      <Card
+        title="Vendor Profile"
+        style={{ borderColor: "#d9d9d9", overflow: "hidden" }}
+      >
         <Flex gap={50} style={{ width: "100%" }}>
           <Avatar
-            src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?fm=jpg&q=60&w=3000&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8N3x8cHJvZmlsZXxlbnwwfHwwfHx8MA%3D%3D"
+            src={kycProfile?.selfieImage}
             style={{ height: 150, width: 150 }}
             shape="square"
           />
@@ -18,39 +60,118 @@ const KYCProfile = () => {
             gap={30}
           >
             <Flex vertical gap={8}>
-              <span style={{ fontWeight: 500, minWidth: 300 }}>Name</span>
-              <span>John Doe</span>
+              <span style={{ fontWeight: 500, minWidth: 300 }}>Full Name</span>
+              <span>
+                {kycProfile?.firstName +
+                  " " +
+                  kycProfile?.middleName +
+                  " " +
+                  kycProfile?.lastName}
+              </span>
             </Flex>
             <Flex vertical gap={8}>
               <span style={{ fontWeight: 500, minWidth: 300 }}>Email</span>
-              <span>John Doe</span>
+              <span>{kycProfile?.email}</span>
             </Flex>
             <Flex vertical gap={8}>
               <span style={{ fontWeight: 500, minWidth: 300 }}>Phone</span>
-              <span>John Doe</span>
+              <span>{kycProfile?.phoneNumber}</span>
             </Flex>
             <Flex vertical gap={8}>
               <span style={{ fontWeight: 500, minWidth: 300 }}>Address</span>
-              <span>John Doe</span>
+              <span>
+                {kycProfile?.addressLine1 && (
+                  <span>{kycProfile?.addressLine1} </span>
+                )}
+                {kycProfile?.addressLine2 && (
+                  <span>{kycProfile?.addressLine2} </span>
+                )}
+                {kycProfile?.city && <span>{kycProfile?.city}, </span>}
+                {kycProfile?.state && <span>{kycProfile?.state}, </span>}
+                {kycProfile?.country && <span>{kycProfile?.country}, </span>}
+                {kycProfile?.zipCode && <span>{kycProfile?.zipCode} </span>}
+              </span>
             </Flex>
             <Flex vertical gap={8}>
               <span style={{ fontWeight: 500, minWidth: 300 }}>
                 Date of joining
               </span>
-              <span>John Doe</span>
+              <div>{dayjs(kycProfile?.createdAt).format("DD-MM-YYYY")}</div>
             </Flex>
             <Flex vertical gap={8}>
               <span style={{ fontWeight: 500, minWidth: 300 }}>Status</span>
-              <span>John Doe</span>
+              <StatusTag status={kycProfile?.status} />
             </Flex>
           </Flex>
         </Flex>
       </Card>
-      <Card style={{ borderColor: "#d9d9d9", overflow: "hidden" }}>
+      <Card
+        title="Service Details"
+        style={{ borderColor: "#d9d9d9", overflow: "hidden" }}
+      >
+        <Flex gap={50} style={{ width: "100%" }}>
+          <Avatar
+            src={kycProfile?.selfieImage}
+            style={{ height: 150, width: 150 }}
+            shape="square"
+          />
+          <Flex
+            justify="space-between"
+            style={{ width: "100%", flexWrap: "wrap" }}
+            gap={30}
+          >
+            <Flex vertical gap={8}>
+              <span style={{ fontWeight: 500, minWidth: 300 }}>
+                Service Name
+              </span>
+              <span>
+                {kycProfile?.firstName +
+                  " " +
+                  kycProfile?.middleName +
+                  " " +
+                  kycProfile?.lastName}
+              </span>
+            </Flex>
+            <Flex vertical gap={8}>
+              <span style={{ fontWeight: 500, minWidth: 300 }}>
+                Service Category
+              </span>
+              <span>{kycProfile?.email}</span>
+            </Flex>
+            <Flex vertical gap={8}>
+              <span style={{ fontWeight: 500, minWidth: 300 }}>Price</span>
+              <span>{kycProfile?.phoneNumber}</span>
+            </Flex>
+            <Flex vertical gap={8}>
+              <span style={{ fontWeight: 500, minWidth: 300 }}>Radius</span>
+              <span>{kycProfile?.phoneNumber}</span>
+            </Flex>
+            <Flex vertical gap={8}>
+              <span style={{ fontWeight: 500, minWidth: 300 }}>Address</span>
+              <span>
+                {kycProfile?.addressLine1 && (
+                  <span>{kycProfile?.addressLine1} </span>
+                )}
+                {kycProfile?.addressLine2 && (
+                  <span>{kycProfile?.addressLine2} </span>
+                )}
+                {kycProfile?.city && <span>{kycProfile?.city}, </span>}
+                {kycProfile?.state && <span>{kycProfile?.state}, </span>}
+                {kycProfile?.country && <span>{kycProfile?.country}, </span>}
+                {kycProfile?.zipCode && <span>{kycProfile?.zipCode} </span>}
+              </span>
+            </Flex>
+          </Flex>
+        </Flex>
+      </Card>
+      <Card
+        title="Documents"
+        style={{ borderColor: "#d9d9d9", overflow: "hidden" }}
+      >
         <Flex gap={50} style={{ width: "100%" }}>
           <div style={{ flex: 1 }}>
             <img
-              src="https://zos.alipayobjects.com/rmsportal/jkjgkEfvpUPVyRjUImniVslZfWPnJuuZ.png"
+              src={kycProfile?.documentImage}
               style={{
                 width: "100%",
                 height: 300,
@@ -61,7 +182,12 @@ const KYCProfile = () => {
           </div>
           <Flex vertical style={{ flex: 1 }}>
             <Flex style={{ width: "100%" }} gap={16}>
-              <Button type="primary" size="large" style={{ width: "100%" }}>
+              <Button
+                type="primary"
+                size="large"
+                style={{ width: "100%" }}
+                onClick={handleApprove}
+              >
                 Approve
               </Button>
               <Button

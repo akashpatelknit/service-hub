@@ -2,8 +2,13 @@ import { Checkbox, Input } from "antd";
 import { Button } from "../../components/ui/button";
 import { logo } from "../../assets";
 import { Link } from "react-router-dom";
+import { useState } from "react";
 
 const Signup = () => {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [username, setUsername] = useState("");
+
   return (
     <div className="min-h-screen w-full flex items-center justify-center">
       <div className="flex w-screen flex-wrap text-slate-800">
@@ -38,23 +43,6 @@ const Signup = () => {
             <p className="text-center text-3xl font-bold md:text-left md:leading-tight">
               Create your free account
             </p>
-            <p className="mt-6 text-center font-medium md:text-left">
-              Already have an account?
-              <Link
-                to="/login"
-                className="whitespace-nowrap font-semibold text-blue-700 ml-2"
-              >
-                Login here
-              </Link>
-            </p>
-            <Button variant="secondary" className="h-10">
-              Get started with Google
-            </Button>
-            <div className="relative mt-8 flex h-px place-items-center bg-gray-200">
-              <div className="absolute left-1/2 h-6 -translate-x-1/2 bg-white px-4 text-center text-sm text-gray-500 whitespace-nowrap">
-                Or use email instead
-              </div>
-            </div>
             <form className="flex flex-col gap-5 items-stretch pt-3 md:pt-8">
               <Input className="h-10" placeholder="username" />
               <Input className="h-10" placeholder="user@gmail.com" />
@@ -73,6 +61,15 @@ const Signup = () => {
                 Sign Up
               </Button>
             </form>
+            <p className="mt-6 text-center font-medium md:text-left">
+              Already have an account?
+              <Link
+                to="/login"
+                className="whitespace-nowrap font-semibold text-blue-700 ml-2"
+              >
+                Login here
+              </Link>
+            </p>
           </div>
         </div>
       </div>

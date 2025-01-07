@@ -152,7 +152,7 @@ table {
 }
 
 .ant-table-wrapper .ant-table-tbody > tr:last-of-type > td {
-  border-bottom: none !important;
+  /* border-bottom: none !important; */
 }
 
 .ant-table-wrapper .ant-table-tbody > tr > td:last-child {

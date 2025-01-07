@@ -1,7 +1,9 @@
 import { Button, Card, Flex, Table } from "antd";
 import React from "react";
+import { useNavigate } from "react-router-dom";
 
 const VendorServiceTable = () => {
+  const navigate = useNavigate();
   return (
     <Card
       title="Vendor Services"
@@ -11,7 +13,12 @@ const VendorServiceTable = () => {
       }}
       extra={
         <Flex gap={8}>
-          <Button type="primary">Add Service</Button>
+          <Button
+            type="primary"
+            onClick={() => navigate("/vendor/1/service/add")}
+          >
+            Add Service
+          </Button>
           <Button>View All </Button>
         </Flex>
       }
