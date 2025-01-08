@@ -3,6 +3,7 @@ import {
   BlockOutlined,
   CloudDownloadOutlined,
   DeleteOutlined,
+  EyeOutlined,
   ImportOutlined,
   StopOutlined,
 } from "@ant-design/icons";
@@ -22,8 +23,11 @@ import {
   StatusColumn,
   UserNameColumn,
 } from "../../components/common/Columns";
+import DeleteWithConfirmation from "../../components/DeleteWithConfirmation";
+import { useNavigate } from "react-router-dom";
 
 const Users = () => {
+  const navigate = useNavigate();
   const [selectedList, setSelectedPatient] = useState([]);
   const [selectedRowKeys, setSelectedRowKeys] = useState([]);
 
@@ -47,43 +51,18 @@ const Users = () => {
     {
       title: "Action",
       key: "action",
+      width: "15%",
       render: (_, record) => (
         <Flex gap={5}>
-          <AddUserModal type="Edit" data={record} />
-          <Popconfirm
-            title="Delete user."
-            description="Are you sure to delete user?"
-            onConfirm={confirm}
-            // onCancel={cancel}
-            okText="Yes"
-            cancelText="No"
+          <Button
+            icon={<EyeOutlined />}
+            size="small"
+            onClick={() => navigate(`/users/${record?._id}`)}
           >
-            <Button
-              icon={<DeleteOutlined />}
-              variant="outline"
-              danger
-              className="h-7 w-fit px-2 gap-1 shadow-none"
-            >
-              Delete
-            </Button>
-          </Popconfirm>
-          <Popconfirm
-            title="Delete user."
-            description="Are you sure to delete user?"
-            onConfirm={confirm}
-            // onCancel={cancel}
-            okText="Yes"
-            cancelText="No"
-          >
-            <Button
-              icon={<StopOutlined />}
-              variant="outline"
-              danger
-              className="h-7 w-fit px-2 gap-1 shadow-none"
-            >
-              Block
-            </Button>
-          </Popconfirm>
+            View
+          </Button>
+          <DeleteWithConfirmation title="User" type="Delete" />
+          <DeleteWithConfirmation title="User" type="Block" />
         </Flex>
       ),
     },
@@ -121,15 +100,13 @@ const Users = () => {
     >
       <Table
         columns={shiftSummaryColumns}
-        dataSource={usersTableData}
+        dataSource={Array(10).fill({
+          _id: 1,
+          name: "User Name",
+          email: "",
+        })}
         bordered
-        rowClassName="text-[#8F93A9] font-lexend text-[15px] rounded-3xl"
-        style={{
-          borderRadius: 0,
-          border: "none",
-        }}
         rowSelection={rowSelection}
-        className="custom-ant-table-normal"
         footer={null}
       />
     </Card>

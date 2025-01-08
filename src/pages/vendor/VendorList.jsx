@@ -24,6 +24,8 @@ import {
   VendorNameColumn,
 } from "../../components/common/Columns";
 import axios from "axios";
+import dayjs from "dayjs";
+import DateRange from "../../components/DateRange";
 
 const { RangePicker } = DatePicker;
 
@@ -33,6 +35,10 @@ const VendorList = () => {
   const [data, setData] = useState([]);
   const [tableData, setTableData] = useState([]);
   const [search, setSearch] = useState("");
+  const [dateRange, setDateRange] = useState([
+    dayjs(new Date().setHours(0, 0, 0)),
+    dayjs(new Date().setHours(23, 59, 59)),
+  ]);
 
   useEffect(() => {
     if (search.length > 0) {
@@ -43,14 +49,14 @@ const VendorList = () => {
     } else {
       handleGetKYCList();
     }
-  }, [search]);
+  }, [search, dateRange]);
 
   console.log("tableData", tableData);
 
   const handleGetKYCList = () => {
     setLoading(true);
     axios
-      .get("/vendor")
+      .get(`/vendor?gte=${dateRange[0]}&lte=${dateRange[1]}`)
       .then((res) => {
         console.log(res.data);
         setData(res.data);
@@ -69,8 +75,8 @@ const VendorList = () => {
       title="Vendor List"
       extra={
         <Flex align="center" gap={8}>
-          <Input.Search placeholder="Search Vendor" />
-          <RangePicker />
+          <Input.Search placeholder="Search Vendor" style={{ width: 300 }} />
+          <DateRange dateRange={dateRange} setDateRange={setDateRange} />
           <Button
             type="primary"
             icon={<PlusOutlined />}

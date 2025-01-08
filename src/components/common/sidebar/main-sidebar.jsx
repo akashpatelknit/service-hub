@@ -66,6 +66,12 @@ const Sidebar = () => {
       ],
     },
     {
+      key: "13",
+      to: "/products",
+      label: "Products",
+      icon: <BellOutlined style={{ fontSize: 16 }} />,
+    },
+    {
       key: "8",
       to: "/",
       label: "Notifications",
