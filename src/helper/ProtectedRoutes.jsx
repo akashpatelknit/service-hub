@@ -6,9 +6,9 @@ const ProtectedRoutes = () => {
 
   const isLoggedIn = localStorage.getItem("token");
 
-  if (!isLoggedIn) {
-    return <Navigate to="/login" />;
-  }
+  // if (!isLoggedIn) {
+  //   return <Navigate to="/login" />;
+  // }
 
   return <Outlet />;
 };
