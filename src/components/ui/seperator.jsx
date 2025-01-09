@@ -1,8 +1,8 @@
-import React from "react";
-import { cn } from "../../lib/utils";
+import React from 'react'
+import { cn } from '../../lib/utils'
 
 const Seperator = ({ className }) => {
-  return <div className={cn(className, "self-stretch border-l")}></div>;
-};
+    return <div className={cn(className, 'self-stretch border-l')}></div>
+}
 
-export default Seperator;
+export default Seperator

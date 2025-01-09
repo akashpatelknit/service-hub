@@ -1,164 +1,164 @@
-import { Link, useMatch, useResolvedPath } from "react-router-dom";
-import AlertIcon from "../../../assets/sidebar/Alert";
-import React, { useState } from "react";
-import { Menu } from "antd";
-import {
-  BellOutlined,
-  DashboardOutlined,
-  ProductOutlined,
-  ShopOutlined,
-  UnorderedListOutlined,
-  UserOutlined,
-} from "@ant-design/icons";
-import { VscServerProcess } from "react-icons/vsc";
-import { CiViewList } from "react-icons/ci";
-import { MdMiscellaneousServices } from "react-icons/md";
-import { MdOutlinePayment } from "react-icons/md";
-import { FaUsers } from "react-icons/fa";
-import { IoAnalyticsOutline } from "react-icons/io5";
+import { Link, useMatch, useResolvedPath } from 'react-router-dom'
+import AlertIcon from '../../../assets/sidebar/Alert'
+import React, { useState } from 'react'
+import { Menu } from 'antd'
+import { BellOutlined, DashboardOutlined, ProductOutlined, ShopOutlined, UnorderedListOutlined, UserOutlined } from '@ant-design/icons'
+import { VscServerProcess } from 'react-icons/vsc'
+import { CiViewList } from 'react-icons/ci'
+import { MdMiscellaneousServices } from 'react-icons/md'
+import { MdOutlinePayment } from 'react-icons/md'
+import { FaUsers } from 'react-icons/fa'
+import { IoAnalyticsOutline } from 'react-icons/io5'
 
 const Sidebar = () => {
-  const [collapsed, setCollapsed] = useState(false);
+    const [collapsed, setCollapsed] = useState(false)
 
-  const navItems = [
-    {
-      key: "1",
-      to: "/",
-      label: "Dashboard",
-      icon: <DashboardOutlined style={{ fontSize: 16 }} />,
-    },
-    {
-      key: "2",
-      label: "Vendor Management",
-      icon: <ShopOutlined style={{ fontSize: 16 }} />,
-      children: [
+    const navItems = [
         {
-          key: "3",
-          to: "/kyc",
-          label: "Vendor KYC",
-          icon: <VscServerProcess style={{ fontSize: 16 }} />,
+            key: '1',
+            to: '/',
+            label: 'Dashboard',
+            icon: <DashboardOutlined style={{ fontSize: 16 }} />
         },
         {
-          key: "4",
-          to: "/vendorlist",
-          label: "Vendor List",
-          icon: <UnorderedListOutlined style={{ fontSize: 16 }} />,
+            key: '2',
+            label: 'Vendor Management',
+            icon: <ShopOutlined style={{ fontSize: 16 }} />,
+            children: [
+                {
+                    key: '3',
+                    to: '/kyc',
+                    label: 'Vendor KYC',
+                    icon: <VscServerProcess style={{ fontSize: 16 }} />
+                },
+                {
+                    key: '4',
+                    to: '/vendorlist',
+                    label: 'Vendor List',
+                    icon: <UnorderedListOutlined style={{ fontSize: 16 }} />
+                }
+            ]
         },
-      ],
-    },
-    {
-      key: "5",
-      label: "Booking Management",
-      icon: <ProductOutlined style={{ fontSize: 16 }} />,
-      children: [
         {
-          key: "6",
-          to: "/orders",
-          icon: <ShopOutlined style={{ fontSize: 16 }} />,
-          label: "Order Management",
+            key: '5',
+            label: 'Booking Management',
+            icon: <ProductOutlined style={{ fontSize: 16 }} />,
+            children: [
+                {
+                    key: '6',
+                    to: '/orders',
+                    icon: <ShopOutlined style={{ fontSize: 16 }} />,
+                    label: 'Order Management'
+                },
+                {
+                    key: '7',
+                    to: '/servicebookings',
+                    label: 'Service Bookings',
+                    icon: <MdMiscellaneousServices style={{ fontSize: 16 }} />
+                }
+            ]
         },
         {
-          key: "7",
-          to: "/servicebookings",
-          label: "Service Bookings",
-          icon: <MdMiscellaneousServices style={{ fontSize: 16 }} />,
+            key: '13',
+            to: '/products',
+            label: 'Products',
+            icon: <BellOutlined style={{ fontSize: 16 }} />
         },
-      ],
-    },
-    {
-      key: "13",
-      to: "/products",
-      label: "Products",
-      icon: <BellOutlined style={{ fontSize: 16 }} />,
-    },
-    {
-      key: "8",
-      to: "/",
-      label: "Notifications",
-      icon: <BellOutlined style={{ fontSize: 16 }} />,
-    },
-    {
-      key: "9",
-      to: "/",
-      label: "Payment Gateway",
-      icon: <MdOutlinePayment style={{ fontSize: 16 }} />,
-    },
-    {
-      key: "10",
-      to: "/users",
-      label: "User Management",
-      icon: <FaUsers style={{ fontSize: 16 }} />,
-    },
-    {
-      key: "11",
-      to: "/",
-      label: "Reporting & Analysis",
-      icon: <IoAnalyticsOutline style={{ fontSize: 16 }} />,
-    },
+        {
+            key: '8',
+            to: '/',
+            label: 'Notifications',
+            icon: <BellOutlined style={{ fontSize: 16 }} />
+        },
+        {
+            key: '9',
+            to: '/',
+            label: 'Payment Gateway',
+            icon: <MdOutlinePayment style={{ fontSize: 16 }} />
+        },
+        {
+            key: '10',
+            to: '/users',
+            label: 'User Management',
+            icon: <FaUsers style={{ fontSize: 16 }} />
+        },
+        {
+            key: '11',
+            to: '/',
+            label: 'Reporting & Analysis',
+            icon: <IoAnalyticsOutline style={{ fontSize: 16 }} />
+        },
 
-    {
-      key: "12",
-      to: "/",
-      label: "Profile",
-      icon: <UserOutlined style={{ fontSize: 16 }} />,
-    },
-    {
-      key: "13",
-      to: "/servicecategory",
-      label: "Service Category",
-      icon: <IoAnalyticsOutline style={{ fontSize: 16 }} />,
-    },
-  ];
+        {
+            key: '12',
+            to: '/',
+            label: 'Profile',
+            icon: <UserOutlined style={{ fontSize: 16 }} />
+        },
+        {
+            key: '13',
+            to: '/servicecategory',
+            label: 'Service Category',
+            icon: <IoAnalyticsOutline style={{ fontSize: 16 }} />
+        }
+    ]
 
-  // Convert navItems to Ant Design Menu format
-  const menuItems = navItems.map((item) => {
-    if (item.children) {
-      return {
-        key: item.key,
-        label: item.label,
-        icon: item.icon,
-        children: item.children.map((child) => ({
-          key: child.key,
-          icon: child.icon,
-          label: (
-            <Link to={child.to} className="menu-link">
-              {child.label}
-            </Link>
-          ),
-        })),
-      };
-    }
+    // Convert navItems to Ant Design Menu format
+    const menuItems = navItems.map((item) => {
+        if (item.children) {
+            return {
+                key: item.key,
+                label: item.label,
+                icon: item.icon,
+                children: item.children.map((child) => ({
+                    key: child.key,
+                    icon: child.icon,
+                    label: (
+                        <Link
+                            to={child.to}
+                            className="menu-link">
+                            {child.label}
+                        </Link>
+                    )
+                }))
+            }
+        }
 
-    return {
-      key: item.key,
-      label: (
-        <Link to={item.to} className="menu-link">
-          {item.label}
-        </Link>
-      ),
-      icon: item.icon,
-    };
-  });
+        return {
+            key: item.key,
+            label: (
+                <Link
+                    to={item.to}
+                    className="menu-link">
+                    {item.label}
+                </Link>
+            ),
+            icon: item.icon
+        }
+    })
 
-  return (
-    <div className="fixed w-54 min-h-screen bg-[#f9f9f9] border-r">
-      <div className="flex h-full w-full items-center flex-col min-h-screen">
-        <div className="flex items-center justify-center w-full h-4 mt-10">
-          <img src="/logo.svg" alt="" />
+    return (
+        <div className="fixed w-54 min-h-screen bg-[#f9f9f9] border-r">
+            <div className="flex h-full w-full items-center flex-col min-h-screen">
+                <div className="flex items-center justify-center w-full h-4 mt-10">
+                    <img
+                        src="/logo.svg"
+                        alt=""
+                    />
+                </div>
+                <Menu
+                    defaultSelectedKeys={['1']}
+                    mode="inline"
+                    inlineCollapsed={collapsed}
+                    items={menuItems}
+                    style={{
+                        height: '100%',
+                        marginTop: 40
+                    }}
+                />
+            </div>
         </div>
-        <Menu
-          defaultSelectedKeys={["1"]}
-          mode="inline"
-          inlineCollapsed={collapsed}
-          items={menuItems}
-          style={{
-            height: "100%",
-            marginTop: 40,
-          }}
-        />
-      </div>
-    </div>
-  );
-};
+    )
+}
 
-export default Sidebar;
+export default Sidebar
