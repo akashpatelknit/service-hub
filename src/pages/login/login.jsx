@@ -10,7 +10,6 @@ const Signup = () => {
     const navigate = useNavigate()
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
-    const [username, setUsername] = useState('')
 
     useEffect(() => {
         const token = localStorage.getItem('token')
