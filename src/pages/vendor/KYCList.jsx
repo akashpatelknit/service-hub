@@ -4,11 +4,9 @@ import { EditOutlined, DeleteOutlined, EyeOutlined, CrownOutlined, PlusOutlined 
 import { useNavigate } from 'react-router-dom'
 import { BiCloudDownload } from 'react-icons/bi'
 import axios from 'axios'
-import { AddressColumn, DateColumn, StatusColumn, VendorNameColumn } from '../../components/common/Columns'
+import { AddressColumn, DateColumn, PhoneNoColumn, ProfileImageColumn, StatusColumn, VendorNameColumn } from '../../components/common/Columns'
 import dayjs from 'dayjs'
 import DateRange from '../../components/DateRange'
-
-const { RangePicker } = DatePicker
 
 const VendorList = () => {
     const navigate = useNavigate()
@@ -16,7 +14,7 @@ const VendorList = () => {
     const [data, setData] = useState([])
     const [tableData, setTableData] = useState([])
     const [search, setSearch] = useState('')
-    const [dateRange, setDateRange] = useState([dayjs(new Date().setHours(0, 0, 0)), dayjs(new Date().setHours(23, 59, 59))])
+    const [dateRange, setDateRange] = useState([dayjs().subtract(6, 'day').startOf('day'), dayjs().endOf('day')])
 
     useEffect(() => {
         if (search.length > 0) {
@@ -29,16 +27,13 @@ const VendorList = () => {
         }
     }, [search, dateRange])
 
-    console.log('tableData', tableData)
-
     const handleGetKYCList = () => {
         setLoading(true)
         axios
             .get(`/vendor/vendor-kyc?gte=${dateRange[0]}&lte=${dateRange[1]}`)
             .then((res) => {
-                console.log(res.data)
-                setData(res.data)
-                setTableData(res.data)
+                setData(res.data.data)
+                setTableData(res.data.data)
             })
             .catch((err) => {
                 console.log(err)
@@ -76,34 +71,17 @@ const VendorList = () => {
             style={{ borderColor: '#d9d9d9', overflow: 'hidden' }}>
             <Table
                 columns={[
-                    {
-                        title: 'Profile',
-                        width: '5%',
-                        dataIndex: 'selfieImage',
-                        render: (value) => (
-                            <img
-                                src={value}
-                                style={{
-                                    width: 40,
-                                    height: 40,
-                                    borderRadius: '50%'
-                                }}
-                            />
-                        )
-                    },
+                    ProfileImageColumn(),
                     DateColumn(),
                     VendorNameColumn(),
-                    {
-                        title: 'Phone Number',
-                        dataIndex: 'phoneNumber'
-                    },
+                    PhoneNoColumn(),
                     StatusColumn(),
                     AddressColumn(),
                     {
                         title: 'View',
                         dataIndex: 'action',
                         render: (_, record) => (
-                            <Flex>
+                            <Space size="small">
                                 <Button
                                     icon={<EditOutlined />}
                                     onClick={() => navigate(`/kyc/edit/${record?._id}`)}
@@ -112,19 +90,18 @@ const VendorList = () => {
                                     icon={<EyeOutlined />}
                                     onClick={() => navigate(`/kyc/${record?._id}`)}
                                 />
-                            </Flex>
+                            </Space>
                         )
                     }
                 ]}
-                rowSelection={{
-                    type: 'checkbox',
-                    onChange: (selectedRowKeys, selectedRows) => {
-                        console.log(selectedRowKeys, selectedRows)
-                    }
-                }}
+                // rowSelection={{
+                //     type: 'checkbox',
+                //     onChange: (selectedRowKeys, selectedRows) => {
+                //         console.log(selectedRowKeys, selectedRows)
+                //     }
+                // }}
                 bordered
                 size="small"
-                // pagination={false}
                 loading={loading}
                 dataSource={tableData}
             />

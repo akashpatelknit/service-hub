@@ -167,3 +167,27 @@ table {
 .ant-float-btn-icon {
     width: 200px;
 }
+
+.my-theme {
+    --uc-background-light: oklch(100% 0 0);
+    --uc-foreground-light: oklch(21% 0 0);
+    --uc-primary-oklch-light: 59% 0.22 264;
+    --uc-primary-light: oklch(var(--uc-primary-oklch-light));
+    --uc-primary-hover-light: oklch(var(--uc-primary-oklch-light) / 90%);
+    --uc-primary-transparent-light: oklch(var(--uc-primary-oklch-light) / 10%);
+    --uc-primary-foreground-light: oklch(100% 0 0);
+    --uc-secondary-light: oklch(21% 0 0 / 0.05);
+    --uc-secondary-hover-light: oklch(21% 0 0 / 0.08);
+    --uc-secondary-foreground-light: oklch(21% 0 0);
+    --uc-muted-light: oklch(97% 0 0);
+    --uc-muted-foreground-light: oklch(55% 0 0);
+    --uc-destructive-light: oklch(59% 0.235 28.5 / 0.05);
+    --uc-destructive-foreground-light: oklch(59% 0.235 28.5);
+    --uc-border-light: oklch(92% 0 0);
+    --uc-dialog-shadow-light: 0px 6px 20px oklch(0% 0 0 / 0.1);
+
+    /* SimpleBtn */
+    --uc-simple-btn-light: oklch(94% 0 0);
+    --uc-simple-btn-hover-light: oklch(92% 0 0);
+    --uc-simple-btn-foreground-light: oklch(20% 0 0);
+}

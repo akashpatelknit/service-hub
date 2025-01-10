@@ -17,14 +17,9 @@ const OrderNumberColumn = () => ({
     dataIndex: 'orderNumber'
 })
 
-const ProductColumn = () => ({
-    title: 'Product',
-    dataIndex: 'product'
-})
-
 const AmountColumn = () => ({
     title: 'Amount',
-    dataIndex: 'amount'
+    dataIndex: 'price'
 })
 
 const StatusColumn = () => ({
@@ -39,7 +34,6 @@ const LocationColumn = () => ({
 })
 
 const ProfileImageColumn = () => ({
-    title: 'Profile',
     width: '5%',
     dataIndex: 'selfieImage',
     render: (value) => (
@@ -92,6 +86,50 @@ const AddressColumn = () => ({
     )
 })
 
+const ProductColumn = () => ({
+    title: 'Product Name',
+    dataIndex: 'name'
+})
+
+const ProductIDColumn = () => ({
+    title: 'Product ID',
+    dataIndex: '_id'
+})
+
+const ProductCategoryColumn = (productCategory = []) => ({
+    title: 'Category',
+    dataIndex: 'category',
+    key: 'category',
+    filters: productCategory.map((category) => ({ text: category.name, value: category.name })),
+    onFilter: (value, record) => record.category.includes(value),
+    width: '20%'
+})
+
+const StockColumn = () => ({
+    title: 'Stock',
+    dataIndex: 'inventoryCount',
+    key: 'stock',
+    sorter: true,
+    width: '10%'
+})
+
+const BrandColumn = () => ({ title: 'Brand', dataIndex: 'brand', key: 'brand', width: '15%' })
+
+const ProductImageColumn = () => ({
+    width: '5%',
+    dataIndex: 'productImages',
+    render: (value) => (
+        <img
+            src={value[0]?.url}
+            style={{
+                width: 40,
+                height: 40,
+                borderRadius: '50%'
+            }}
+        />
+    )
+})
+
 export {
     AddressColumn,
     UserNameColumn,
@@ -103,5 +141,10 @@ export {
     LocationColumn,
     ProfileImageColumn,
     PhoneNoColumn,
-    VendorNameColumn
+    VendorNameColumn,
+    ProductIDColumn,
+    ProductCategoryColumn,
+    StockColumn,
+    BrandColumn,
+    ProductImageColumn
 }

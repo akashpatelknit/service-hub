@@ -1,31 +1,36 @@
-// import { Button } from "../../components/ui/button";
-import { BlockOutlined, CloudDownloadOutlined, DeleteOutlined, EyeOutlined, ImportOutlined, StopOutlined } from '@ant-design/icons'
-import CustomTag from '../../components/ui/custom-tag'
-import { usersTableData } from '../../lib/data'
+import { useEffect, useState } from 'react'
 import { Button, Card, Flex, Popconfirm, Table } from 'antd'
+
+import { useNavigate } from 'react-router-dom'
+
+import { BlockOutlined, CloudDownloadOutlined, DeleteOutlined, EyeOutlined, ImportOutlined, StopOutlined } from '@ant-design/icons'
+
 import AddUserModal from './components/add-user-modal'
-import AssignDeviceModal from './components/assign-device-modal'
-import Time from '../../components/common/time/time'
-import { useState } from 'react'
-import ViewAlert from '../../components/ui/view-alert'
 import { AddressColumn, DateColumn, PhoneNoColumn, ProfileImageColumn, StatusColumn, UserNameColumn } from '../../components/common/Columns'
 import DeleteWithConfirmation from '../../components/DeleteWithConfirmation'
-import { useNavigate } from 'react-router-dom'
+import axios from 'axios'
 
 const Users = () => {
     const navigate = useNavigate()
     const [selectedList, setSelectedPatient] = useState([])
     const [selectedRowKeys, setSelectedRowKeys] = useState([])
+    const [loading, setLoading] = useState(false)
+    const [data, setData] = useState([])
+    const [tableData, setTableData] = useState([])
 
     const onSelectChange = (newSelectedRowKeys) => {
         setSelectedRowKeys(newSelectedRowKeys)
-        setSelectedPatient(newSelectedRowKeys) // Assuming you want to store selected row keys in the state
+        setSelectedPatient(newSelectedRowKeys)
     }
 
     const rowSelection = {
         selectedRowKeys,
         onChange: onSelectChange
     }
+
+    useEffect(() => {
+        handleGetAllCustomers()
+    }, [])
 
     const shiftSummaryColumns = [
         ProfileImageColumn(),
@@ -59,6 +64,21 @@ const Users = () => {
         }
     ]
 
+    const handleGetAllCustomers = () => {
+        setLoading(true)
+        axios
+            .get('/customers')
+            .then((res) => {
+                setTableData(res.data)
+                setData(res.data)
+            })
+            .catch((err) => {
+                console.log(err)
+            })
+            .finally(() => {
+                setLoading(false)
+            })
+    }
     return (
         <Card
             title="Users"
@@ -92,14 +112,11 @@ const Users = () => {
             }>
             <Table
                 columns={shiftSummaryColumns}
-                dataSource={Array(10).fill({
-                    _id: 1,
-                    name: 'User Name',
-                    email: ''
-                })}
+                dataSource={tableData}
                 bordered
                 rowSelection={rowSelection}
                 footer={null}
+                loading={loading}
             />
         </Card>
     )

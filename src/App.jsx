@@ -21,8 +21,8 @@ import ProtectedRoutes from './helper/ProtectedRoutes'
 import ServiceCategory from './components/services/ServiceCategory'
 import Notification from './pages/notification/Notification'
 import Product from './pages/product'
-import AddProduct from './pages/product/components/AddProduct'
 import UserProfile from './pages/users/components/UserProfile'
+import AddProduct from './features/product/AddProduct'
 
 const App = () => {
     return (
@@ -113,15 +113,15 @@ const App = () => {
                             element={<Product />}
                         />
                         <Route
-                            path="/products/:id"
+                            path="/product/:id"
                             element={<Product />}
                         />
                         <Route
-                            path="/products/add/:id"
+                            path="/product/add"
                             element={<AddProduct />}
                         />
                         <Route
-                            path="/products/edit/:id"
+                            path="/product/edit/:id"
                             element={<AddProduct />}
                         />
                     </Route>

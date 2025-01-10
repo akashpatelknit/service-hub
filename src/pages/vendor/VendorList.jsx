@@ -15,7 +15,7 @@ const VendorList = () => {
     const [data, setData] = useState([])
     const [tableData, setTableData] = useState([])
     const [search, setSearch] = useState('')
-    const [dateRange, setDateRange] = useState([dayjs(new Date().setHours(0, 0, 0)), dayjs(new Date().setHours(23, 59, 59))])
+    const [dateRange, setDateRange] = useState([dayjs().subtract(6, 'day').startOf('day'), dayjs().endOf('day')])
 
     useEffect(() => {
         if (search.length > 0) {
@@ -27,8 +27,6 @@ const VendorList = () => {
             handleGetKYCList()
         }
     }, [search, dateRange])
-
-    console.log('tableData', tableData)
 
     const handleGetKYCList = () => {
         setLoading(true)
@@ -101,6 +99,7 @@ const VendorList = () => {
                 bordered
                 size="small"
                 dataSource={tableData}
+                loading={loading}
             />
         </Card>
     )

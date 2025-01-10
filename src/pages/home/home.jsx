@@ -3,76 +3,18 @@ import Stats from '../../components/home-c/stats'
 import AreaChart from '../../components/charts/AreaChart'
 import { BiCloudDownload } from 'react-icons/bi'
 import OrderTable from '../../components/tables/OrderTable'
-import { Column } from '@ant-design/charts'
 import CustomerEngagement from '../../components/charts/CustomerEngagement'
+import useStore from '../../store/store'
 
 const { RangePicker } = DatePicker
 
-const data = [
-    { month: 'Mon', type: 'Old', value: 60 },
-    { month: 'Mon', type: 'New', value: 40 },
-    { month: 'Tue', type: 'Old', value: 100 },
-    { month: 'Tue', type: 'New', value: 30 },
-    { month: 'Wed', type: 'Old', value: 80 },
-    { month: 'Wed', type: 'New', value: 40 },
-    { month: 'Thu', type: 'Old', value: 90 },
-    { month: 'Thu', type: 'New', value: 30 },
-    { month: 'Fri', type: 'Old', value: 100 },
-    { month: 'Fri', type: 'New', value: 20 },
-    { month: 'Sat', type: 'Old', value: 80 },
-    { month: 'Sat', type: 'New', value: 40 },
-    { month: 'Sun', type: 'Old', value: 90 },
-    { month: 'Sun', type: 'New', value: 30 }
-]
-
 export const HomePage = () => {
-    const config = {
-        data,
-        xField: 'month',
-        yField: 'value',
-        seriesField: 'type',
-        isStack: true,
-        columnStyle: {
-            radius: [0, 0, 0, 0],
-            width: 30
-        },
-        color: ['#FF7875', '#73D13D'],
-        legend: {
-            position: 'bottom',
-            itemName: {
-                style: {
-                    fontSize: 14,
-                    fontWeight: 400,
-                    marginTop: 15
-                }
-            },
-            marker: {
-                symbol: 'square',
-                style: {
-                    r: 5,
-                    marginTop: 15
-                }
-            }
-        },
-        yAxis: {
-            tickCount: 10,
-            max: 160, // Adjust maximum value for Y-axis
-            grid: {
-                line: {
-                    style: {
-                        lineDash: [4, 4], // Dashed lines: [dash length, gap length]
-                        stroke: 'rgba(0, 0, 0, 0.09)' // Optional: Set line color
-                    }
-                }
-            }
-        },
-        label: false
-    }
+    const store = useStore()
+    console.log(store)
     return (
         <div className="w-full flex flex-col gap-5">
+            {/* <Button onClick={() => addBear('AKash Patel', 24)}>ADd</Button> */}
             <Stats />
-            {/* <Charts /> */}
-
             <Flex gap={16}>
                 <Card
                     title={<span className="text-[#252C58] text-[16px] font-semibold">Customer Engagement</span>}
@@ -199,7 +141,6 @@ export const HomePage = () => {
                 />
             </Card>
 
-            {/* Order List Table */}
             <OrderTable />
         </div>
     )

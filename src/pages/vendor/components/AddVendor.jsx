@@ -7,6 +7,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 
 import { LeftOutlined } from '@ant-design/icons'
 import axios from 'axios'
+import useStore from '../../../store/store'
 
 const { TextArea } = Input
 const { Option } = Select
@@ -18,15 +19,13 @@ const AddVendorForm = () => {
     const [selfieImage, setSelfieImage] = useState('')
     const [documentImage, setDocumentImage] = useState('')
 
-    const [serviceCategory, setServiceCategory] = useState([])
-
     const [kycProfile, setKycProfile] = useState({})
+    const { serviceCategories } = useStore()
 
     useEffect(() => {
         if (params?.id) {
             handleGetKycProfile()
         }
-        handlegetServiceCategory()
     }, [])
 
     useEffect(() => {
@@ -44,14 +43,7 @@ const AddVendorForm = () => {
         })
     }
 
-    const handlegetServiceCategory = () => {
-        axios.get('/admin/serviceCategory').then((res) => {
-            setServiceCategory(res.data)
-        })
-    }
-
     const onFinish = (values) => {
-        console.log('Form values: ', values)
         if (params?.id) {
             axios
                 .post(`/vendor/vendor-kyc/update/${params?.id}`, {
@@ -85,8 +77,6 @@ const AddVendorForm = () => {
                     // Show error message
                 })
     }
-
-    console.log('form', form.getFieldValue('selfieImage'))
 
     return (
         <>
@@ -128,7 +118,7 @@ const AddVendorForm = () => {
                         <Form.Item
                             label="Middle Name"
                             name="fullName">
-                            <Input />
+                            <Input placeholder="Enter Middle Name" />
                         </Form.Item>
                         <Form.Item
                             label="Last Name"
@@ -143,27 +133,27 @@ const AddVendorForm = () => {
                                 { required: true, message: 'Please input the email!' },
                                 { type: 'email', message: 'Please enter a valid email!' }
                             ]}>
-                            <Input />
+                            <Input placeholder="Enter Email" />
                         </Form.Item>
                         <Form.Item
                             label="Phone Number"
                             name="phoneNumber"
                             rules={[{ required: true, message: 'Please input the email!' }]}>
-                            <Input />
+                            <Input placeholder="Enter Phone Number" />
                         </Form.Item>
 
                         <Form.Item
                             label="Username"
                             name="username"
                             rules={[{ required: true, message: 'Please input the username!' }]}>
-                            <Input />
+                            <Input placeholder="Enter Username" />
                         </Form.Item>
 
                         <Form.Item
                             label="Password"
                             name="password"
                             rules={[{ required: true, message: 'Please input the password!' }]}>
-                            <Input.Password />
+                            <Input.Password placeholder="******" />
                         </Form.Item>
 
                         <Form.Item
@@ -178,10 +168,16 @@ const AddVendorForm = () => {
                         <Form.Item
                             label="Service Category"
                             name="serviceCategory">
-                            <Select>
-                                <Option value="plumber">Plumber</Option>
-                                <Option value="electrician">Electrician</Option>
-                            </Select>
+                            <Select
+                                options={serviceCategories.map((item) => ({
+                                    value: item._id,
+                                    label: item.name
+                                }))}
+                                mode="multiple"
+                                allowClear
+                                showSearch
+                                placeholder="Select Service Category"
+                            />
                         </Form.Item>
                     </div>
                     <Divider />
@@ -217,7 +213,7 @@ const AddVendorForm = () => {
                             label="Postal Code"
                             name="postalCode"
                             rules={[{ required: true, message: 'Please input the city!' }]}>
-                            <Input placeholder="Enter Zip code" />
+                            <Input placeholder="Enter Postal code" />
                         </Form.Item>
 
                         <Form.Item
@@ -243,13 +239,16 @@ const AddVendorForm = () => {
                             label="Purpose"
                             name="purpose"
                             rules={[{ required: true, message: 'Please input the purpose!' }]}>
-                            <TextArea rows={2} />
+                            <TextArea
+                                rows={2}
+                                placeholder="Enter Purpose"
+                            />
                         </Form.Item>
                         <Form.Item
                             label="Address Type"
                             name="addressType"
                             rules={[{ required: true, message: 'Please select ' }]}>
-                            <Select>
+                            <Select placeholder="Select Address Type">
                                 <Option value="residential">Residential</Option>
                                 <Option value="commercial">Commercial</Option>
                                 <Option value="both">Both</Option>
@@ -261,13 +260,13 @@ const AddVendorForm = () => {
                     <div
                         style={{
                             display: 'grid',
-                            gridTemplateColumns: 'repeat(4, 1fr)',
+                            gridTemplateColumns: 'repeat(3, 1fr)',
                             gap: 16,
                             padding: 16
                         }}>
                         <Flex gap={16}>
                             <Image
-                                src={kycProfile?.selfieImage}
+                                src={kycProfile?.selfieImage || selfieImage}
                                 style={{
                                     width: 100,
                                     height: 100
@@ -282,16 +281,20 @@ const AddVendorForm = () => {
                                     classNameUploader="uc-light"
                                     pubkey="d1a5ecdeac2e16be4704"
                                     removeCopyright
+                                    multiple={false}
                                     onFileUploadSuccess={(fileInfo) => setSelfieImage(fileInfo.cdnUrl)}
                                 />
                             </Flex>
                         </Flex>
-                        <Flex gap={16}>
+                        <Flex gap={20}>
                             <Image
-                                src={kycProfile?.documentImage}
+                                src={kycProfile?.documentImage || documentImage}
                                 style={{
-                                    width: 100,
-                                    height: 100
+                                    width: 250,
+                                    height: 100,
+                                    borderRadius: 6,
+                                    objectFit: 'cover',
+                                    border: 'none'
                                 }}
                             />
                             <Flex
@@ -309,16 +312,12 @@ const AddVendorForm = () => {
                                         ]}
                                     />
                                 </Form.Item>
-                                <span>Document</span>
-                                <Select
-                                    placeholder="Document Type"
-                                    style={{ width: '100%' }}
-                                />
                                 <FileUploaderRegular
                                     sourceList="local, url, camera, dropbox"
                                     classNameUploader="uc-light"
                                     pubkey="d1a5ecdeac2e16be4704"
                                     removeCopyright
+                                    multiple={false}
                                     onFileUploadSuccess={(fileInfo) => setDocumentImage(fileInfo.cdnUrl)}
                                 />
                             </Flex>
@@ -328,7 +327,7 @@ const AddVendorForm = () => {
                         type="primary"
                         htmlType="submit"
                         className="ml-4 mb-4">
-                        Add Vendor
+                        {params?.id ? 'Update KYC' : 'Add Vendor KYC'}
                     </Button>
                 </Form>
             </Card>
