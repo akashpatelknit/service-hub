@@ -1,19 +1,16 @@
 import React, { useState } from 'react'
-import { Table, Button, Modal, Form, Input, Card, Flex, Divider } from 'antd'
+import { Table, Button, Modal, Form, Input, Card, Flex, Divider, Space, message } from 'antd'
+
+import { PlusOutlined } from '@ant-design/icons'
+
+import DeleteWithConfirmation from '../DeleteWithConfirmation'
+import useStore from '../../store/store'
+import axios from 'axios'
 
 const ServiceCategoryTable = () => {
-    const [categories, setCategories] = useState([
-        {
-            key: '1',
-            name: 'Plumbing Services',
-            description: 'All types of plumbing services for residential and commercial buildings.',
-            icon: 'plumbing_icon.png',
-            services: ['63f7a1c9e4b0c623f0e8c1a1', '63f7a1c9e4b0c623f0e8c1a2']
-        }
-        // Additional categories can be added here
-    ])
-
+    const { serviceCategories, fetchServiceCategories } = useStore()
     const [isModalVisible, setIsModalVisible] = useState(false)
+    const [loading, setLoading] = useState(false)
 
     const columns = [
         {
@@ -27,29 +24,25 @@ const ServiceCategoryTable = () => {
             key: 'description'
         },
         {
-            title: 'Icon',
-            dataIndex: 'icon',
-            key: 'icon',
-            render: (icon) => (
-                <img
-                    src={icon}
-                    alt="icon"
-                    style={{ width: 50 }}
-                />
+            title: 'Action',
+            render: (_, record) => (
+                <Space size="small">
+                    <Button
+                        type="primary"
+                        size="small"
+                        onClick={() => setIsModalVisible(true)}>
+                        Edit
+                    </Button>
+                    <DeleteWithConfirmation />
+                </Space>
             )
-        },
-        {
-            title: 'Services',
-            dataIndex: 'services',
-            key: 'services',
-            render: (services) => services.join(', ')
         }
     ]
 
     return (
         <div>
             <Card
-                title="Vendor Services"
+                title="Services Categories"
                 style={{ borderColor: '#d9d9d9', overflow: 'hidden' }}
                 bodyStyle={{
                     padding: 0
@@ -58,20 +51,26 @@ const ServiceCategoryTable = () => {
                     <Flex gap={8}>
                         <Button
                             type="primary"
+                            icon={<PlusOutlined />}
                             onClick={() => setIsModalVisible(true)}>
                             Add Category
                         </Button>
                     </Flex>
                 }>
                 <Table
-                    dataSource={categories}
+                    dataSource={serviceCategories}
                     columns={columns}
+                    bordered
+                    loading={loading}
                 />
             </Card>
 
             <AddCategoryModal
                 visible={isModalVisible}
+                setIsModalVisible={setIsModalVisible}
                 onCancel={() => setIsModalVisible(false)}
+                setLoading={setLoading}
+                fetchServiceCategories={fetchServiceCategories}
                 onAdd={(newCategory) => {
                     setCategories([...categories, { key: String(categories.length + 1), ...newCategory }])
                     setIsModalVisible(false)
@@ -83,14 +82,26 @@ const ServiceCategoryTable = () => {
 
 export default ServiceCategoryTable
 
-const AddCategoryModal = ({ visible, onCancel, onAdd }) => {
+const AddCategoryModal = ({ visible, onCancel, setIsModalVisible, setLoading, fetchServiceCategories }) => {
     const [form] = Form.useForm()
 
     const handleOk = () => {
         form.validateFields()
             .then((values) => {
-                form.resetFields()
-                onAdd(values)
+                setLoading(true)
+                axios
+                    .post('/admin/serviceCategory', values)
+                    .then((res) => {
+                        message.success('Category added successfully')
+                        setIsModalVisible(false)
+                        fetchServiceCategories()
+                    })
+                    .catch((err) => {
+                        message.error('Failed to add category')
+                    })
+                    .finally(() => {
+                        setLoading(false)
+                    })
             })
             .catch((info) => {
                 console.log('Validate Failed:', info)
@@ -99,7 +110,7 @@ const AddCategoryModal = ({ visible, onCancel, onAdd }) => {
 
     return (
         <Modal
-            title={<span className="text-lg px-5 font-medium">Add New Category</span>}
+            title={<span className="px-5 font-medium">Add New Category</span>}
             visible={visible}
             onOk={handleOk}
             onCancel={onCancel}
@@ -138,12 +149,6 @@ const AddCategoryModal = ({ visible, onCancel, onAdd }) => {
                     name="description"
                     label="Description"
                     rules={[{ required: true, message: 'Please input the description!' }]}>
-                    <Input />
-                </Form.Item>
-                <Form.Item
-                    name="icon"
-                    label="Icon"
-                    rules={[{ required: true, message: 'Please input the icon file name!' }]}>
                     <Input />
                 </Form.Item>
                 <Form.Item

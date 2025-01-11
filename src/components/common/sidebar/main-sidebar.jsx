@@ -62,44 +62,43 @@ const Sidebar = () => {
             key: '13',
             to: '/products',
             label: 'Products',
-            icon: <BellOutlined style={{ fontSize: 16 }} />
+            icon: <ProductOutlined style={{ fontSize: 16 }} />
         },
-        {
-            key: '8',
-            to: '/',
-            label: 'Notifications',
-            icon: <BellOutlined style={{ fontSize: 16 }} />
-        },
-        {
-            key: '9',
-            to: '/',
-            label: 'Payment Gateway',
-            icon: <MdOutlinePayment style={{ fontSize: 16 }} />
-        },
+        // {
+        //     key: '9',
+        //     to: '/',
+        //     label: 'Payment Gateway',
+        //     icon: <MdOutlinePayment style={{ fontSize: 16 }} />
+        // },
         {
             key: '10',
             to: '/users',
             label: 'User Management',
             icon: <FaUsers style={{ fontSize: 16 }} />
         },
+        // {
+        //     key: '11',
+        //     to: '/',
+        //     label: 'Reporting & Analysis',
+        //     icon: <IoAnalyticsOutline style={{ fontSize: 16 }} />
+        // },
+        // {
+        //     key: '12',
+        //     to: '/',
+        //     label: 'Profile',
+        //     icon: <UserOutlined style={{ fontSize: 16 }} />
+        // },
         {
-            key: '11',
-            to: '/',
-            label: 'Reporting & Analysis',
-            icon: <IoAnalyticsOutline style={{ fontSize: 16 }} />
-        },
-
-        {
-            key: '12',
-            to: '/',
-            label: 'Profile',
-            icon: <UserOutlined style={{ fontSize: 16 }} />
-        },
-        {
-            key: '13',
+            key: '14',
             to: '/servicecategory',
             label: 'Service Category',
             icon: <IoAnalyticsOutline style={{ fontSize: 16 }} />
+        },
+        {
+            key: '8',
+            to: '/notification',
+            label: 'Notifications',
+            icon: <BellOutlined style={{ fontSize: 16 }} />
         }
     ]
 
@@ -140,20 +139,13 @@ const Sidebar = () => {
     return (
         <div className="fixed w-54 min-h-screen bg-[#f9f9f9] border-r">
             <div className="flex h-full w-full items-center flex-col min-h-screen">
-                <div className="flex items-center justify-center w-full h-4 mt-10">
-                    <img
-                        src="/logo.svg"
-                        alt=""
-                    />
-                </div>
                 <Menu
                     defaultSelectedKeys={['1']}
                     mode="inline"
                     inlineCollapsed={collapsed}
                     items={menuItems}
                     style={{
-                        height: '100%',
-                        marginTop: 40
+                        height: '100%'
                     }}
                 />
             </div>

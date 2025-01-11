@@ -1,30 +1,40 @@
 import { Routes, Route } from 'react-router-dom'
 import { HomePage } from './pages/home/home'
-import Setting from './pages/setting/setting'
 import Users from './pages/users/user'
 import BaseLayout from './components/layout/base-layout'
 import Devices from './pages/devices/Orders'
 import Reports from './pages/reports/report'
 import RealTime from './pages/realtime/realtime'
-import Shift from './pages/shift/shift'
 import Login from './pages/login/login'
-import Signup from './pages/signup/signup'
-import AttendenceLayout from './components/layout/attendence-layout'
+
 import VendorList from './pages/vendor/VendorList'
 import KYCList from './pages/vendor/KYCList'
 import VendorProfile from './pages/vendor/components/VendorProfile'
 import KYCProfile from './pages/vendor/components/KYCProfile'
-import ProductList from './pages/vendor/components/ProductList'
 import AddVendorForm from './pages/vendor/components/AddVendor'
 import AddServiceForm from './pages/vendor/components/AddServiceForm'
 import ProtectedRoutes from './helper/ProtectedRoutes'
 import ServiceCategory from './components/services/ServiceCategory'
-import Notification from './pages/notification/Notification'
 import Product from './pages/product'
 import UserProfile from './pages/users/components/UserProfile'
 import AddProduct from './features/product/AddProduct'
+import useStore from './store/store'
+import { useEffect } from 'react'
+import Loader from './components/common/Loader'
+import { Notification } from './pages/Notification'
 
 const App = () => {
+    const { fetchServiceCategories, fetchAdmin, isAuthenticated, loading } = useStore()
+
+    useEffect(() => {
+        fetchServiceCategories()
+        fetchAdmin()
+    }, [])
+
+    if (loading) {
+        return <Loader />
+    }
+
     return (
         <>
             <Routes>

@@ -1,16 +1,13 @@
-import { Navigate, Outlet } from 'react-router-dom'
+import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import useStore from '../store/store'
-import { useEffect } from 'react'
+
+import Loader from '../components/common/Loader'
+import { useEffect, useState } from 'react'
 
 const ProtectedRoutes = () => {
-    const isLoggedIn = localStorage.getItem('token')
-    const { fetchServiceCategories } = useStore()
+    const { loading, isAuthenticated } = useStore()
 
-    useEffect(() => {
-        fetchServiceCategories()
-    }, [])
-
-    if (!isLoggedIn) {
+    if (!isAuthenticated) {
         return <Navigate to="/login" />
     }
 

@@ -12,6 +12,7 @@ axios.defaults.baseURL =
 
 axios.defaults.headers.common['x-access-token'] = `${localStorage.getItem('token') === null ? `` : `${localStorage.getItem('token')}`}`
 axios.defaults.headers.post['Content-Type'] = 'application/json'
+axios.defaults.withCredentials = true
 
 createRoot(document.getElementById('root')).render(
     <StrictMode>

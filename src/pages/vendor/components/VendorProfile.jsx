@@ -17,7 +17,7 @@ const VendorProfile = () => {
 
     useEffect(() => {
         handleGetKycProfile()
-    }, [])
+    }, [params?.id])
 
     const handleGetKycProfile = () => {
         axios.get(`/vendor/vendor-kyc/${params?.id}`).then((res) => {

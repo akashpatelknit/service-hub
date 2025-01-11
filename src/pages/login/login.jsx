@@ -5,9 +5,11 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import axios from 'axios'
 import setAuthToken from '../../helper/setAuthToken'
+import useStore from '../../store/store'
 
 const Signup = () => {
     const navigate = useNavigate()
+    const { setLoading, fetchAdmin } = useStore()
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
 
@@ -20,13 +22,21 @@ const Signup = () => {
 
     const handleSubmit = (e) => {
         e.preventDefault()
+        setLoading(true)
         axios
-            .post('/users/login', {
-                email: email,
-                password: password
-            })
+            .post(
+                '/admin-auth/login',
+                {
+                    email: email,
+                    password: password
+                },
+                {
+                    withCredentials: true
+                }
+            )
             .then(({ data }) => {
                 if (data.statusCode === 200) {
+                    fetchAdmin()
                     localStorage.removeItem('token')
                     localStorage.setItem('token', data.data.accessToken)
                     setAuthToken(data.data.accessToken)
@@ -35,6 +45,9 @@ const Signup = () => {
             })
             .catch((err) => {
                 console.error(err)
+            })
+            .finally(() => {
+                setLoading(false)
             })
     }
 

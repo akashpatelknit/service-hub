@@ -1,9 +1,9 @@
 import React, { useState } from 'react'
 import { Badge, Button, Drawer } from 'antd'
-import { FaRegBell } from 'react-icons/fa'
 import ViewAlert from './view-alert'
 import { alertData1 } from '../../lib/data'
-import { alert } from '../../assets'
+
+import { BellOutlined } from '@ant-design/icons'
 
 const NotificationDrawer = () => {
     const [open, setOpen] = useState(false)
@@ -24,28 +24,18 @@ const NotificationDrawer = () => {
                     top: 5,
                     right: 10
                 }}>
-                <div
-                    className="h-12 w-12 flex items-center justify-center bg-cardbg rounded-full border cursor-pointer"
-                    onClick={showDrawer}>
-                    <FaRegBell
-                        size={20}
-                        className="text-[#8A8A8F]"
-                    />
-                </div>
+                <Button
+                    onClick={showDrawer}
+                    size="large"
+                    icon={<BellOutlined style={{ fontSize: 18 }} />}
+                />
             </Badge>
 
             <Drawer
-                title={
-                    <div className="flex items-center gap-3 text-green-500 font-semibold text-[16px]">
-                        <img
-                            src={alert}
-                            alt=""
-                        />{' '}
-                        Alert
-                    </div>
-                }
+                title="Notifications"
                 onClose={onClose}
                 open={open}
+                extra={<Button type="text">Mark all as read</Button>}
                 width={400}>
                 <div className="customscrollbar max-h-[670px]  overflow-y-scroll">
                     <p className="w-full flex items-start justify-between whitespace-nowrap text-gray-400 mb-5 pr-2 text-xs">

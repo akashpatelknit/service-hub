@@ -4,6 +4,7 @@ import StatusTag from '../StatusTag'
 const DateColumn = () => ({
     title: 'Date & Time',
     dataIndex: 'createdAt',
+    width: '8%',
     render: (createdAt) => (
         <>
             <div>{dayjs(createdAt).format('DD-MM-YYYY')}</div>
@@ -130,6 +131,11 @@ const ProductImageColumn = () => ({
     )
 })
 
+const PaymentStatusColumn = () => ({
+    title: 'Payment Status',
+    dataIndex: 'paymentStatus'
+})
+
 export {
     AddressColumn,
     UserNameColumn,
@@ -146,5 +152,6 @@ export {
     ProductCategoryColumn,
     StockColumn,
     BrandColumn,
-    ProductImageColumn
+    ProductImageColumn,
+    PaymentStatusColumn
 }

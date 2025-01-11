@@ -1,15 +1,22 @@
-import React from 'react'
-import { Button, Card, Flex, Table, DatePicker } from 'antd'
+import React, { useState } from 'react'
+import { Button, Card, Flex, Table, DatePicker, Segmented } from 'antd'
 import { BiCloudDownload } from 'react-icons/bi'
+import { AddressColumn, DateColumn, PaymentStatusColumn, PhoneNoColumn, ProfileImageColumn } from '../common/Columns'
 const { RangePicker } = DatePicker
 const OrderTable = () => {
+    const [tableType, setTableType] = useState('Service Orders')
     return (
         <Card
-            title="Order List"
+            title="Order Details"
             extra={
                 <Flex
                     align="center"
                     gap={8}>
+                    <Segmented
+                        options={['Service Orders', 'Product Orders']}
+                        value={tableType}
+                        onChange={(value) => setTableType(value)}
+                    />
                     <RangePicker />
                     <Button icon={<BiCloudDownload />}>View All</Button>
                 </Flex>
@@ -18,42 +25,15 @@ const OrderTable = () => {
             style={{ borderColor: '#d9d9d9', overflow: 'hidden' }}>
             <Table
                 columns={[
-                    {
-                        title: 'Profile',
-                        width: '5%',
-                        render: () => (
-                            <img
-                                src="https://zos.alipayobjects.com/rmsportal/jkjgkEfvpUPVyRjUImniVslZfWPnJuuZ.png"
-                                style={{
-                                    width: 40,
-                                    height: 40,
-                                    borderRadius: 20
-                                }}
-                            />
-                        )
-                    },
-                    {
-                        title: 'Date & Time',
-                        dataIndex: 'dateTime',
-                        width: '8%'
-                    },
-
+                    ProfileImageColumn(),
+                    DateColumn(),
                     {
                         title: 'User/Agent',
                         dataIndex: 'userAgent'
                     },
-                    {
-                        title: 'Payment Status',
-                        dataIndex: 'paymentStatus'
-                    },
-                    {
-                        title: 'Phone Number',
-                        dataIndex: 'phoneNumber'
-                    },
-                    {
-                        title: 'Address',
-                        dataIndex: 'address'
-                    },
+                    PaymentStatusColumn(),
+                    PhoneNoColumn(),
+                    AddressColumn(),
                     {
                         title: 'Action',
                         dataIndex: 'action'

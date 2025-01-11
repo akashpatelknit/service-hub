@@ -15,7 +15,7 @@ const Stats = () => {
                 <span className="text-[#252C58] text-[18px] font-semibold">Overview</span>
                 <RangePicker />
             </Flex>
-            <div className="flex gap-5 items-center mt-2">{renderStatCards()}</div>
+            <div className="flex gap-4 items-center mt-2">{renderStatCards()}</div>
         </>
     )
 }
