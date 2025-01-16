@@ -1,4 +1,4 @@
-import { Routes, Route } from 'react-router-dom'
+import { Routes, Route, useNavigate } from 'react-router-dom'
 import { HomePage } from './pages/home/home'
 import Users from './pages/users/user'
 import BaseLayout from './components/layout/base-layout'
@@ -24,7 +24,16 @@ import Loader from './components/common/Loader'
 import { Notification } from './pages/Notification'
 
 const App = () => {
+    const navigate = useNavigate()
     const { fetchServiceCategories, fetchAdmin, isAuthenticated, loading } = useStore()
+
+    useEffect(() => {
+        if (isAuthenticated) {
+            navigate('/')
+        } else {
+            navigate('/login')
+        }
+    }, [isAuthenticated])
 
     useEffect(() => {
         fetchServiceCategories()

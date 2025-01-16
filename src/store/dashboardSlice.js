@@ -13,23 +13,41 @@ export const dashboardSlice = (set) => ({
     setLoading: (value) => {
         set({ loading: value })
     },
+    handleUnauthenticated: () => {
+        localStorage.removeItem('current_user')
+        delete axios.defaults.headers.common['x-access-token']
+        set({ isAuthenticated: false, loading: false })
+    },
     fetchAdmin: async () => {
         set({ loading: true })
         try {
             const response = await axios.get('/admin-auth/current-user')
             const data = response.data
+            console.log('Data', data)
+
             if (data.statusCode === 200) {
-                console.log('data', data.data)
                 localStorage.setItem('current_user', data?.data?._id)
                 set({ isAuthenticated: true, admin: data, loading: false })
             } else {
-                localStorage.removeItem('current_user')
-                axios.defaults.headers.common['x-access-token'] = null
-                set({ isAuthenticated: false, loading: false })
+                handleUnauthenticated(data.statusCode)
             }
         } catch (error) {
-            console.error(error)
-            set({ isAuthenticated: false, loading: false })
+            if (error.response && error.response.status === 401) {
+                try {
+                    const res = await axios.get('/admin-auth/refresh-token')
+                    if (res.data.statusCode === 200) {
+                        set({ isAuthenticated: true, loading: false })
+                    } else {
+                        handleUnauthenticated(res.data.statusCode)
+                    }
+                } catch (refreshError) {
+                    console.error('Refresh token error', refreshError)
+                    handleUnauthenticated()
+                }
+            } else {
+                console.error('Error fetching admin', error)
+                set({ isAuthenticated: false, loading: false })
+            }
         }
     }
 })
