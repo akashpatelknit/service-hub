@@ -10,7 +10,6 @@ import axios from 'axios'
 axios.defaults.baseURL =
     import.meta.env.VITE_APP_ENVIRONMENT === 'development' ? import.meta.env.VITE_APP_LOCALHOST_BASE_URL : import.meta.env.VITE_APP_BASE_URL
 
-axios.defaults.headers.common['x-access-token'] = `${localStorage.getItem('token') === null ? `` : `${localStorage.getItem('token')}`}`
 axios.defaults.headers.post['Content-Type'] = 'application/json'
 axios.defaults.withCredentials = true
 
