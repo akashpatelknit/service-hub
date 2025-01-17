@@ -48,6 +48,8 @@ export const dashboardSlice = (set) => ({
                 console.error('Error fetching admin', error)
                 set({ isAuthenticated: false, loading: false })
             }
+        } finally {
+            set({ loading: false })
         }
     }
 })
