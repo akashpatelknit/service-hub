@@ -37,13 +37,14 @@ const Header = () => {
                 console.log(err)
             })
     }
+
     const handdleLogout = () => {
         setLoading(true)
         axios
             .get('/admin-auth/logout', { withCredentials: true })
             .then((res) => {
-                localStorage.removeItem('token')
-                fetchAdmin()
+                localStorage.removeItem('accessToken')
+                window.location.href = '/login'
                 message.success('Logout Successfully')
             })
             .catch((err) => {

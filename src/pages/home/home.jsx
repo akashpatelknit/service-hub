@@ -10,7 +10,6 @@ const { RangePicker } = DatePicker
 
 export const HomePage = () => {
     const store = useStore()
-    console.log(store)
     return (
         <div className="w-full flex flex-col gap-4">
             {/* <Button onClick={() => addBear('AKash Patel', 24)}>ADd</Button> */}

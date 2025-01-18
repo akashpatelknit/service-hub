@@ -7,9 +7,9 @@ import { useEffect, useState } from 'react'
 const ProtectedRoutes = () => {
     const { loading, isAuthenticated } = useStore()
 
-    if (!isAuthenticated) {
-        return <Navigate to="/login" />
-    }
+    // if (!isAuthenticated) {
+    //     return <Navigate to="/login" />
+    // }
 
     return <Outlet />
 }

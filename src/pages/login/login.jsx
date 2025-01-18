@@ -13,13 +13,6 @@ const Signup = () => {
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
 
-    useEffect(() => {
-        const token = localStorage.getItem('token')
-        if (token) {
-            navigate('/')
-        }
-    }, [])
-
     const handleSubmit = (e) => {
         e.preventDefault()
         setLoading(true)
@@ -36,10 +29,9 @@ const Signup = () => {
             )
             .then(({ data }) => {
                 if (data.statusCode === 200) {
-                    fetchAdmin()
-                    localStorage.removeItem('token')
-                    localStorage.setItem('token', data.data.accessToken)
-                    setAuthToken(data.data.accessToken)
+                    // fetchAdmin()
+                    localStorage.removeItem('accessToken')
+                    localStorage.setItem('accessToken', data.data.accessToken)
                     navigate('/')
                 }
             })

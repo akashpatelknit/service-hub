@@ -1,14 +1,12 @@
 import React, { useEffect, useState } from 'react'
-import { Table, Button, DatePicker, Popover, Space, Card, Flex, Input, Popconfirm } from 'antd'
-import { EditOutlined, DeleteOutlined, EyeOutlined, PlusOutlined, SendOutlined } from '@ant-design/icons'
+import { Table, Button, Space, Card, Flex, Input, Popconfirm } from 'antd'
+import { DeleteOutlined, SendOutlined } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
-import axios from 'axios'
 import dayjs from 'dayjs'
 import DateRange from '../DateRange'
 import AddNotificationModal from '../../features/notification/modules/AddNotificationModal'
 import { DateColumn } from '../common/Columns'
-
-const { RangePicker } = DatePicker
+import api from '../../services/apiServices'
 
 const NotificationTable = ({ column }) => {
     const navigate = useNavigate()
@@ -24,8 +22,9 @@ const NotificationTable = ({ column }) => {
     const handleGetNotification = async () => {
         setLoading(true)
         try {
-            const res = await axios.get('/admin/notification')
-            setTableData(res.data)
+            api.get('/admin/notification').then(({ data }) => {
+                setTableData(data)
+            })
         } catch (error) {
             console.log(error)
         } finally {

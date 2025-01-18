@@ -1,4 +1,4 @@
-import { Routes, Route, useNavigate } from 'react-router-dom'
+import { BrowserRouter as Router, Routes, Route, useNavigate } from 'react-router-dom'
 import { HomePage } from './pages/home/home'
 import Users from './pages/users/user'
 import BaseLayout from './components/layout/base-layout'
@@ -22,23 +22,24 @@ import useStore from './store/store'
 import { useEffect } from 'react'
 import Loader from './components/common/Loader'
 import { Notification } from './pages/Notification'
+import RouteChangeHandler from './lib/RouteChangeHandler'
 
 const App = () => {
     const navigate = useNavigate()
     const { fetchServiceCategories, fetchAdmin, isAuthenticated, loading } = useStore()
 
-    useEffect(() => {
-        if (isAuthenticated) {
-            navigate('/')
-        } else {
-            navigate('/login')
-        }
-    }, [isAuthenticated])
+    // useEffect(() => {
+    //     if (isAuthenticated) {
+    //         navigate('/')
+    //     } else {
+    //         navigate('/login')
+    //     }
+    // }, [isAuthenticated])
 
-    useEffect(() => {
-        fetchServiceCategories()
-        fetchAdmin()
-    }, [])
+    // useEffect(() => {
+    //     fetchServiceCategories()
+    //     fetchAdmin()
+    // }, [])
 
     if (loading) {
         return <Loader />
@@ -46,6 +47,7 @@ const App = () => {
 
     return (
         <>
+            <RouteChangeHandler />
             <Routes>
                 <Route
                     path="/login"
