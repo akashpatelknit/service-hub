@@ -26,20 +26,11 @@ import RouteChangeHandler from './lib/RouteChangeHandler'
 
 const App = () => {
     const navigate = useNavigate()
-    const { fetchServiceCategories, fetchAdmin, isAuthenticated, loading } = useStore()
+    const { fetchAdmin, loading } = useStore()
 
-    // useEffect(() => {
-    //     if (isAuthenticated) {
-    //         navigate('/')
-    //     } else {
-    //         navigate('/login')
-    //     }
-    // }, [isAuthenticated])
-
-    // useEffect(() => {
-    //     fetchServiceCategories()
-    //     fetchAdmin()
-    // }, [])
+    useEffect(() => {
+        fetchAdmin()
+    }, [])
 
     if (loading) {
         return <Loader />

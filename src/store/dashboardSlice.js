@@ -1,17 +1,15 @@
-import axios from 'axios'
-import api from '../services/apiServices'
+import { fetchServiceCategories } from '../services/api'
 
 export const dashboardSlice = (set) => ({
     serviceCategories: [],
     isAuthenticated: false,
     admin: {},
     loading: false,
-    fetchServiceCategories: async () => {
-        const data = await api.get('/admin/serviceCategory')
-        set({ serviceCategories: data })
-    },
     setLoading: (value) => {
         set({ loading: value })
     },
-    fetchAdmin: async () => {}
+    fetchAdmin: async () => {
+        const data = await fetchServiceCategories()
+        set({ serviceCategories: data })
+    }
 })

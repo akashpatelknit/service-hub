@@ -54,8 +54,8 @@ const PhoneNoColumn = () => ({
     dataIndex: 'phoneNumber'
 })
 
-const VendorNameColumn = () => ({
-    title: 'Vendor Name',
+const VendorNameColumn = (title = 'Vendor Name') => ({
+    title: `${title}`,
     dataIndex: 'vendorName',
     render: (_, record) => (
         <>
@@ -136,6 +136,11 @@ const PaymentStatusColumn = () => ({
     dataIndex: 'paymentStatus'
 })
 
+const CommonColumns = (title, dataIndex) => ({
+    title,
+    dataIndex
+})
+
 export {
     AddressColumn,
     UserNameColumn,
@@ -153,5 +158,6 @@ export {
     StockColumn,
     BrandColumn,
     ProductImageColumn,
-    PaymentStatusColumn
+    PaymentStatusColumn,
+    CommonColumns
 }

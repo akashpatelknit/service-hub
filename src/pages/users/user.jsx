@@ -6,9 +6,19 @@ import { useNavigate } from 'react-router-dom'
 import { BlockOutlined, CloudDownloadOutlined, DeleteOutlined, EyeOutlined, ImportOutlined, StopOutlined } from '@ant-design/icons'
 
 import AddUserModal from './components/add-user-modal'
-import { AddressColumn, DateColumn, PhoneNoColumn, ProfileImageColumn, StatusColumn, UserNameColumn } from '../../components/common/Columns'
+import {
+    AddressColumn,
+    CommonColumns,
+    DateColumn,
+    PhoneNoColumn,
+    ProfileImageColumn,
+    StatusColumn,
+    UserNameColumn,
+    VendorNameColumn
+} from '../../components/common/Columns'
 import DeleteWithConfirmation from '../../components/DeleteWithConfirmation'
 import axios from 'axios'
+import api from '../../services/apiServices'
 
 const Users = () => {
     const navigate = useNavigate()
@@ -34,8 +44,9 @@ const Users = () => {
 
     const shiftSummaryColumns = [
         ProfileImageColumn(),
-        DateColumn(),
+        { ...DateColumn(), width: '10%' },
         UserNameColumn(),
+        VendorNameColumn('Full Name'),
         PhoneNoColumn(),
         StatusColumn(),
         AddressColumn(),
@@ -66,8 +77,7 @@ const Users = () => {
 
     const handleGetAllCustomers = () => {
         setLoading(true)
-        axios
-            .get('/customers')
+        api.get('/admin/users')
             .then((res) => {
                 setTableData(res.data)
                 setData(res.data)

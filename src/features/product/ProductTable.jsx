@@ -14,8 +14,8 @@ import {
 import useStore from '../../store/store'
 import DeleteWithConfirmation from '../../components/DeleteWithConfirmation'
 import { useNavigate } from 'react-router-dom'
-import axios from 'axios'
 import DateRange from '../../components/DateRange'
+import api from '../../services/apiServices'
 
 const ProductTable = () => {
     const navigate = useNavigate()
@@ -29,13 +29,14 @@ const ProductTable = () => {
         handleGetAllProducts()
     }, [])
 
+    console.log('tableData', tableData)
+
     const handleGetAllProducts = () => {
         setLoading(true)
-        axios
-            .get('/products')
+        api.get('/products')
             .then((res) => {
-                setTableData(res.data)
-                setData(res.data)
+                setTableData(res.data.data)
+                setData(res.data.data)
             })
             .catch((err) => {
                 console.error('Error fetching products: ', err)

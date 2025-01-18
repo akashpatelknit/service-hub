@@ -2,7 +2,7 @@ import React from 'react'
 import Icon from '../../lib/Icon'
 import { Button, Card, Flex, DatePicker } from 'antd'
 
-import { AlertOutlined, BellOutlined, CloudDownloadOutlined, DeleteOutlined, DollarOutlined } from '@ant-design/icons'
+import { CircleDollarSign, LayoutList, PackageSearch, Store } from 'lucide-react'
 
 const { RangePicker } = DatePicker
 
@@ -25,22 +25,22 @@ const renderStatCards = () => {
         {
             title: 'Total Earnings',
             color: '#1DA100',
-            iconType: <DollarOutlined style={{ fontSize: 20 }} />
+            iconType: <CircleDollarSign />
         },
         {
             title: 'Daily Orders',
-            iconType: <DeleteOutlined className="text-lg" />,
+            iconType: <PackageSearch />,
             color: '#FF0000'
         },
         {
             title: 'Total Products',
             color: '#252C58',
-            iconType: <BellOutlined className="text-lg" />
+            iconType: <LayoutList />
         },
         {
             title: 'All Vendors',
             color: '#252C58',
-            iconType: <AlertOutlined className="text-lg" />
+            iconType: <Store />
         }
     ]
 
