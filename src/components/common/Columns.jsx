@@ -1,5 +1,6 @@
 import dayjs from 'dayjs'
 import StatusTag from '../StatusTag'
+import { Flex } from 'antd'
 
 const DateColumn = () => ({
     title: 'Date & Time',
@@ -23,10 +24,10 @@ const AmountColumn = () => ({
     dataIndex: 'price'
 })
 
-const StatusColumn = () => ({
-    title: 'Status',
-    dataIndex: 'status',
-    render: (value) => <StatusTag status={value} />
+const StatusColumn = (title = 'Status', dataIndex = 'status') => ({
+    title: `${title}`,
+    dataIndex: `${dataIndex}`
+    // render: (value) => <StatusTag status={value} />
 })
 
 const LocationColumn = () => ({
@@ -60,8 +61,16 @@ const VendorNameColumn = (title = 'Vendor Name') => ({
     render: (_, record) => (
         <>
             {record?.firstName && <span>{record?.firstName} </span>}
-            {record?.middleName && <span>{record?.middleName} </span>}
+            {record?.middleName != undefined && <span>{record?.middleName} </span>}
             {record?.lastName && <span>{record?.lastName}</span>}
+            <Flex gap={5}>
+                {record?.email && <span>{record?.email}</span>}
+                <StatusTag status={record?.isEmailVerified ? 'verified' : 'unverified'} />
+            </Flex>
+            <Flex gap={5}>
+                {record?.phoneNumber && <span>{record?.phoneNumber}</span>}
+                <StatusTag status={record?.isMobileVerified ? 'verified' : 'unverified'} />
+            </Flex>
         </>
     )
 })
@@ -75,14 +84,14 @@ const AddressColumn = () => ({
     title: 'Address',
     dataIndex: 'address',
     width: '20%',
-    render: (_, record) => (
+    render: (_, { address }) => (
         <>
-            {record?.addressLine1 && <span>{record?.addressLine1} </span>}
-            {record?.addressLine2 && <span>{record?.addressLine2} </span>}
-            {record?.city && <span>{record?.city}, </span>}
-            {record?.state && <span>{record?.state}, </span>}
-            {record?.country && <span>{record?.country}, </span>}
-            {record?.zipCode && <span>{record?.zipCode} </span>}
+            {address?.line1 && <span>{address?.line1} </span>}
+            {address?.line2 && <span>{address?.line2} </span>}
+            {address?.city && <span>{address?.city}, </span>}
+            {address?.state && <span>{address?.state}, </span>}
+            {address?.country && <span>{address?.country}, </span>}
+            {address?.postal && <span>{address?.postalCode} </span>}
         </>
     )
 })

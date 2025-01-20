@@ -34,13 +34,7 @@ const VendorProductTable = () => {
                     }
                 ]}
                 bordered
-                dataSource={Array(5).fill({
-                    key: '1',
-                    profile: '',
-                    name: 'John Doe',
-                    service: 'Service Name',
-                    price: 'Location'
-                })}
+                dataSource={[]}
                 pagination={false}
             />
         </Card>

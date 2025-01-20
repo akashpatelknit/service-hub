@@ -15,7 +15,7 @@ const VendorServiceTable = () => {
                 <Flex gap={8}>
                     <Button
                         type="primary"
-                        onClick={() => navigate('/vendor/1/service/add')}>
+                        onClick={() => navigate('/service/add')}>
                         Add Service
                     </Button>
                     <Button>View All </Button>
@@ -40,13 +40,7 @@ const VendorServiceTable = () => {
                     }
                 ]}
                 bordered
-                dataSource={Array(5).fill({
-                    key: '1',
-                    profile: '',
-                    name: 'John Doe',
-                    service: 'Service Name',
-                    price: 'Location'
-                })}
+                dataSource={[]}
                 pagination={false}
             />
         </Card>

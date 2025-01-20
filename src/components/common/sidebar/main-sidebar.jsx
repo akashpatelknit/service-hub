@@ -76,6 +76,25 @@ const Sidebar = () => {
             label: 'User Management',
             icon: <FaUsers style={{ fontSize: 16 }} />
         },
+        {
+            key: '15',
+            label: 'Service Management',
+            icon: <ProductOutlined style={{ fontSize: 16 }} />,
+            children: [
+                {
+                    key: '16',
+                    to: '/service/add',
+                    icon: <ShopOutlined style={{ fontSize: 16 }} />,
+                    label: 'Add Service'
+                },
+                {
+                    key: '17',
+                    to: '/services',
+                    label: 'All Services',
+                    icon: <MdMiscellaneousServices style={{ fontSize: 16 }} />
+                }
+            ]
+        },
         // {
         //     key: '11',
         //     to: '/',

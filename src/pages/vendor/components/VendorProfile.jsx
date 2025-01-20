@@ -1,4 +1,4 @@
-import { Avatar, Card, Flex, Table, Image, Input, Button } from 'antd'
+import { Avatar, Card, Flex, Table, Image, Input, Button, Empty } from 'antd'
 import React, { useEffect, useState } from 'react'
 import { ProfileImageColumn } from '../../../components/common/Columns'
 
@@ -9,20 +9,20 @@ import { useNavigate, useParams } from 'react-router-dom'
 import axios from 'axios'
 import StatusTag from '../../../components/StatusTag'
 import dayjs from 'dayjs'
+import api from '../../../services/apiServices'
 
 const VendorProfile = () => {
     const params = useParams()
     const navigate = useNavigate()
-    const [kycProfile, setKycProfile] = useState({})
+    const [vendorProfile, setVendorProfile] = useState({})
 
     useEffect(() => {
         handleGetKycProfile()
     }, [params?.id])
 
     const handleGetKycProfile = () => {
-        axios.get(`/vendor/vendor-kyc/${params?.id}`).then((res) => {
-            console.log(res.data)
-            setKycProfile(res.data)
+        api.get(`/vendor/${params?.id}`).then((res) => {
+            setVendorProfile(res.data.data)
         })
     }
 
@@ -35,7 +35,7 @@ const VendorProfile = () => {
                     gap={50}
                     style={{ width: '100%' }}>
                     <Avatar
-                        src={kycProfile?.selfieImage}
+                        src={vendorProfile?.selfieImage}
                         style={{ height: 150, width: 150 }}
                         shape="square"
                     />
@@ -47,44 +47,44 @@ const VendorProfile = () => {
                             vertical
                             gap={8}>
                             <span style={{ fontWeight: 500, minWidth: 300 }}>Full Name</span>
-                            <span>{kycProfile?.firstName + ' ' + kycProfile?.middleName + ' ' + kycProfile?.lastName}</span>
+                            <span>{vendorProfile?.firstName + ' ' + vendorProfile?.middleName + ' ' + vendorProfile?.lastName}</span>
                         </Flex>
                         <Flex
                             vertical
                             gap={8}>
                             <span style={{ fontWeight: 500, minWidth: 300 }}>Email</span>
-                            <span>{kycProfile?.email}</span>
+                            <span>{vendorProfile?.email}</span>
                         </Flex>
                         <Flex
                             vertical
                             gap={8}>
                             <span style={{ fontWeight: 500, minWidth: 300 }}>Phone</span>
-                            <span>{kycProfile?.phoneNumber}</span>
+                            <span>{vendorProfile?.phoneNumber}</span>
                         </Flex>
                         <Flex
                             vertical
                             gap={8}>
                             <span style={{ fontWeight: 500, minWidth: 300 }}>Address</span>
                             <span>
-                                {kycProfile?.addressLine1 && <span>{kycProfile?.addressLine1} </span>}
-                                {kycProfile?.addressLine2 && <span>{kycProfile?.addressLine2} </span>}
-                                {kycProfile?.city && <span>{kycProfile?.city}, </span>}
-                                {kycProfile?.state && <span>{kycProfile?.state}, </span>}
-                                {kycProfile?.country && <span>{kycProfile?.country}, </span>}
-                                {kycProfile?.zipCode && <span>{kycProfile?.zipCode} </span>}
+                                {vendorProfile?.addressLine1 && <span>{vendorProfile?.addressLine1} </span>}
+                                {vendorProfile?.addressLine2 && <span>{vendorProfile?.addressLine2} </span>}
+                                {vendorProfile?.city && <span>{vendorProfile?.city}, </span>}
+                                {vendorProfile?.state && <span>{vendorProfile?.state}, </span>}
+                                {vendorProfile?.country && <span>{vendorProfile?.country}, </span>}
+                                {vendorProfile?.zipCode && <span>{vendorProfile?.zipCode} </span>}
                             </span>
                         </Flex>
                         <Flex
                             vertical
                             gap={8}>
                             <span style={{ fontWeight: 500, minWidth: 300 }}>Date of joining</span>
-                            <div>{dayjs(kycProfile?.createdAt).format('DD-MM-YYYY')}</div>
+                            <div>{dayjs(vendorProfile?.createdAt).format('DD-MM-YYYY')}</div>
                         </Flex>
                         <Flex
                             vertical
                             gap={8}>
                             <span style={{ fontWeight: 500, minWidth: 300 }}>Status</span>
-                            <StatusTag status={kycProfile?.status} />
+                            <StatusTag status={vendorProfile?.isVerified ? 'verified' : 'unverified'} />
                         </Flex>
                     </Flex>
                 </Flex>
@@ -143,28 +143,31 @@ const VendorProfile = () => {
                 </Card>
                 <Card
                     bodyStyle={{ padding: 0 }}
-                    title="Vendor ID Card"
+                    // title="Vendor ID Card"
                     size="small"
                     style={{
                         borderColor: '#d9d9d9',
-                        width: 'fit-content',
+                        width: '100%',
                         height: 150,
                         overflow: 'hidden'
                     }}>
-                    <Image
-                        src="https://zos.alipayobjects.com/rmsportal/jkjgkEfvpUPVyRjUImniVslZfWPnJuuZ.png"
-                        style={{
-                            width: '100%',
-                            height: 120,
-                            objectFit: 'contain'
-                        }}
-                        children="Vendor ID Card"
-                    />
+                    {vendorProfile?.documentImage ? (
+                        <Image
+                            src={vendorProfile?.documentImage}
+                            style={{
+                                width: '100%',
+                                // height: 120,
+                                objectFit: 'contain'
+                            }}
+                            children="Vendor ID Card"
+                        />
+                    ) : (
+                        <Empty />
+                    )}
                 </Card>
             </div>
 
             <VendorServiceTable />
-            <VendorProductTable />
         </Flex>
     )
 }

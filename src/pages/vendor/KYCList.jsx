@@ -7,6 +7,8 @@ import axios from 'axios'
 import { AddressColumn, DateColumn, PhoneNoColumn, ProfileImageColumn, StatusColumn, VendorNameColumn } from '../../components/common/Columns'
 import dayjs from 'dayjs'
 import DateRange from '../../components/DateRange'
+import api from '../../services/apiServices'
+import StatusTag from '../../components/StatusTag'
 
 const VendorList = () => {
     const navigate = useNavigate()
@@ -29,8 +31,7 @@ const VendorList = () => {
 
     const handleGetKYCList = () => {
         setLoading(true)
-        axios
-            .get(`/vendor/vendor-kyc?gte=${dateRange[0]}&lte=${dateRange[1]}`)
+        api.get(`/admin/vendor-kyc?gte=${dateRange[0]}&lte=${dateRange[1]}`)
             .then((res) => {
                 setData(res.data.data)
                 setTableData(res.data.data)
@@ -74,8 +75,10 @@ const VendorList = () => {
                     ProfileImageColumn(),
                     DateColumn(),
                     VendorNameColumn(),
-                    PhoneNoColumn(),
-                    StatusColumn(),
+                    {
+                        ...StatusColumn('KYC Status', 'kycStatus'),
+                        render: (kycStatus) => <StatusTag status={kycStatus} />
+                    },
                     AddressColumn(),
                     {
                         title: 'View',

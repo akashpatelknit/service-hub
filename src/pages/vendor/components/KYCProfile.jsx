@@ -1,12 +1,12 @@
 import { Avatar, Button, Card, Flex, Table } from 'antd'
 import TextArea from 'antd/es/input/TextArea'
-import axios from 'axios'
 import React, { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import StatusTag from '../../../components/StatusTag'
 import dayjs from 'dayjs'
 
 import { LeftOutlined } from '@ant-design/icons'
+import api from '../../../services/apiServices'
 
 const KYCProfile = () => {
     const params = useParams()
@@ -18,21 +18,19 @@ const KYCProfile = () => {
     }, [])
 
     const handleGetKycProfile = () => {
-        axios.get(`/vendor/vendor-kyc/${params?.id}`).then((res) => {
+        api.get(`/vendor/vendor-kyc/${params?.id}`).then((res) => {
             console.log(res.data)
             setKycProfile(res.data)
         })
     }
 
     const handleApprove = () => {
-        axios
-            .post(`/vendor/vendor-kyc/update/${params?.id}`, {
-                status: 'approved'
-            })
-            .then((res) => {
-                console.log(res.data)
-                handleGetKycProfile()
-            })
+        api.post(`/vendor/vendor-kyc/update/${params?.id}`, {
+            kycStatus: 'approved'
+        }).then((res) => {
+            console.log(res.data)
+            handleGetKycProfile()
+        })
     }
 
     return (
@@ -64,7 +62,9 @@ const KYCProfile = () => {
                             vertical
                             gap={8}>
                             <span style={{ fontWeight: 500, minWidth: 300 }}>Full Name</span>
-                            <span>{kycProfile?.firstName + ' ' + kycProfile?.middleName + ' ' + kycProfile?.lastName}</span>
+                            <span>
+                                {kycProfile?.firstName} {kycProfile?.middleName} {kycProfile?.lastName}
+                            </span>
                         </Flex>
                         <Flex
                             vertical
@@ -83,12 +83,12 @@ const KYCProfile = () => {
                             gap={8}>
                             <span style={{ fontWeight: 500, minWidth: 300 }}>Address</span>
                             <span>
-                                {kycProfile?.addressLine1 && <span>{kycProfile?.addressLine1} </span>}
-                                {kycProfile?.addressLine2 && <span>{kycProfile?.addressLine2} </span>}
-                                {kycProfile?.city && <span>{kycProfile?.city}, </span>}
-                                {kycProfile?.state && <span>{kycProfile?.state}, </span>}
-                                {kycProfile?.country && <span>{kycProfile?.country}, </span>}
-                                {kycProfile?.zipCode && <span>{kycProfile?.zipCode} </span>}
+                                {kycProfile?.address?.line1 && <span>{kycProfile?.address?.line1} </span>}
+                                {kycProfile?.address?.line2 && <span>{kycProfile?.address?.line2} </span>}
+                                {kycProfile?.address?.city && <span>{kycProfile?.address?.city}, </span>}
+                                {kycProfile?.address?.state && <span>{kycProfile?.address?.state}, </span>}
+                                {kycProfile?.address?.country && <span>{kycProfile?.address?.country}, </span>}
+                                {kycProfile?.address?.postal && <span>{kycProfile?.address?.postalCode} </span>}
                             </span>
                         </Flex>
                         <Flex
@@ -101,7 +101,7 @@ const KYCProfile = () => {
                             vertical
                             gap={8}>
                             <span style={{ fontWeight: 500, minWidth: 300 }}>Status</span>
-                            <StatusTag status={kycProfile?.status} />
+                            <StatusTag status={kycProfile?.kycStatus} />
                         </Flex>
                     </Flex>
                 </Flex>
@@ -121,42 +121,29 @@ const KYCProfile = () => {
                         justify="space-between"
                         style={{ width: '100%', flexWrap: 'wrap' }}
                         gap={30}>
-                        <Flex
+                        {/* <Flex
                             vertical
                             gap={8}>
                             <span style={{ fontWeight: 500, minWidth: 300 }}>Service Name</span>
                             <span>{kycProfile?.firstName + ' ' + kycProfile?.middleName + ' ' + kycProfile?.lastName}</span>
-                        </Flex>
+                        </Flex> */}
                         <Flex
                             vertical
                             gap={8}>
                             <span style={{ fontWeight: 500, minWidth: 300 }}>Service Category</span>
                             <span>{kycProfile?.email}</span>
                         </Flex>
-                        <Flex
+                        {/* <Flex
                             vertical
                             gap={8}>
                             <span style={{ fontWeight: 500, minWidth: 300 }}>Price</span>
                             <span>{kycProfile?.phoneNumber}</span>
-                        </Flex>
+                        </Flex> */}
                         <Flex
                             vertical
                             gap={8}>
                             <span style={{ fontWeight: 500, minWidth: 300 }}>Radius</span>
                             <span>{kycProfile?.phoneNumber}</span>
-                        </Flex>
-                        <Flex
-                            vertical
-                            gap={8}>
-                            <span style={{ fontWeight: 500, minWidth: 300 }}>Address</span>
-                            <span>
-                                {kycProfile?.addressLine1 && <span>{kycProfile?.addressLine1} </span>}
-                                {kycProfile?.addressLine2 && <span>{kycProfile?.addressLine2} </span>}
-                                {kycProfile?.city && <span>{kycProfile?.city}, </span>}
-                                {kycProfile?.state && <span>{kycProfile?.state}, </span>}
-                                {kycProfile?.country && <span>{kycProfile?.country}, </span>}
-                                {kycProfile?.zipCode && <span>{kycProfile?.zipCode} </span>}
-                            </span>
                         </Flex>
                     </Flex>
                 </Flex>

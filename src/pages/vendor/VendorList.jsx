@@ -6,6 +6,8 @@ import { DateColumn, PhoneNoColumn, ProfileImageColumn, StatusColumn, VendorName
 import axios from 'axios'
 import dayjs from 'dayjs'
 import DateRange from '../../components/DateRange'
+import StatusTag from '../../components/StatusTag'
+import api from '../../services/apiServices'
 
 const { RangePicker } = DatePicker
 
@@ -30,12 +32,10 @@ const VendorList = () => {
 
     const handleGetKYCList = () => {
         setLoading(true)
-        axios
-            .get(`/vendor?gte=${dateRange[0]}&lte=${dateRange[1]}`)
+        api.get(`/vendor?gte=${dateRange[0]}&lte=${dateRange[1]}`)
             .then((res) => {
-                console.log(res.data)
-                setData(res.data)
-                setTableData(res.data)
+                setData(res.data.data)
+                setTableData(res.data.data)
             })
             .catch((err) => {
                 console.log(err)
@@ -75,8 +75,19 @@ const VendorList = () => {
                     ProfileImageColumn(),
                     DateColumn(),
                     VendorNameColumn(),
-                    PhoneNoColumn(),
-                    StatusColumn(),
+                    {
+                        title: 'Service',
+                        dataIndex: 'service',
+                        key: 'service'
+                    },
+                    {
+                        ...StatusColumn('Account Status', 'isVerified'),
+                        render: (isVerified) => <StatusTag status={isVerified ? 'verified' : 'unverified'} />
+                    },
+                    {
+                        ...StatusColumn('KYC Status', 'kycStatus'),
+                        render: (kycStatus) => <StatusTag status={kycStatus} />
+                    },
                     {
                         title: 'Action',
                         dataIndex: 'action',
@@ -87,7 +98,10 @@ const VendorList = () => {
                                     icon={<EyeOutlined />}
                                     onClick={() => navigate(`/vendor/${record._id}`)}
                                 />
-                                <Button icon={<EditOutlined />} />
+                                <Button
+                                    icon={<EditOutlined />}
+                                    onClick={() => navigate(`/vendor/edit/${record?._id}`)}
+                                />
                                 <Button
                                     danger
                                     icon={<DeleteOutlined />}

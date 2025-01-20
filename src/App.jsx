@@ -12,7 +12,6 @@ import KYCList from './pages/vendor/KYCList'
 import VendorProfile from './pages/vendor/components/VendorProfile'
 import KYCProfile from './pages/vendor/components/KYCProfile'
 import AddVendorForm from './pages/vendor/components/AddVendor'
-import AddServiceForm from './pages/vendor/components/AddServiceForm'
 import ProtectedRoutes from './helper/ProtectedRoutes'
 import ServiceCategory from './components/services/ServiceCategory'
 import Product from './pages/product'
@@ -23,6 +22,9 @@ import { useEffect } from 'react'
 import Loader from './components/common/Loader'
 import { Notification } from './pages/Notification'
 import RouteChangeHandler from './lib/RouteChangeHandler'
+import AddKYC from './pages/vendor/components/AddKYC'
+import ServiceTable from './features/services/ServiceTable'
+import AddServiceForm from './features/services/AddServiceForm'
 
 const App = () => {
     const navigate = useNavigate()
@@ -52,7 +54,7 @@ const App = () => {
                         />
                         <Route
                             path="/kyc/add"
-                            element={<AddVendorForm />}
+                            element={<AddKYC />}
                         />
                         <Route
                             path="/kyc/edit/:id"
@@ -80,7 +82,11 @@ const App = () => {
                         />
                         <Route
                             path="/vendor/add"
-                            element={<AddVendorForm />}
+                            element={<AddVendorForm formType="vendor" />}
+                        />
+                        <Route
+                            path="/vendor/edit/:id"
+                            element={<AddVendorForm formType="vendor" />}
                         />
                         <Route
                             path="/vendor/:1/service/add"
@@ -133,8 +139,16 @@ const App = () => {
                             element={<AddProduct />}
                         />
                         <Route
-                            path="/product/edit/:id"
-                            element={<AddProduct />}
+                            path="/service/add"
+                            element={<AddServiceForm />}
+                        />
+                        <Route
+                            path="/services"
+                            element={<ServiceTable />}
+                        />
+                        <Route
+                            path="/service/edit/:id"
+                            element={<AddServiceForm />}
                         />
                     </Route>
                 </Route>
