@@ -32,21 +32,36 @@ api.interceptors.response.use(
     (response) => response,
     async (error) => {
         const originalRequest = error.config
-        if (error.response?.status !== 401 || originalRequest._retry) {
-            return Promise.reject(error)
+
+        console.log('originalRequest', originalRequest, originalRequest._retry)
+
+        // Prevent retrying if already retried once
+        if (error.response?.status === 401 && !originalRequest._retry) {
+            originalRequest._retry = true // Mark the request as retried
+
+            try {
+                // Attempt to refresh the token
+                const response = await refreshApi.get('/admin-auth/refresh-token')
+                const { accessToken } = response.data.data
+
+                // Store the new token
+                localStorage.setItem('accessToken', accessToken)
+
+                // Update Axios defaults and original request headers
+                api.defaults.headers.common['Authorization'] = `Bearer ${accessToken}`
+                originalRequest.headers['Authorization'] = `Bearer ${accessToken}`
+
+                // Retry the original request with the new token
+                return api(originalRequest)
+            } catch (refreshError) {
+                // If refresh fails, redirect to login
+                localStorage.removeItem('accessToken')
+                // window.location.href = '/login'
+                return Promise.reject(refreshError)
+            }
         }
-        try {
-            const response = await refreshApi.get('/admin-auth/refresh-token')
-            const { accessToken } = response.data.data
-            localStorage.setItem('accessToken', accessToken)
-            api.defaults.headers.common['Authorization'] = `Bearer ${accessToken}`
-            originalRequest.headers.Authorization = `Bearer ${accessToken}`
-            return api(originalRequest)
-        } catch (refreshError) {
-            localStorage.removeItem('accessToken')
-            window.location.href = '/login'
-            return Promise.reject(refreshError)
-        }
+
+        return Promise.reject(error)
     }
 )
 

@@ -44,7 +44,7 @@ const Header = () => {
             .get('/admin-auth/logout', { withCredentials: true })
             .then((res) => {
                 localStorage.removeItem('accessToken')
-                window.location.href = '/login'
+                navigate('/login')
                 message.success('Logout Successfully')
             })
             .catch((err) => {
