@@ -8,20 +8,22 @@ import { useNavigate, useParams } from 'react-router-dom'
 import axios from 'axios'
 import StatusTag from '../../../components/StatusTag'
 import dayjs from 'dayjs'
+import UserOrderTable from './UserOrderTable'
+import OrderTable from '../../../components/tables/OrderTable'
+import api from '../../../services/apiServices'
 
 const UserProfile = () => {
     const params = useParams()
     const navigate = useNavigate()
-    const [kycProfile, setKycProfile] = useState({})
+    const [userProfile, setUserProfile] = useState({})
 
     useEffect(() => {
-        handleGetKycProfile()
+        handleGetuserProfile()
     }, [])
 
-    const handleGetKycProfile = () => {
-        axios.get(`/vendor/vendor-kyc/${params?.id}`).then((res) => {
-            console.log(res.data)
-            setKycProfile(res.data)
+    const handleGetuserProfile = () => {
+        api.get(`/admin/user/${params?.id}`).then((res) => {
+            setUserProfile(res.data.data)
         })
     }
 
@@ -34,7 +36,7 @@ const UserProfile = () => {
                     gap={50}
                     style={{ width: '100%' }}>
                     <Avatar
-                        src={kycProfile?.selfieImage}
+                        src={userProfile?.selfieImage}
                         style={{ height: 150, width: 150 }}
                         shape="square"
                     />
@@ -46,44 +48,46 @@ const UserProfile = () => {
                             vertical
                             gap={8}>
                             <span style={{ fontWeight: 500, minWidth: 300 }}>Full Name</span>
-                            <span>{kycProfile?.firstName + ' ' + kycProfile?.middleName + ' ' + kycProfile?.lastName}</span>
+                            <span>
+                                {userProfile?.firstName} {userProfile?.middleName} {userProfile?.lastName}
+                            </span>
                         </Flex>
                         <Flex
                             vertical
                             gap={8}>
                             <span style={{ fontWeight: 500, minWidth: 300 }}>Email</span>
-                            <span>{kycProfile?.email}</span>
+                            <span>{userProfile?.email}</span>
                         </Flex>
                         <Flex
                             vertical
                             gap={8}>
                             <span style={{ fontWeight: 500, minWidth: 300 }}>Phone</span>
-                            <span>{kycProfile?.phoneNumber}</span>
+                            <span>{userProfile?.phoneNumber}</span>
                         </Flex>
                         <Flex
                             vertical
                             gap={8}>
                             <span style={{ fontWeight: 500, minWidth: 300 }}>Address</span>
                             <span>
-                                {kycProfile?.addressLine1 && <span>{kycProfile?.addressLine1} </span>}
-                                {kycProfile?.addressLine2 && <span>{kycProfile?.addressLine2} </span>}
-                                {kycProfile?.city && <span>{kycProfile?.city}, </span>}
-                                {kycProfile?.state && <span>{kycProfile?.state}, </span>}
-                                {kycProfile?.country && <span>{kycProfile?.country}, </span>}
-                                {kycProfile?.zipCode && <span>{kycProfile?.zipCode} </span>}
+                                {userProfile?.addressLine1 && <span>{userProfile?.addressLine1} </span>}
+                                {userProfile?.addressLine2 && <span>{userProfile?.addressLine2} </span>}
+                                {userProfile?.city && <span>{userProfile?.city}, </span>}
+                                {userProfile?.state && <span>{userProfile?.state}, </span>}
+                                {userProfile?.country && <span>{userProfile?.country}, </span>}
+                                {userProfile?.zipCode && <span>{userProfile?.zipCode} </span>}
                             </span>
                         </Flex>
                         <Flex
                             vertical
                             gap={8}>
                             <span style={{ fontWeight: 500, minWidth: 300 }}>Date of joining</span>
-                            <div>{dayjs(kycProfile?.createdAt).format('DD-MM-YYYY')}</div>
+                            <div>{dayjs(userProfile?.createdAt).format('DD-MM-YYYY')}</div>
                         </Flex>
                         <Flex
                             vertical
                             gap={8}>
                             <span style={{ fontWeight: 500, minWidth: 300 }}>Status</span>
-                            <StatusTag status={kycProfile?.status} />
+                            <StatusTag status={userProfile?.status} />
                         </Flex>
                     </Flex>
                 </Flex>
@@ -121,7 +125,7 @@ const UserProfile = () => {
                     </div>
                 </Card>
             </div>
-            <VendorServiceTable />
+            <UserOrderTable />
         </Flex>
     )
 }

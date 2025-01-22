@@ -1,6 +1,5 @@
 import { BrowserRouter as Router, Routes, Route, useNavigate } from 'react-router-dom'
 import { HomePage } from './pages/home/home'
-import Users from './pages/users/user'
 import BaseLayout from './components/layout/base-layout'
 import Devices from './pages/devices/Orders'
 import Reports from './pages/reports/report'
@@ -15,7 +14,6 @@ import AddVendorForm from './pages/vendor/components/AddVendor'
 import ProtectedRoutes from './helper/ProtectedRoutes'
 import ServiceCategory from './components/services/ServiceCategory'
 import Product from './pages/product'
-import UserProfile from './pages/users/components/UserProfile'
 import AddProduct from './features/product/AddProduct'
 import useStore from './store/store'
 import { useEffect } from 'react'
@@ -25,6 +23,8 @@ import RouteChangeHandler from './lib/RouteChangeHandler'
 import AddKYC from './pages/vendor/components/AddKYC'
 import ServiceTable from './features/services/ServiceTable'
 import AddServiceForm from './features/services/AddServiceForm'
+import { UserPage } from './pages/User'
+import UserProfile from './features/users/components/UserProfile'
 
 const App = () => {
     const navigate = useNavigate()
@@ -95,7 +95,7 @@ const App = () => {
 
                         <Route
                             path="/users"
-                            element={<Users />}
+                            element={<UserPage />}
                         />
                         <Route
                             path="/users/:id"

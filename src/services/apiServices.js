@@ -33,8 +33,6 @@ api.interceptors.response.use(
     async (error) => {
         const originalRequest = error.config
 
-        console.log('originalRequest', originalRequest, originalRequest._retry)
-
         // Prevent retrying if already retried once
         if (error.response?.status === 401 && !originalRequest._retry) {
             originalRequest._retry = true // Mark the request as retried

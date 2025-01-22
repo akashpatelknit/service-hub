@@ -20,7 +20,7 @@ import DeleteWithConfirmation from '../../components/DeleteWithConfirmation'
 import axios from 'axios'
 import api from '../../services/apiServices'
 
-const Users = () => {
+const UserPage = () => {
     const navigate = useNavigate()
     const [selectedList, setSelectedPatient] = useState([])
     const [selectedRowKeys, setSelectedRowKeys] = useState([])
@@ -95,7 +95,7 @@ const Users = () => {
             bodyStyle={{ padding: 0 }}
             extra={
                 <div className="flex items-center justify-center gap-3">
-                    <AddUserModal />
+                    {/* <AddUserModal /> */}
                     <Popconfirm
                         title="Delete selected users."
                         description="Are you sure to delete selected users?"
@@ -110,10 +110,10 @@ const Users = () => {
                             Delete
                         </Button>
                     </Popconfirm>
-                    <Button>
+                    {/* <Button>
                         <ImportOutlined />
                         Imprt
-                    </Button>
+                    </Button> */}
                     <Button disabled={selectedList.length === 0}>
                         <CloudDownloadOutlined />
                         Export
@@ -132,4 +132,4 @@ const Users = () => {
     )
 }
 
-export default Users
+export default UserPage

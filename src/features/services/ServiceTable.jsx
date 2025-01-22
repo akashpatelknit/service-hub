@@ -95,8 +95,8 @@ const ProductTable = () => {
                         <Button
                             type="primary"
                             icon={<TiPlusOutline />}
-                            onClick={() => navigate('/product/add')}>
-                            Add Product
+                            onClick={() => navigate('/service/add')}>
+                            Add Service
                         </Button>
                     </Space>
                 }
