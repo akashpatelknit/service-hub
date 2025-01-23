@@ -4,70 +4,65 @@ import React, { useEffect, useState } from 'react'
 
 import { CloseOutlined } from '@ant-design/icons'
 import { useNavigate, useParams } from 'react-router-dom'
-import useStore from '../../store/store'
-import axios from 'axios'
+import { useDashboardStore } from '../../../../store/dashboardSlice'
+import { fetchCategories } from '../../Category/apis'
+import { addProduct, fetchProductById, updateProduct } from '../../../product/apis'
+import { useProductStore } from '../../../product/store'
 
 const ProductForm = () => {
     const [form] = Form.useForm()
     const params = useParams()
-    const { serviceCategories } = useStore()
-    const [productInfo, setProductInfo] = useState({})
+    const navigate = useNavigate()
+    const { categories, setCategories } = useDashboardStore()
+    const { productInfo, setProductInfo } = useProductStore()
     const [productImages, setProductImages] = useState([])
 
     useEffect(() => {
         if (params?.id) {
-            handleGetProductInfo()
+            fetchProductById(params?.id, setProductInfo)
+        } else {
+            setProductInfo({})
         }
+        fetchCategories(setCategories)
     }, [])
 
     useEffect(() => {
         if (productInfo) {
-            form.setFieldsValue(productInfo)
+            form.setFieldsValue({
+                ...productInfo,
+                category: productInfo?.category?._id
+            })
         }
+        setProductImages(productInfo?.productImages)
     }, [productInfo])
 
-    const handleGetProductInfo = () => {
-        axios.get(`/product/${params?.id}`).then((res) => {
-            console.log(res.data)
-            setProductInfo(res.data)
-            setProductImages(res.data.productImages || [])
-        })
-    }
-
     const onFinish = (values) => {
-        console.log('Form values: ', values)
         if (params?.id) {
-            axios
-                .put(`/product/update/${params?.id}`, {
-                    ...values,
-                    productImages
-                })
+            updateProduct(params?.id, { ...values, productImages })
                 .then((res) => {
-                    console.log('Form submitted successfully: ', res.data)
                     message.success('Product updated successfully')
-                    // Navigate or show success message
+                    fetchProductById(params?.id, setProductInfo)
+                    form.resetFields()
+                    setProductInfo({})
+                    setProductImages([])
+                    navigate('/products')
                 })
                 .catch((err) => {
-                    console.error('Error submitting form: ', err)
-                    // Show error message
+                    message.error('Error submitting form')
                 })
-        } else
-            axios
-                .post('/product/add', {
-                    ...values,
-                    productImages
-                })
+        } else {
+            addProduct({ ...values, productImages })
                 .then((res) => {
-                    console.log('Form submitted successfully: ', res.data)
                     message.success('Product added successfully')
                     form.resetFields()
+                    setProductInfo({})
                     setProductImages([])
-                    // Navigate or show success message
+                    navigate('/products')
                 })
                 .catch((err) => {
-                    console.error('Error submitting form: ', err)
-                    // Show error message
+                    message.error('Error submitting form')
                 })
+        }
     }
     return (
         <Form
@@ -102,10 +97,12 @@ const ProductForm = () => {
                         rules={[{ required: true, message: 'Category is required' }]}>
                         <Select
                             placeholder="Category"
-                            options={serviceCategories.map((item) => ({
-                                label: item.name,
-                                value: item._id
-                            }))}
+                            options={categories
+                                ?.filter((item) => item?.type === 'product')
+                                .map((item) => ({
+                                    value: item._id,
+                                    label: item.name
+                                }))}
                         />
                     </Form.Item>
                     <Form.Item
@@ -135,8 +132,8 @@ const ProductForm = () => {
                         <Select
                             placeholder="Select Status"
                             allowClear>
-                            <Select.Option value="in_stock">In Stock</Select.Option>
-                            <Select.Option value="out_of_stock">Out of Stock</Select.Option>
+                            <Select.Option value="inStock">In Stock</Select.Option>
+                            <Select.Option value="outOfStock">Out of Stock</Select.Option>
                             <Select.Option value="discontinued">Discontinued</Select.Option>
                         </Select>
                     </Form.Item>
@@ -170,19 +167,19 @@ const ProductForm = () => {
                         }}
                     />
                 }>
-                {productImages.length <= 0 ? (
+                {productImages?.length <= 0 ? (
                     <Empty />
                 ) : (
                     <Flex
                         wrap="wrap"
                         gap={16}>
-                        {productImages.map((image, index) => (
+                        {productImages?.map((image, index) => (
                             <div
                                 className="w-[15%] relative border rounded-lg p-2"
                                 key={index}>
                                 <CloseOutlined
                                     className="absolute right-2 top-2 text-red-500 cursor-pointer"
-                                    onClick={() => setProductImages(productImages.filter((_, i) => i !== index))}
+                                    onClick={() => setProductImages(productImages?.filter((_, i) => i !== index))}
                                 />
                                 <img
                                     key={index}

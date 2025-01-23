@@ -5,12 +5,14 @@ import useStore from '../../store/store'
 import { useNavigate, useParams } from 'react-router-dom'
 import api from '../../services/apiServices'
 import BackButton from '../../components/common/BackButton'
+import { useDashboardStore } from '../../store/dashboardSlice'
+import { fetchCategories } from '../Dashboard/Category/apis'
 
 const { Option } = Select
 const { TextArea } = Input
 
 const AddServiceForm = () => {
-    const { serviceCategories } = useStore()
+    const { categories, setCategories } = useDashboardStore()
     const { id } = useParams()
     const navigate = useNavigate()
     const [form] = Form.useForm()
@@ -56,6 +58,7 @@ const AddServiceForm = () => {
 
     useEffect(() => {
         handleGetVendors()
+        fetchCategories(setCategories)
     }, [])
 
     useEffect(() => {
@@ -93,10 +96,12 @@ const AddServiceForm = () => {
                         name="serviceCategory"
                         rules={[{ required: true, message: 'Please select a category!' }]}>
                         <Select
-                            options={serviceCategories.map((item) => ({
-                                value: item._id,
-                                label: item.name
-                            }))}
+                            options={categories
+                                ?.filter((item) => item?.type === 'service')
+                                .map((item) => ({
+                                    value: item._id,
+                                    label: item.name
+                                }))}
                             allowClear
                             showSearch
                             placeholder="Select Service Category"

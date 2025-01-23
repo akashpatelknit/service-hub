@@ -5,10 +5,11 @@ import '@uploadcare/react-uploader/core.css'
 import { useNavigate, useParams } from 'react-router-dom'
 
 import { LeftOutlined } from '@ant-design/icons'
-import axios from 'axios'
-import useStore from '../../../store/store'
-import api from '../../../services/apiServices'
 import dayjs from 'dayjs'
+import { useDashboardStore } from '../../../../../../store/dashboardSlice'
+import { fetchCategories } from '../../../../Category/apis'
+import { fetchVendorById, registerVendor, updateVendor } from '../../../apis'
+import { useVendorStore } from '../../../store'
 
 const { TextArea } = Input
 const { Option } = Select
@@ -19,93 +20,56 @@ const AddVendorForm = () => {
     const [form] = Form.useForm()
     const [selfieImage, setSelfieImage] = useState('')
     const [documentImage, setDocumentImage] = useState('')
-    const [vendorProfile, setVendorProfile] = useState({})
-    const [kycProfile, setKycProfile] = useState({})
     const [dob, setDob] = useState('')
 
-    const { serviceCategories } = useStore()
+    const { categories, setCategories } = useDashboardStore()
+    const { vendorProfile, setVendorProfile } = useVendorStore()
 
     useEffect(() => {
         if (params?.id) {
-            handleGetKycProfile()
+            fetchVendorById(params?.id, setVendorProfile)
         }
-    }, [])
+        fetchCategories(setCategories)
+    }, [params?.id])
 
     useEffect(() => {
-        if (kycProfile) {
-            form.setFieldsValue(kycProfile)
-        }
-    }, [kycProfile])
-
-    const handleGetKycProfile = () => {
-        if (!params?.id) return
-        api.get(`/vendor/${params?.id}`).then((res) => {
-            console.log(res.data)
-            setVendorProfile(res.data.data)
-            setDob(dayjs(res.data.data.dob))
-            // form.setFieldsValue(res.data.data)
-            setSelfieImage(res.data.data.selfieImage)
-            setDocumentImage(res.data.data.documentImage)
-        })
-    }
-
-    const onFinish = (values) => {
-        if (params?.id) {
-            api.patch(`/vendor/update/${params?.id}`, {
-                ...values,
-                address: {
-                    line1: values.line1,
-                    line2: values?.line2,
-                    city: values.city,
-                    state: values.state,
-                    country: values.country,
-                    postalCode: values.postalCode
-                },
-                selfieImage,
-                documentImage
+        if (vendorProfile) {
+            form.setFieldsValue({
+                ...vendorProfile,
+                line1: vendorProfile?.address?.line1,
+                line2: vendorProfile?.address?.line2,
+                city: vendorProfile?.address?.city,
+                state: vendorProfile?.address?.state,
+                country: vendorProfile?.address?.country,
+                postalCode: vendorProfile?.address?.postalCode
             })
-                .then((res) => {
+            setDob(vendorProfile?.dob)
+        }
+    }, [vendorProfile])
+
+    const onFinish = async (values) => {
+        if (params?.id) {
+            updateVendor(params?.id, { ...values, dob, selfieImage, documentImage })
+                .then(() => {
                     message.success('Vendor updated successfully')
-                    handleGetKycProfile()
+                    fetchVendorById(params?.id, setVendorProfile)
                 })
                 .catch((err) => {
-                    message.error('Error updating vendor')
+                    message.error('Error in updating vendor')
                 })
         } else {
-            api.post('/vendor/register', {
-                ...values,
-                address: {
-                    line1: values.line1,
-                    line2: values?.line2,
-                    city: values.city,
-                    state: values.state,
-                    country: values.country,
-                    postalCode: values.postalCode
-                },
-                selfieImage,
-                documentImage
-            })
-                .then((res) => {
+            registerVendor({ ...values, dob, selfieImage, documentImage })
+                .then(() => {
                     message.success('Vendor added successfully')
                     form.resetFields()
+                    setDob('')
+                    navigate('/vendorlist')
                 })
                 .catch((err) => {
                     message.error('Error adding vendor')
                 })
         }
     }
-
-    useEffect(() => {
-        form.setFieldsValue({
-            ...vendorProfile,
-            line1: vendorProfile?.address?.line1,
-            line2: vendorProfile?.address?.line2,
-            city: vendorProfile?.address?.city,
-            state: vendorProfile?.address?.state,
-            country: vendorProfile?.address?.country,
-            postalCode: vendorProfile?.address?.postalCode
-        })
-    }, [vendorProfile])
 
     return (
         <>
@@ -118,7 +82,7 @@ const AddVendorForm = () => {
             </Button>
             <Card
                 className="w-full mx-auto bg-white border-[#d9d9d9]"
-                title="Register Vendor"
+                title={`${params?.id ? 'Edit' : 'Register'} Vendor`}
                 bodyStyle={{ padding: 0 }}>
                 <Form
                     layout="vertical"
@@ -138,10 +102,7 @@ const AddVendorForm = () => {
                             label="First Name"
                             name="firstName"
                             rules={[{ required: true, message: 'Please input the first name!' }]}>
-                            <Input
-                                placeholder="Enter First Name"
-                                value={kycProfile?.firstName}
-                            />
+                            <Input placeholder="Enter First Name" />
                         </Form.Item>
                         <Form.Item
                             label="Middle Name"
@@ -170,12 +131,6 @@ const AddVendorForm = () => {
                             <Input placeholder="Enter Phone Number" />
                         </Form.Item>
 
-                        {/* <Form.Item
-                            label="Username"
-                            name="username"
-                            rules={[{ required: true, message: 'Please input the username!' }]}>
-                            <Input placeholder="Enter Username" />
-                        </Form.Item> */}
                         <>
                             <Form.Item
                                 label="Password"
@@ -185,23 +140,17 @@ const AddVendorForm = () => {
                             </Form.Item>
                         </>
 
-                        {/* <Form.Item
-                            label="Availability"
-                            name="availability">
-                            <Select>
-                                <Option value="available">Available</Option>
-                                <Option value="unavailable">Unavailable</Option>
-                            </Select>
-                        </Form.Item> */}
                         <Form.Item
                             label="Service Category"
                             name="serviceCategory"
                             rules={[{ required: true, message: 'Please select ' }]}>
                             <Select
-                                options={serviceCategories.map((item) => ({
-                                    value: item._id,
-                                    label: item.name
-                                }))}
+                                options={categories
+                                    ?.filter((item) => item?.type === 'service')
+                                    .map((item) => ({
+                                        value: item._id,
+                                        label: item.name
+                                    }))}
                                 mode="multiple"
                                 allowClear
                                 showSearch
@@ -304,7 +253,7 @@ const AddVendorForm = () => {
                         }}>
                         <Flex gap={16}>
                             <Image
-                                src={kycProfile?.selfieImage || selfieImage}
+                                src={vendorProfile?.selfieImage || selfieImage}
                                 style={{
                                     width: 100,
                                     height: 100
@@ -331,7 +280,7 @@ const AddVendorForm = () => {
                                     borderRadius: 4
                                 }}>
                                 <Image
-                                    src={kycProfile?.documentImage || documentImage}
+                                    src={vendorProfile?.documentImage || documentImage}
                                     style={{
                                         width: 250,
                                         height: 100,

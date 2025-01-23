@@ -109,8 +109,8 @@ const Sidebar = () => {
         // },
         {
             key: '14',
-            to: '/servicecategory',
-            label: 'Service Category',
+            to: '/categories',
+            label: 'Category',
             icon: <IoAnalyticsOutline style={{ fontSize: 16 }} />
         },
         {

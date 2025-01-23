@@ -1,30 +1,23 @@
-import { Avatar, Card, Flex, Table, Image, Input, Button, Empty } from 'antd'
-import React, { useEffect, useState } from 'react'
-import { ProfileImageColumn } from '../../../components/common/Columns'
+import { Avatar, Card, Flex, Image, Input, Button, Empty } from 'antd'
+import React, { useEffect } from 'react'
 
 import { DollarOutlined } from '@ant-design/icons'
-import VendorServiceTable from '../../../components/tables/VendorServiceTable'
-import VendorProductTable from '../../../components/tables/VendorProductTable'
+import VendorServiceTable from '../../../../../../components/tables/VendorServiceTable'
 import { useNavigate, useParams } from 'react-router-dom'
-import axios from 'axios'
-import StatusTag from '../../../components/StatusTag'
+import StatusTag from '../../../../../../components/StatusTag'
 import dayjs from 'dayjs'
-import api from '../../../services/apiServices'
+import { useVendorStore } from '../../../store'
+import { fetchVendorById } from '../../../apis'
+import Address from '../../../../../../components/common/Address'
+import { getName } from '../../../../../../utils/helpers/getName'
 
 const VendorProfile = () => {
     const params = useParams()
-    const navigate = useNavigate()
-    const [vendorProfile, setVendorProfile] = useState({})
+    const { vendorProfile, setVendorProfile } = useVendorStore({})
 
     useEffect(() => {
-        handleGetKycProfile()
+        fetchVendorById(params?.id, setVendorProfile)
     }, [params?.id])
-
-    const handleGetKycProfile = () => {
-        api.get(`/vendor/${params?.id}`).then((res) => {
-            setVendorProfile(res.data.data)
-        })
-    }
 
     return (
         <Flex
@@ -47,7 +40,7 @@ const VendorProfile = () => {
                             vertical
                             gap={8}>
                             <span style={{ fontWeight: 500, minWidth: 300 }}>Full Name</span>
-                            <span>{vendorProfile?.firstName + ' ' + vendorProfile?.middleName + ' ' + vendorProfile?.lastName}</span>
+                            <span>{getName(vendorProfile)}</span>
                         </Flex>
                         <Flex
                             vertical
@@ -65,14 +58,7 @@ const VendorProfile = () => {
                             vertical
                             gap={8}>
                             <span style={{ fontWeight: 500, minWidth: 300 }}>Address</span>
-                            <span>
-                                {vendorProfile?.addressLine1 && <span>{vendorProfile?.addressLine1} </span>}
-                                {vendorProfile?.addressLine2 && <span>{vendorProfile?.addressLine2} </span>}
-                                {vendorProfile?.city && <span>{vendorProfile?.city}, </span>}
-                                {vendorProfile?.state && <span>{vendorProfile?.state}, </span>}
-                                {vendorProfile?.country && <span>{vendorProfile?.country}, </span>}
-                                {vendorProfile?.zipCode && <span>{vendorProfile?.zipCode} </span>}
-                            </span>
+                            <Address address={vendorProfile?.address} />
                         </Flex>
                         <Flex
                             vertical

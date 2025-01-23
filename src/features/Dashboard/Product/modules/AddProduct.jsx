@@ -1,8 +1,8 @@
 import { Button, Flex } from 'antd'
-import ProductForm from '../../components/product/ProductForm'
 
 import { LeftOutlined } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
+import ProductForm from './ProductForm'
 
 const AddProduct = () => {
     const navigate = useNavigate()

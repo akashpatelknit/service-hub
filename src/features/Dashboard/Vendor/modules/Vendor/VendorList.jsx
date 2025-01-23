@@ -1,18 +1,19 @@
 import React, { useEffect, useState } from 'react'
 import { Table, Button, DatePicker, Popover, Space, Card, Flex, Input } from 'antd'
-import { EditOutlined, DeleteOutlined, EyeOutlined, CrownOutlined, PlusOutlined } from '@ant-design/icons'
+import { EditOutlined, DeleteOutlined, EyeOutlined, PlusOutlined } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
-import { BiCloudDownload } from 'react-icons/bi'
-import axios from 'axios'
-import { AddressColumn, DateColumn, PhoneNoColumn, ProfileImageColumn, StatusColumn, VendorNameColumn } from '../../components/common/Columns'
+import { DateColumn, PhoneNoColumn, ProfileImageColumn, StatusColumn, VendorNameColumn } from '../../../../../components/common/Columns'
+
 import dayjs from 'dayjs'
-import DateRange from '../../components/DateRange'
-import api from '../../services/apiServices'
-import StatusTag from '../../components/StatusTag'
+import api from '../../../../../services/apiServices'
+import DateRange from '../../../../../components/DateRange'
+import StatusTag from '../../../../../components/StatusTag'
+import { useVendorStore } from '../../store'
+import { fetchVendors } from '../../apis'
 
 const VendorList = () => {
     const navigate = useNavigate()
-    const [loading, setLoading] = useState(false)
+    const { vendors, setVendors, loading, setLoading } = useVendorStore()
     const [data, setData] = useState([])
     const [tableData, setTableData] = useState([])
     const [search, setSearch] = useState('')
@@ -25,36 +26,20 @@ const VendorList = () => {
             })
             setTableData(filteredData)
         } else {
-            handleGetKYCList()
+            fetchVendors(dateRange[0], dateRange[1], setVendors, setLoading)
         }
     }, [search, dateRange])
 
-    const handleGetKYCList = () => {
-        setLoading(true)
-        api.get(`/admin/vendor-kyc?gte=${dateRange[0]}&lte=${dateRange[1]}`)
-            .then((res) => {
-                setData(res.data.data)
-                setTableData(res.data.data)
-            })
-            .catch((err) => {
-                console.log(err)
-            })
-            .finally(() => {
-                setLoading(false)
-            })
-    }
-
     return (
         <Card
-            title="KYC Request List"
+            title="Vendor List"
             extra={
                 <Flex
                     align="center"
                     gap={8}>
                     <Input.Search
                         placeholder="Search Vendor"
-                        style={{ width: '250px' }}
-                        onChange={(e) => setSearch(e.target.value)}
+                        style={{ width: 300 }}
                     />
                     <DateRange
                         dateRange={dateRange}
@@ -63,8 +48,8 @@ const VendorList = () => {
                     <Button
                         type="primary"
                         icon={<PlusOutlined />}
-                        onClick={() => navigate('/kyc/add')}>
-                        Add Vendor KYC
+                        onClick={() => navigate('/vendor/add')}>
+                        Add Vendor
                     </Button>
                 </Flex>
             }
@@ -76,37 +61,44 @@ const VendorList = () => {
                     DateColumn(),
                     VendorNameColumn(),
                     {
+                        title: 'Service',
+                        dataIndex: 'service',
+                        key: 'service'
+                    },
+                    {
+                        ...StatusColumn('Account Status', 'isVerified'),
+                        render: (isVerified) => <StatusTag status={isVerified ? 'verified' : 'unverified'} />
+                    },
+                    {
                         ...StatusColumn('KYC Status', 'kycStatus'),
                         render: (kycStatus) => <StatusTag status={kycStatus} />
                     },
-                    AddressColumn(),
                     {
-                        title: 'View',
+                        title: 'Action',
                         dataIndex: 'action',
+                        width: '15%',
                         render: (_, record) => (
-                            <Space size="small">
-                                <Button
-                                    icon={<EditOutlined />}
-                                    onClick={() => navigate(`/kyc/edit/${record?._id}`)}
-                                />
+                            <Flex gap={8}>
                                 <Button
                                     icon={<EyeOutlined />}
-                                    onClick={() => navigate(`/kyc/${record?._id}`)}
+                                    onClick={() => navigate(`/vendor/${record._id}`)}
                                 />
-                            </Space>
+                                <Button
+                                    icon={<EditOutlined />}
+                                    onClick={() => navigate(`/vendor/edit/${record?._id}`)}
+                                />
+                                <Button
+                                    danger
+                                    icon={<DeleteOutlined />}
+                                />
+                            </Flex>
                         )
                     }
                 ]}
-                // rowSelection={{
-                //     type: 'checkbox',
-                //     onChange: (selectedRowKeys, selectedRows) => {
-                //         console.log(selectedRowKeys, selectedRows)
-                //     }
-                // }}
                 bordered
                 size="small"
+                dataSource={vendors}
                 loading={loading}
-                dataSource={tableData}
             />
         </Card>
     )

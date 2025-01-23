@@ -6,10 +6,12 @@ import '@uploadcare/react-uploader/core.css'
 import { useNavigate, useParams } from 'react-router-dom'
 
 import { LeftOutlined } from '@ant-design/icons'
-import axios from 'axios'
-import useStore from '../../../store/store'
-import api from '../../../services/apiServices'
 
+import { useDashboardStore } from '../../../../../../store/dashboardSlice'
+import { fetchCategories } from '../../../../Category/apis'
+import { fetchKycsById, sendKyc, updateKyc } from '../../../apis'
+import { useVendorStore } from '../../../store'
+import dayjs from 'dayjs'
 const { TextArea } = Input
 const { Option } = Select
 
@@ -19,88 +21,49 @@ const AddKYC = ({ formType }) => {
     const [form] = Form.useForm()
     const [selfieImage, setSelfieImage] = useState('')
     const [documentImage, setDocumentImage] = useState('')
-    const [vendorProfile, setVendorProfile] = useState({})
-    const [kycProfile, setKycProfile] = useState({})
-
-    const { serviceCategories } = useStore()
+    const { categories, setCategories } = useDashboardStore()
+    const [dob, setDob] = useState('')
+    const { kycProfile, setKycProfile } = useVendorStore()
 
     useEffect(() => {
         if (params?.id) {
-            handleGetKycProfile()
+            fetchKycsById(params?.id, setKycProfile)
         }
+        fetchCategories(setCategories)
     }, [])
 
     useEffect(() => {
         if (kycProfile) {
-            form.setFieldsValue(kycProfile)
+            form.setFieldsValue({
+                ...kycProfile,
+                line1: kycProfile?.address?.line1,
+                line2: kycProfile?.address?.line2,
+                city: kycProfile?.address?.city,
+                state: kycProfile?.address?.state,
+                country: kycProfile?.address?.country,
+                postalCode: kycProfile?.address?.postalCode
+            })
+            setDob(kycProfile?.dob)
         }
     }, [kycProfile])
 
-    const handleGetKycProfile = () => {
-        if (!params?.id) return
-
-        if (formType === 'vendor') {
-            api.get(`/vendor/${params?.id}`).then((res) => {
-                console.log(res.data)
-                setVendorProfile(res.data)
-                setSelfieImage(res.data.selfieImage)
-                setDocumentImage(res.data.documentImage)
-            })
-        } else {
-            api.get(`/vendor/vendor-kyc/${params?.id}`).then((res) => {
-                setKycProfile(res.data)
-                setSelfieImage(res.data.selfieImage)
-                setDocumentImage(res.data.documentImage)
-            })
-        }
-    }
-
     const onFinish = (values) => {
         if (params?.id) {
-            api.post(`/vendor/vendor-kyc/update/${params?.id}`, {
-                ...values,
-                address: {
-                    line1: values.line1,
-                    line2: values?.line2,
-                    city: values.city,
-                    state: values.state,
-                    country: values.country,
-                    postalCode: values.postalCode
-                },
-                selfieImage,
-                documentImage
-            })
+            updateKyc(params?.id, { ...values, dob, selfieImage, documentImage })
                 .then((res) => {
-                    console.log('Form submitted successfully: ', res.data)
                     message.success('KYC updated successfully')
-                    // Navigate or show success message
+                    fetchKycsById(params?.id, setKycProfile)
                 })
                 .catch((err) => {
-                    console.error('Error submitting form: ', err)
-                    // Show error message
+                    message.error('Error updating kyc')
                 })
         } else {
-            api.post('/vendor/sendkyc', {
-                ...values,
-                address: {
-                    line1: values.line1,
-                    line2: values?.line2,
-                    city: values.city,
-                    state: values.state,
-                    country: values.country,
-                    postalCode: values.postalCode
-                },
-                selfieImage,
-                documentImage
-            })
+            sendKyc({ ...values, dob, selfieImage, documentImage })
                 .then((res) => {
-                    console.log('Form submitted successfully: ', res.data)
                     message.success('Vendor added successfully')
-                    // Navigate or show success message
                 })
                 .catch((err) => {
-                    console.error('Error submitting form: ', err)
-                    // Show error message
+                    message.error('Error submitting kyc form')
                 })
         }
     }
@@ -116,7 +79,7 @@ const AddKYC = ({ formType }) => {
             </Button>
             <Card
                 className="w-full mx-auto bg-white border-[#d9d9d9]"
-                title="Add Vendor KYC"
+                title={`${params?.id ? 'Edit' : 'Add'} Vendor KYC`}
                 bodyStyle={{ padding: 0 }}>
                 <Form
                     layout="vertical"
@@ -173,10 +136,12 @@ const AddKYC = ({ formType }) => {
                             name="serviceCategory"
                             rules={[{ required: true, message: 'Please select ' }]}>
                             <Select
-                                options={serviceCategories.map((item) => ({
-                                    value: item._id,
-                                    label: item.name
-                                }))}
+                                options={categories
+                                    ?.filter((item) => item?.type === 'service')
+                                    .map((item) => ({
+                                        value: item._id,
+                                        label: item.name
+                                    }))}
                                 mode="multiple"
                                 allowClear
                                 showSearch
@@ -185,9 +150,13 @@ const AddKYC = ({ formType }) => {
                         </Form.Item>
                         <Form.Item
                             label="Date of Birth"
-                            name="dob"
+                            // name="dob"
                             rules={[{ required: true, message: 'DOB is required' }]}>
-                            <DatePicker style={{ width: '100%' }} />
+                            <DatePicker
+                                style={{ width: '100%' }}
+                                value={dayjs(form.getFieldValue('dob')) || null}
+                                onChange={(date) => form.setFieldsValue({ dob: date })}
+                            />
                         </Form.Item>
                     </div>
                     <Divider />
@@ -225,6 +194,16 @@ const AddKYC = ({ formType }) => {
                             rules={[{ required: true, message: 'Please input the city!' }]}>
                             <Input placeholder="Enter Postal code" />
                         </Form.Item>
+                        <Form.Item
+                            label="Address Type"
+                            name="addressType"
+                            rules={[{ required: true, message: 'Please select ' }]}>
+                            <Select placeholder="Select Address Type">
+                                <Option value="residential">Residential</Option>
+                                <Option value="commercial">Commercial</Option>
+                                <Option value="both">Both</Option>
+                            </Select>
+                        </Form.Item>
 
                         <Form.Item
                             label="Address line 1"
@@ -254,16 +233,7 @@ const AddKYC = ({ formType }) => {
                                 placeholder="Enter Purpose"
                             />
                         </Form.Item>
-                        <Form.Item
-                            label="Address Type"
-                            name="addressType"
-                            rules={[{ required: true, message: 'Please select ' }]}>
-                            <Select placeholder="Select Address Type">
-                                <Option value="residential">Residential</Option>
-                                <Option value="commercial">Commercial</Option>
-                                <Option value="both">Both</Option>
-                            </Select>
-                        </Form.Item>
+
                         <Divider />
                     </div>
                     <div

@@ -32,10 +32,10 @@ const ProductTable = () => {
 
     const handleGetAllProducts = () => {
         setLoading(true)
-        api.get('/admin/services')
+        api.get('/services')
             .then((res) => {
-                setTableData(res.data.data)
-                setData(res.data.data)
+                setTableData(res.data)
+                setData(res.data)
             })
             .catch((err) => {
                 console.error('Error fetching products: ', err)

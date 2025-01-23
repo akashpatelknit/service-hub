@@ -1,5 +1,5 @@
 import React from 'react'
-import ProductTable from '../../features/product/ProductTable'
+import ProductTable from '../../product/ProductTable'
 
 const Product = () => {
     return (

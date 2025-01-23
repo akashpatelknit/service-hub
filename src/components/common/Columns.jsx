@@ -112,7 +112,8 @@ const ProductCategoryColumn = (productCategory = []) => ({
     key: 'category',
     filters: productCategory.map((category) => ({ text: category.name, value: category.name })),
     onFilter: (value, record) => record.category.includes(value),
-    width: '20%'
+    width: '20%',
+    render: (value) => value?.name
 })
 
 const StockColumn = () => ({
@@ -150,6 +151,21 @@ const CommonColumns = (title, dataIndex) => ({
     dataIndex
 })
 
+const AvatarColumn = (dataIndex) => ({
+    width: '5%',
+    dataIndex: `${dataIndex}`,
+    render: (value) => (
+        <img
+            src={value}
+            style={{
+                width: 40,
+                height: 40,
+                borderRadius: '50%'
+            }}
+        />
+    )
+})
+
 export {
     AddressColumn,
     UserNameColumn,
@@ -168,5 +184,6 @@ export {
     BrandColumn,
     ProductImageColumn,
     PaymentStatusColumn,
-    CommonColumns
+    CommonColumns,
+    AvatarColumn
 }

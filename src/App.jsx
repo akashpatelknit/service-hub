@@ -6,33 +6,23 @@ import Reports from './pages/reports/report'
 import RealTime from './pages/realtime/realtime'
 import Login from './pages/login/login'
 
-import VendorList from './pages/vendor/VendorList'
-import KYCList from './pages/vendor/KYCList'
-import VendorProfile from './pages/vendor/components/VendorProfile'
-import KYCProfile from './pages/vendor/components/KYCProfile'
-import AddVendorForm from './pages/vendor/components/AddVendor'
+import { VendorList, KYCList, VendorProfile, KYCProfile, AddKYC, AddVendorForm } from './pages/Vendor'
+import { Product, AddProduct } from './pages/Product'
+
 import ProtectedRoutes from './helper/ProtectedRoutes'
-import ServiceCategory from './components/services/ServiceCategory'
-import Product from './pages/product'
-import AddProduct from './features/product/AddProduct'
-import useStore from './store/store'
-import { useEffect } from 'react'
+import { Category } from './pages/Category'
+
 import Loader from './components/common/Loader'
 import { Notification } from './pages/Notification'
 import RouteChangeHandler from './lib/RouteChangeHandler'
-import AddKYC from './pages/vendor/components/AddKYC'
 import ServiceTable from './features/services/ServiceTable'
 import AddServiceForm from './features/services/AddServiceForm'
 import { UserPage } from './pages/User'
 import UserProfile from './features/users/components/UserProfile'
+import { useDashboardStore } from './store/dashboardSlice'
 
 const App = () => {
-    const navigate = useNavigate()
-    const { fetchAdmin, loading } = useStore()
-
-    useEffect(() => {
-        fetchAdmin()
-    }, [])
+    const { loading } = useDashboardStore()
 
     if (loading) {
         return <Loader />
@@ -58,7 +48,7 @@ const App = () => {
                         />
                         <Route
                             path="/kyc/edit/:id"
-                            element={<AddVendorForm />}
+                            element={<AddKYC />}
                         />
                         <Route
                             path="/kyc"
@@ -123,8 +113,8 @@ const App = () => {
                             element={<RealTime />}
                         />
                         <Route
-                            path="/servicecategory"
-                            element={<ServiceCategory />}
+                            path="/categories"
+                            element={<Category />}
                         />
                         <Route
                             path="/products"
@@ -136,6 +126,10 @@ const App = () => {
                         />
                         <Route
                             path="/product/add"
+                            element={<AddProduct />}
+                        />
+                        <Route
+                            path="/product/edit/:id"
                             element={<AddProduct />}
                         />
                         <Route

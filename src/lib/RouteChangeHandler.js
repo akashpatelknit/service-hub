@@ -8,12 +8,10 @@ const RouteChangeHandler = () => {
     useEffect(() => {
         const checkToken = () => {
             const token = localStorage.getItem('accessToken')
-            console.log(token)
 
             if (token) {
                 try {
                     const decodedToken = jwtDecode(token)
-                    console.log('decodedToken', decodedToken)
                     const currentTime = Date.now() / 1000
                     if (decodedToken.exp < currentTime) {
                         localStorage.removeItem('accessToken')

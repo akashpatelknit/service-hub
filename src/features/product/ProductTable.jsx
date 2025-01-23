@@ -16,42 +16,27 @@ import DeleteWithConfirmation from '../../components/DeleteWithConfirmation'
 import { useNavigate } from 'react-router-dom'
 import DateRange from '../../components/DateRange'
 import api from '../../services/apiServices'
+import { fetchAllProducts } from './apis'
+import { useProductStore } from './store'
 
 const ProductTable = () => {
     const navigate = useNavigate()
     const { serviceCategories } = useStore()
     const [dateRange, setDateRange] = useState([dayjs(new Date().setHours(0, 0, 0)), dayjs(new Date().setHours(23, 59, 59))])
-    const [loading, setLoading] = useState(false)
     const [tableData, setTableData] = useState([])
     const [data, setData] = useState([])
+    const { products, setProducts, loading, setLoading } = useProductStore()
 
     useEffect(() => {
-        handleGetAllProducts()
+        fetchAllProducts(setProducts, setLoading)
     }, [])
-
-    console.log('tableData', tableData)
-
-    const handleGetAllProducts = () => {
-        setLoading(true)
-        api.get('/products')
-            .then((res) => {
-                setTableData(res.data.data)
-                setData(res.data.data)
-            })
-            .catch((err) => {
-                console.error('Error fetching products: ', err)
-            })
-            .finally(() => {
-                setLoading(false)
-            })
-    }
 
     const handleDeleteProduct = (id) => {
         axios
             .delete(`/product/delete/${id}`)
             .then((res) => {
                 message.success('Product deleted successfully')
-                handleGetAllProducts()
+                fetchAllProducts(setProducts, setLoading)
             })
             .catch((err) => {
                 console.error('Error deleting product: ', err)
@@ -109,7 +94,7 @@ const ProductTable = () => {
                 style={{ borderColor: '#d9d9d9', overflow: 'hidden' }}>
                 <Table
                     columns={columns}
-                    dataSource={tableData}
+                    dataSource={products}
                     size="small"
                     bordered
                     loading={loading}

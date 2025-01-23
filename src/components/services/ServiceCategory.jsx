@@ -16,7 +16,7 @@ const ServiceCategoryTable = () => {
     const [categories, setCategories] = useState([])
 
     const handleGetCategories = () => {
-        api.get('/admin/service/category').then((res) => {
+        api.get('/categories').then((res) => {
             setCategories(res.data)
         })
     }
@@ -114,7 +114,7 @@ const AddCategoryModal = ({ visible, onCancel, setIsModalVisible, setLoading, ha
         form.validateFields()
             .then((values) => {
                 setLoading(true)
-                api.post('/admin/service/category', values)
+                api.post('/category/add', values)
                     .then((res) => {
                         handleGetCategories()
                         message.success('Category added successfully')

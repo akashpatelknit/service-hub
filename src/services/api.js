@@ -1,6 +1,7 @@
 import api from './apiServices'
 
-export const fetchServiceCategories = async () => {
-    const response = await api.get('/admin/service/category')
-    return response.data
+const apiEndpoint = '/categories'
+export const fetchServiceCategories = async (setter) => {
+    const response = await api.get(apiEndpoint)
+    setter(response.data)
 }

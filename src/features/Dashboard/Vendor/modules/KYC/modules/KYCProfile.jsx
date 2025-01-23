@@ -1,35 +1,43 @@
-import { Avatar, Button, Card, Flex, Table } from 'antd'
+import { Avatar, Button, Card, Flex, message, Table } from 'antd'
 import TextArea from 'antd/es/input/TextArea'
 import React, { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import StatusTag from '../../../components/StatusTag'
+import StatusTag from '../../../../../../components/StatusTag'
 import dayjs from 'dayjs'
 
 import { LeftOutlined } from '@ant-design/icons'
-import api from '../../../services/apiServices'
+import api from '../../../../../../services/apiServices'
+import Address from '../../../../../../components/common/Address'
+import { useVendorStore } from '../../../store'
+import { fetchKycsById, updateKyc } from '../../../apis'
 
 const KYCProfile = () => {
     const params = useParams()
     const navigate = useNavigate()
-    const [kycProfile, setKycProfile] = useState({})
+    const [reason, setReason] = useState('')
+    const { kycProfile, setKycProfile } = useVendorStore()
 
     useEffect(() => {
-        handleGetKycProfile()
-    }, [])
+        fetchKycsById(params?.id, setKycProfile)
+    }, [params?.id])
 
-    const handleGetKycProfile = () => {
-        api.get(`/vendor/vendor-kyc/${params?.id}`).then((res) => {
-            console.log(res.data)
-            setKycProfile(res.data)
+    const handleApprove = () => {
+        updateKyc(params?.id, {
+            kycStatus: 'approved'
+        }).then((res) => {
+            message.success('KYC approved')
+            fetchKycsById(params?.id, setKycProfile)
         })
     }
 
-    const handleApprove = () => {
-        api.post(`/vendor/vendor-kyc/update/${params?.id}`, {
-            kycStatus: 'approved'
+    const handleReject = () => {
+        updateKyc(params?.id, {
+            kycStatus: 'rejected',
+            reason
         }).then((res) => {
-            console.log(res.data)
-            handleGetKycProfile()
+            message.success('Kyc rejected')
+            fetchKycsById(params?.id, setKycProfile)
+            setReason('')
         })
     }
 
@@ -82,14 +90,7 @@ const KYCProfile = () => {
                             vertical
                             gap={8}>
                             <span style={{ fontWeight: 500, minWidth: 300 }}>Address</span>
-                            <span>
-                                {kycProfile?.address?.line1 && <span>{kycProfile?.address?.line1} </span>}
-                                {kycProfile?.address?.line2 && <span>{kycProfile?.address?.line2} </span>}
-                                {kycProfile?.address?.city && <span>{kycProfile?.address?.city}, </span>}
-                                {kycProfile?.address?.state && <span>{kycProfile?.address?.state}, </span>}
-                                {kycProfile?.address?.country && <span>{kycProfile?.address?.country}, </span>}
-                                {kycProfile?.address?.postal && <span>{kycProfile?.address?.postalCode} </span>}
-                            </span>
+                            <Address address={kycProfile?.address} />
                         </Flex>
                         <Flex
                             vertical
@@ -167,9 +168,20 @@ const KYCProfile = () => {
                     </div>
                     <Flex
                         vertical
+                        justify="flex-start"
                         style={{ flex: 1 }}>
                         <Flex
-                            style={{ width: '100%' }}
+                            vertical
+                            gap={8}>
+                            <span style={{ fontWeight: 500 }}>Reason for Rejection</span>
+                            <TextArea
+                                rows={6}
+                                placeholder="Enter the reason for rejection here..."
+                                onChange={(e) => setReason(e.target.value)}
+                            />
+                        </Flex>
+                        <Flex
+                            style={{ width: '100%', marginTop: 30 }}
                             gap={16}>
                             <Button
                                 type="primary"
@@ -182,26 +194,11 @@ const KYCProfile = () => {
                                 type="primary"
                                 danger
                                 size="large"
-                                style={{ width: '100%' }}>
+                                style={{ width: '100%' }}
+                                onClick={handleReject}>
                                 Reject
                             </Button>
                         </Flex>
-                        <Flex
-                            vertical
-                            gap={8}
-                            style={{ marginTop: 30 }}>
-                            <span style={{ fontWeight: 500 }}>Reason for Rejection</span>
-                            <TextArea
-                                rows={6}
-                                placeholder="Enter the reason for rejection here..."
-                            />
-                        </Flex>
-                        <Button
-                            type="primary"
-                            size="large"
-                            style={{ width: '100%', marginTop: 16 }}>
-                            Submit
-                        </Button>
                     </Flex>
                 </Flex>
             </Card>
