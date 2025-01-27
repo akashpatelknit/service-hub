@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react'
 
 import { CloseOutlined } from '@ant-design/icons'
 import { useNavigate, useParams } from 'react-router-dom'
-import { useDashboardStore } from '../../../../store/dashboardSlice'
+import { useDashboardStore } from '../../../../store/index'
 import { fetchCategories } from '../../Category/apis'
 import { addProduct, fetchProductById, updateProduct } from '../../../product/apis'
 import { useProductStore } from '../../../product/store'

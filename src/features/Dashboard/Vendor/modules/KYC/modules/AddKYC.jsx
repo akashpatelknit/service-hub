@@ -7,7 +7,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 
 import { LeftOutlined } from '@ant-design/icons'
 
-import { useDashboardStore } from '../../../../../../store/dashboardSlice'
+import { useDashboardStore } from '../../../../../../store/index'
 import { fetchCategories } from '../../../../Category/apis'
 import { fetchKycsById, sendKyc, updateKyc } from '../../../apis'
 import { useVendorStore } from '../../../store'

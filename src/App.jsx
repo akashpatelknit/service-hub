@@ -19,10 +19,17 @@ import ServiceTable from './features/services/ServiceTable'
 import AddServiceForm from './features/services/AddServiceForm'
 import { UserPage } from './pages/User'
 import UserProfile from './features/users/components/UserProfile'
-import { useDashboardStore } from './store/dashboardSlice'
+import { useDashboardStore } from './store/index'
+import { useGlobalStore } from './store/store'
+import { useEffect } from 'react'
 
 const App = () => {
     const { loading } = useDashboardStore()
+    const { fetchInitialData } = useGlobalStore()
+
+    useEffect(() => {
+        fetchInitialData()
+    }, [])
 
     if (loading) {
         return <Loader />

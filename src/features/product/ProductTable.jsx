@@ -11,17 +11,14 @@ import {
     ProductImageColumn,
     StockColumn
 } from '../../components/common/Columns'
-import useStore from '../../store/store'
 import DeleteWithConfirmation from '../../components/DeleteWithConfirmation'
 import { useNavigate } from 'react-router-dom'
 import DateRange from '../../components/DateRange'
-import api from '../../services/apiServices'
 import { fetchAllProducts } from './apis'
 import { useProductStore } from './store'
 
 const ProductTable = () => {
     const navigate = useNavigate()
-    const { serviceCategories } = useStore()
     const [dateRange, setDateRange] = useState([dayjs(new Date().setHours(0, 0, 0)), dayjs(new Date().setHours(23, 59, 59))])
     const [tableData, setTableData] = useState([])
     const [data, setData] = useState([])
@@ -47,7 +44,7 @@ const ProductTable = () => {
         ProductImageColumn(),
         ProductIDColumn(),
         ProductColumn(),
-        ProductCategoryColumn(serviceCategories),
+        // ProductCategoryColumn(serviceCategories),
         BrandColumn(),
         AmountColumn(),
         StockColumn(),

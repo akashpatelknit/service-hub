@@ -4,13 +4,11 @@ import { Table, Button, Modal, Form, Input, Card, Flex, Divider, Space, message,
 import { PlusOutlined } from '@ant-design/icons'
 
 import DeleteWithConfirmation from '../DeleteWithConfirmation'
-import useStore from '../../store/store'
 import api from '../../services/apiServices'
 
 const { TextArea } = Input
 
 const ServiceCategoryTable = () => {
-    const { serviceCategories } = useStore()
     const [isModalVisible, setIsModalVisible] = useState(false)
     const [loading, setLoading] = useState(false)
     const [categories, setCategories] = useState([])
@@ -21,9 +19,9 @@ const ServiceCategoryTable = () => {
         })
     }
 
-    useEffect(() => {
-        setCategories(serviceCategories.map((category) => ({ key: category.id, ...category })))
-    }, [serviceCategories])
+    // useEffect(() => {
+    //     setCategories(serviceCategories.map((category) => ({ key: category.id, ...category })))
+    // }, [serviceCategories])
 
     const columns = [
         {

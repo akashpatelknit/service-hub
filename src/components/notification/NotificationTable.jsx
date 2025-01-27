@@ -22,8 +22,8 @@ const NotificationTable = ({ column }) => {
     const handleGetNotification = async () => {
         setLoading(true)
         try {
-            api.get('/admin/notification').then(({ data }) => {
-                setTableData(data)
+            api.get('/admin/notification').then((res) => {
+                setTableData(res.data)
             })
         } catch (error) {
             console.log(error)

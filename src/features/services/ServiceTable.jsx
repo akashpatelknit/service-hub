@@ -12,55 +12,35 @@ import {
     ProductImageColumn,
     StockColumn
 } from '../../components/common/Columns'
-import useStore from '../../store/store'
 import DeleteWithConfirmation from '../../components/DeleteWithConfirmation'
 import { useNavigate } from 'react-router-dom'
 import DateRange from '../../components/DateRange'
-import api from '../../services/apiServices'
+import { deleteService, fetchServices } from './apis'
+import { useServiceStore } from './store'
 
 const ProductTable = () => {
     const navigate = useNavigate()
-    const { serviceCategories } = useStore()
+    const { services, setServices } = useServiceStore()
     const [dateRange, setDateRange] = useState([dayjs(new Date().setHours(0, 0, 0)), dayjs(new Date().setHours(23, 59, 59))])
     const [loading, setLoading] = useState(false)
-    const [tableData, setTableData] = useState([])
-    const [data, setData] = useState([])
 
     useEffect(() => {
-        handleGetAllProducts()
+        fetchServices(setServices)
     }, [])
 
-    const handleGetAllProducts = () => {
-        setLoading(true)
-        api.get('/services')
-            .then((res) => {
-                setTableData(res.data)
-                setData(res.data)
-            })
-            .catch((err) => {
-                console.error('Error fetching products: ', err)
-            })
-            .finally(() => {
-                setLoading(false)
-            })
-    }
-
-    const handleDeleteProduct = (id) => {
-        api.delete(`/service/delete/${id}`)
-            .then((res) => {
-                message.success('Product deleted successfully')
-                handleGetAllProducts()
-            })
-            .catch((err) => {
-                console.error('Error deleting product: ', err)
-            })
-    }
-
     const columns = [
-        // ProductImageColumn(),
         CommonColumns('Service Name', 'name'),
         { ...CommonColumns('Service Category', 'serviceCategory'), render: (value) => value?.name },
+        {
+            ...CommonColumns('Vendor', 'vendor'),
+            render: (value) => value?.name
+        },
+        {
+            ...CommonColumns('Radius', 'radius'),
+            render: (value) => `${value} Km`
+        },
         AmountColumn(),
+        CommonColumns('Discount', 'discountPrice'),
         {
             title: 'Actions',
             key: 'actions',
@@ -74,7 +54,7 @@ const ProductTable = () => {
                     </Button>
                     <DeleteWithConfirmation
                         title="product"
-                        onConfirm={() => handleDeleteProduct(record?._id)}
+                        onConfirm={() => deleteService(record._id, record.vendor).then(() => fetchServices(setServices))}
                     />
                 </Space>
             ),
@@ -104,7 +84,7 @@ const ProductTable = () => {
                 style={{ borderColor: '#d9d9d9', overflow: 'hidden' }}>
                 <Table
                     columns={columns}
-                    dataSource={tableData}
+                    dataSource={services}
                     size="small"
                     bordered
                     loading={loading}

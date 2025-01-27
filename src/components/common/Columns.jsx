@@ -1,6 +1,6 @@
 import dayjs from 'dayjs'
 import StatusTag from '../StatusTag'
-import { Flex } from 'antd'
+import { Avatar, Flex } from 'antd'
 
 const DateColumn = () => ({
     title: 'Date & Time',
@@ -39,13 +39,9 @@ const ProfileImageColumn = () => ({
     width: '5%',
     dataIndex: 'selfieImage',
     render: (value) => (
-        <img
+        <Avatar
             src={value}
-            style={{
-                width: 40,
-                height: 40,
-                borderRadius: '50%'
-            }}
+            size={40}
         />
     )
 })
@@ -130,13 +126,9 @@ const ProductImageColumn = () => ({
     width: '5%',
     dataIndex: 'productImages',
     render: (value) => (
-        <img
+        <Avatar
             src={value[0]?.url}
-            style={{
-                width: 40,
-                height: 40,
-                borderRadius: '50%'
-            }}
+            size={40}
         />
     )
 })

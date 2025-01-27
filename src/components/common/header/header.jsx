@@ -8,11 +8,10 @@ import { AutoComplete, Avatar, Button, Flex, Input, message } from 'antd'
 
 import { LogoutOutlined, SettingOutlined, UserOutlined } from '@ant-design/icons'
 import axios from 'axios'
-import useStore from '../../../store/store'
 
 const Header = () => {
     const navigate = useNavigate()
-    const { fetchAdmin, setLoading } = useStore()
+    const [loading, setLoading] = useState(false)
     const [search, setSearch] = useState('')
     const [data, setData] = useState([])
 

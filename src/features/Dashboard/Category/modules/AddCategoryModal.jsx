@@ -1,40 +1,57 @@
 import React, { useEffect, useState } from 'react'
 import { Table, Button, Modal, Form, Input, Card, Flex, Divider, Space, message, Select } from 'antd'
-import { useDashboardStore } from '../../../../store/dashboardSlice'
-import { fetchCategories } from '../apis'
-import api from '../../../../services/apiServices'
+import { useDashboardStore } from '../../../../store/index'
+import { addCategory, editCategory, fetchCategories } from '../apis'
+import ImageUploader from '../../../../components/UploadImage'
 
 const { TextArea } = Input
 
-const AddCategoryModal = ({ visible, onCancel, setIsModalVisible, setLoading }) => {
+const AddCategoryModal = ({ visible, onCancel, setIsModalVisible, modalType, selectedCategory }) => {
     const [form] = Form.useForm()
     const { setCategories } = useDashboardStore()
+    const [image, setImage] = useState('')
+    const [loading, setLoading] = useState(false)
     const handleOk = () => {
         form.validateFields()
             .then((values) => {
                 setLoading(true)
-                api.post('/category/add', values)
-                    .then((res) => {
-                        fetchCategories(setCategories)
-                        message.success('Category added successfully')
-                        setIsModalVisible(false)
-                        form.resetFields()
-                    })
-                    .catch((err) => {
-                        message.error('Failed to add category')
-                    })
-                    .finally(() => {
-                        setLoading(false)
-                    })
+                {
+                    selectedCategory?._id
+                        ? editCategory(selectedCategory?._id, { ...values, image }).then(() => {
+                              fetchCategories(setCategories)
+                              message.success('Category updated successfully')
+                              setIsModalVisible(false)
+                              form.resetFields()
+                              setLoading(false)
+                          })
+                        : addCategory({ ...values, image }).then(() => {
+                              fetchCategories(setCategories)
+                              message.success('Category added successfully')
+                              setIsModalVisible(false)
+                              form.resetFields()
+                              setLoading(false)
+                          })
+                }
             })
             .catch((info) => {
                 console.log('Validate Failed:', info)
             })
     }
 
+    useEffect(() => {
+        if (selectedCategory?._id) {
+            form.setFieldsValue({
+                name: selectedCategory.name,
+                description: selectedCategory.description,
+                type: selectedCategory.type
+            })
+            setImage(selectedCategory.image)
+        }
+    }, [selectedCategory])
+
     return (
         <Modal
-            title={<span className="px-5 font-medium">Add New Category</span>}
+            title={<span className="px-5 font-medium">{modalType} Category</span>}
             visible={visible}
             onOk={handleOk}
             onCancel={onCancel}
@@ -52,8 +69,10 @@ const AddCategoryModal = ({ visible, onCancel, setIsModalVisible, setLoading }) 
                     <Button
                         key="submit"
                         type="primary"
+                        loading={loading}
+                        disabled={loading}
                         onClick={handleOk}>
-                        Add
+                        {selectedCategory?._id ? 'Update' : 'Add'}
                     </Button>
                 </Flex>
             ]}>
@@ -97,6 +116,12 @@ const AddCategoryModal = ({ visible, onCancel, setIsModalVisible, setLoading }) 
                         ]}
                     />
                 </Form.Item>
+                <Flex>
+                    <ImageUploader
+                        imageUrl={image}
+                        setImageUrl={setImage}
+                    />
+                </Flex>
             </Form>
             <Divider style={{ margin: '10px 0px' }} />
         </Modal>

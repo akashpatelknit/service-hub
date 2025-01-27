@@ -4,12 +4,10 @@ import AreaChart from '../../components/charts/AreaChart'
 import { BiCloudDownload } from 'react-icons/bi'
 import OrderTable from '../../components/tables/OrderTable'
 import CustomerEngagement from '../../components/charts/CustomerEngagement'
-import useStore from '../../store/store'
 
 const { RangePicker } = DatePicker
 
 export const HomePage = () => {
-    const store = useStore()
     return (
         <div className="w-full flex flex-col gap-4">
             {/* <Button onClick={() => addBear('AKash Patel', 24)}>ADd</Button> */}

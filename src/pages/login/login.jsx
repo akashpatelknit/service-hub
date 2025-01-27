@@ -4,12 +4,10 @@ import { logo } from '../../assets'
 import { Link, useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import axios from 'axios'
-import setAuthToken from '../../helper/setAuthToken'
-import useStore from '../../store/store'
 
 const Signup = () => {
     const navigate = useNavigate()
-    const { setLoading, fetchAdmin } = useStore()
+    const [loading, setLoading] = useState(false)
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
 

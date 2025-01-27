@@ -2,13 +2,11 @@ import React, { useCallback } from 'react'
 import { Form, Input, InputNumber, Select, Button, DatePicker, TimePicker, Switch, Upload, Card } from 'antd'
 import { UploadOutlined } from '@ant-design/icons'
 import Map from '../../../components/map/Map'
-import useStore from '../../../store/store'
 
 const { Option } = Select
 const { TextArea } = Input
 
 const AddServiceForm = () => {
-    const { serviceCategories } = useStore()
     const onFinish = (values) => {
         console.log('Form values: ', values)
     }
@@ -39,10 +37,10 @@ const AddServiceForm = () => {
                     name="category"
                     rules={[{ required: true, message: 'Please select a category!' }]}>
                     <Select
-                        options={serviceCategories.map((item) => ({
-                            value: item._id,
-                            label: item.name
-                        }))}
+                        // options={serviceCategories.map((item) => ({
+                        //     value: item._id,
+                        //     label: item.name
+                        // }))}
                         mode="multiple"
                         allowClear
                         showSearch

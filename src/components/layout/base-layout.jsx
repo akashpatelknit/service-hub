@@ -1,15 +1,9 @@
 import { Outlet } from 'react-router-dom'
 import Header from '../common/header/header'
 import Sidebar from '../common/sidebar/main-sidebar'
-import useStore from '../../store/store'
 import Loader from '../common/Loader'
 
 const BaseLayout = () => {
-    const { loading, isAuthenticated } = useStore()
-
-    if (loading) {
-        return <Loader />
-    }
     return (
         <div>
             <Sidebar />

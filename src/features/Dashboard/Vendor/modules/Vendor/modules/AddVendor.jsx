@@ -6,7 +6,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 
 import { LeftOutlined } from '@ant-design/icons'
 import dayjs from 'dayjs'
-import { useDashboardStore } from '../../../../../../store/dashboardSlice'
+import { useDashboardStore } from '../../../../../../store/index'
 import { fetchCategories } from '../../../../Category/apis'
 import { fetchVendorById, registerVendor, updateVendor } from '../../../apis'
 import { useVendorStore } from '../../../store'
