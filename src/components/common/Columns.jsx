@@ -61,11 +61,11 @@ const VendorNameColumn = (title = 'Vendor Name') => ({
             {record?.lastName && <span>{record?.lastName}</span>}
             <Flex gap={5}>
                 {record?.email && <span>{record?.email}</span>}
-                <StatusTag status={record?.isEmailVerified ? 'verified' : 'unverified'} />
+                {/* <StatusTag status={record?.isEmailVerified ? 'verified' : 'unverified'} /> */}
             </Flex>
             <Flex gap={5}>
                 {record?.phoneNumber && <span>{record?.phoneNumber}</span>}
-                <StatusTag status={record?.isMobileVerified ? 'verified' : 'unverified'} />
+                {/* <StatusTag status={record?.isMobileVerified ? 'verified' : 'unverified'} /> */}
             </Flex>
         </>
     )
@@ -144,16 +144,11 @@ const CommonColumns = (title, dataIndex) => ({
 })
 
 const AvatarColumn = (dataIndex) => ({
-    width: '5%',
     dataIndex: `${dataIndex}`,
     render: (value) => (
-        <img
+        <Avatar
             src={value}
-            style={{
-                width: 40,
-                height: 40,
-                borderRadius: '50%'
-            }}
+            size={40}
         />
     )
 })

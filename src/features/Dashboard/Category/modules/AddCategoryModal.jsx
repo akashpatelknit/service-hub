@@ -46,6 +46,9 @@ const AddCategoryModal = ({ visible, onCancel, setIsModalVisible, modalType, sel
                 type: selectedCategory.type
             })
             setImage(selectedCategory.image)
+        } else {
+            form.resetFields()
+            setImage('')
         }
     }, [selectedCategory])
 

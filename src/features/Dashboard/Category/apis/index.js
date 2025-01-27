@@ -7,7 +7,7 @@ export const fetchCategories = async (setter) => {
         response.data?.map((category) => ({
             ...category,
             key: category._id,
-            subcategories: category.subcategories?.map((sub) => ({ ...sub, parentId: category._id }))
+            subcategories: category.subcategories?.map((sub) => ({ ...sub, parentId: category._id, type: category.type }))
         }))
     )
 }
@@ -27,7 +27,12 @@ export const addSubCategory = async (data) => {
     return response.data
 }
 
-export const editSubCategory = async (id, data) => {
-    const response = await api.put(`/category/edit/${id}`, data)
+export const editSubCategory = async (categoryId, subcategoryId, data) => {
+    const response = await api.put(`/subCategory/edit?categoryId=${categoryId}&subcategoryId=${subcategoryId}`, data)
+    return response.data
+}
+
+export const deleteSubCategory = async (categoryId, subcategoryId) => {
+    const response = await api.delete(`/subCategory/delete/?categoryId=${categoryId}&subcategoryId=${subcategoryId}`)
     return response.data
 }

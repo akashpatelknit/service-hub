@@ -1,8 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { Form, Input, Select, Button, Card, Divider, Flex, Image, message, DatePicker } from 'antd'
 
-import { FileUploaderRegular } from '@uploadcare/react-uploader'
-import '@uploadcare/react-uploader/core.css'
 import { useNavigate, useParams } from 'react-router-dom'
 
 import { LeftOutlined } from '@ant-design/icons'
@@ -12,6 +10,8 @@ import { fetchCategories } from '../../../../Category/apis'
 import { fetchKycsById, sendKyc, updateKyc } from '../../../apis'
 import { useVendorStore } from '../../../store'
 import dayjs from 'dayjs'
+import ImageUploader from '../../../../../../components/UploadImage'
+import { useGlobalStore } from '../../../../../../store/store'
 const { TextArea } = Input
 const { Option } = Select
 
@@ -21,9 +21,13 @@ const AddKYC = ({ formType }) => {
     const [form] = Form.useForm()
     const [selfieImage, setSelfieImage] = useState('')
     const [documentImage, setDocumentImage] = useState('')
-    const { categories, setCategories } = useDashboardStore()
+    const { categories, setCategories, setSearchedVendors } = useDashboardStore()
+    const { searchVendors } = useGlobalStore()
+
+    console.log('searchVendors', searchVendors)
+
     const [dob, setDob] = useState('')
-    const { kycProfile, setKycProfile } = useVendorStore()
+    const { kycProfile, setKycProfile, selectedVendorForAddKyc } = useVendorStore()
 
     useEffect(() => {
         if (params?.id) {
@@ -33,7 +37,7 @@ const AddKYC = ({ formType }) => {
     }, [])
 
     useEffect(() => {
-        if (kycProfile) {
+        if (kycProfile?._id) {
             form.setFieldsValue({
                 ...kycProfile,
                 line1: kycProfile?.address?.line1,
@@ -41,13 +45,35 @@ const AddKYC = ({ formType }) => {
                 city: kycProfile?.address?.city,
                 state: kycProfile?.address?.state,
                 country: kycProfile?.address?.country,
-                postalCode: kycProfile?.address?.postalCode
+                postalCode: kycProfile?.address?.postalCode,
+                addressType: kycProfile?.address?.addressType
             })
             setDob(kycProfile?.dob)
+            setDocumentImage(kycProfile?.documentImage)
+            setSelfieImage(kycProfile?.selfieImage)
+        } else if (selectedVendorForAddKyc) {
+            form.setFieldsValue({
+                ...selectedVendorForAddKyc,
+                vendor: selectedVendorForAddKyc?._id,
+                line1: selectedVendorForAddKyc?.address?.line1,
+                line2: selectedVendorForAddKyc?.address?.line2,
+                city: selectedVendorForAddKyc?.address?.city,
+                state: selectedVendorForAddKyc?.address?.state,
+                country: selectedVendorForAddKyc?.address?.country,
+                postalCode: selectedVendorForAddKyc?.address?.postalCode,
+                addressType: selectedVendorForAddKyc?.address?.addressType
+            })
+            setDob(selectedVendorForAddKyc?.dob)
+            setDocumentImage(selectedVendorForAddKyc?.documentImage)
+            setSelfieImage(selectedVendorForAddKyc?.selfieImage)
         }
-    }, [kycProfile])
+    }, [kycProfile, selectedVendorForAddKyc])
 
     const onFinish = (values) => {
+        if (!dob || !selfieImage || !documentImage) {
+            message.error('Please fill all the fields')
+            return
+        }
         if (params?.id) {
             updateKyc(params?.id, { ...values, dob, selfieImage, documentImage })
                 .then((res) => {
@@ -96,6 +122,17 @@ const AddKYC = ({ formType }) => {
                             gap: 16,
                             padding: 16
                         }}>
+                        <Form.Item
+                            label="Vendor"
+                            name="vendor"
+                            rules={[{ required: true, message: 'Please select a vendor!' }]}>
+                            <Select
+                                options={searchVendors}
+                                showSearch
+                                placeholder="Select Vendor"
+                                disabled={selectedVendorForAddKyc?._id}
+                            />
+                        </Form.Item>
                         <Form.Item
                             label="First Name"
                             name="firstName"
@@ -155,7 +192,39 @@ const AddKYC = ({ formType }) => {
                             <DatePicker
                                 style={{ width: '100%' }}
                                 value={dayjs(form.getFieldValue('dob')) || null}
-                                onChange={(date) => form.setFieldsValue({ dob: date })}
+                                onChange={(date) => {
+                                    setDob(date)
+                                    form.setFieldsValue({ dob: date })
+                                }}
+                            />
+                        </Form.Item>
+                        <Form.Item
+                            label="Document Type"
+                            name="documentType"
+                            rules={[{ required: true, message: 'Please select ' }]}>
+                            <Select
+                                options={[
+                                    { value: 'aadhar', label: 'Aadhar' },
+                                    { value: 'pan', label: 'PAN' },
+                                    { value: 'passport', label: 'Passport' }
+                                ]}
+                                placeholder="Select"
+                            />
+                        </Form.Item>
+                        <Form.Item
+                            label="Document Image"
+                            rules={[{ required: true, message: 'DOB is required' }]}>
+                            <ImageUploader
+                                imageUrl={documentImage}
+                                setImageUrl={setDocumentImage}
+                            />
+                        </Form.Item>
+                        <Form.Item
+                            label="Profile Image"
+                            rules={[{ required: true, message: 'DOB is required' }]}>
+                            <ImageUploader
+                                imageUrl={selfieImage}
+                                setImageUrl={setSelfieImage}
                             />
                         </Form.Item>
                     </div>
@@ -235,78 +304,6 @@ const AddKYC = ({ formType }) => {
                         </Form.Item>
 
                         <Divider />
-                    </div>
-                    <div
-                        style={{
-                            display: 'grid',
-                            gridTemplateColumns: 'repeat(3, 1fr)',
-                            gap: 16,
-                            padding: 16
-                        }}>
-                        <Flex gap={16}>
-                            <Image
-                                src={kycProfile?.selfieImage || selfieImage}
-                                style={{
-                                    width: 100,
-                                    height: 100
-                                }}
-                            />
-                            <Flex
-                                vertical
-                                gap={3}>
-                                <span>Profile Image</span>
-                                <FileUploaderRegular
-                                    sourceList="local, url, camera, dropbox"
-                                    classNameUploader="uc-light"
-                                    pubkey="d1a5ecdeac2e16be4704"
-                                    removeCopyright
-                                    multiple={false}
-                                    onFileUploadSuccess={(fileInfo) => setSelfieImage(fileInfo.cdnUrl)}
-                                />
-                            </Flex>
-                        </Flex>
-                        <Flex gap={20}>
-                            <div
-                                style={{
-                                    overflow: 'hidden',
-                                    borderRadius: 4
-                                }}>
-                                <Image
-                                    src={kycProfile?.documentImage || documentImage}
-                                    style={{
-                                        width: 250,
-                                        height: 100,
-                                        borderRadius: 4,
-                                        objectFit: 'cover',
-                                        border: 'none'
-                                    }}
-                                />
-                            </div>
-                            <Flex
-                                vertical
-                                gap={8}>
-                                <Form.Item
-                                    label="Document Type"
-                                    name="documentType"
-                                    rules={[{ required: true, message: 'Please select ' }]}>
-                                    <Select
-                                        options={[
-                                            { value: 'aadhar', label: 'Aadhar' },
-                                            { value: 'pan', label: 'PAN' },
-                                            { value: 'passport', label: 'Passport' }
-                                        ]}
-                                    />
-                                </Form.Item>
-                                <FileUploaderRegular
-                                    sourceList="local, url, camera, dropbox"
-                                    classNameUploader="uc-light"
-                                    pubkey="d1a5ecdeac2e16be4704"
-                                    removeCopyright
-                                    multiple={false}
-                                    onFileUploadSuccess={(fileInfo) => setDocumentImage(fileInfo.cdnUrl)}
-                                />
-                            </Flex>
-                        </Flex>
                     </div>
                     <Button
                         type="primary"

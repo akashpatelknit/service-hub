@@ -36,7 +36,8 @@ export const updateVendor = async (id, values) => {
             city: values.city,
             state: values.state,
             country: values.country,
-            postalCode: values.postalCode
+            postalCode: values.postalCode,
+            addressType: values?.addressType
         }
     })
 }
@@ -50,7 +51,8 @@ export const registerVendor = async (values) => {
             city: values.city,
             state: values.state,
             country: values.country,
-            postalCode: values.postalCode
+            postalCode: values.postalCode,
+            addressType: values?.addressType
         }
     })
 }
@@ -64,7 +66,8 @@ export const sendKyc = async (values) => {
             city: values.city,
             state: values.state,
             country: values.country,
-            postalCode: values.postalCode
+            postalCode: values.postalCode,
+            addressType: values?.addressType
         }
     })
 }
@@ -78,7 +81,12 @@ export const updateKyc = async (id, values) => {
             city: values.city,
             state: values.state,
             country: values.country,
-            postalCode: values.postalCode
+            postalCode: values.postalCode,
+            addressType: values?.addressType
         }
     })
+}
+
+export const updateKycStatus = async (id, status) => {
+    await api.post(`/vendor-kyc/edit/${id}`, status)
 }

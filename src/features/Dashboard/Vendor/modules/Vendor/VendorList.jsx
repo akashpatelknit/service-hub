@@ -2,7 +2,14 @@ import React, { useEffect, useState } from 'react'
 import { Table, Button, DatePicker, Popover, Space, Card, Flex, Input } from 'antd'
 import { EditOutlined, DeleteOutlined, EyeOutlined, PlusOutlined } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
-import { DateColumn, PhoneNoColumn, ProfileImageColumn, StatusColumn, VendorNameColumn } from '../../../../../components/common/Columns'
+import {
+    AddressColumn,
+    DateColumn,
+    PhoneNoColumn,
+    ProfileImageColumn,
+    StatusColumn,
+    VendorNameColumn
+} from '../../../../../components/common/Columns'
 
 import dayjs from 'dayjs'
 import api from '../../../../../services/apiServices'
@@ -13,7 +20,7 @@ import { fetchVendors } from '../../apis'
 
 const VendorList = () => {
     const navigate = useNavigate()
-    const { vendors, setVendors, loading, setLoading } = useVendorStore()
+    const { vendors, setVendors, loading, setLoading, setVendorProfile, selectedVendorForAddKyc, setSelectedVendorForAddKyc } = useVendorStore()
     const [data, setData] = useState([])
     const [tableData, setTableData] = useState([])
     const [search, setSearch] = useState('')
@@ -29,6 +36,8 @@ const VendorList = () => {
             fetchVendors(dateRange[0], dateRange[1], setVendors, setLoading)
         }
     }, [search, dateRange])
+
+    console.log('selectedVendorForAddKyc list', selectedVendorForAddKyc)
 
     return (
         <Card
@@ -48,7 +57,10 @@ const VendorList = () => {
                     <Button
                         type="primary"
                         icon={<PlusOutlined />}
-                        onClick={() => navigate('/vendor/add')}>
+                        onClick={() => {
+                            setVendorProfile({})
+                            navigate('/vendor/add')
+                        }}>
                         Add Vendor
                     </Button>
                 </Flex>
@@ -73,6 +85,7 @@ const VendorList = () => {
                         ...StatusColumn('KYC Status', 'kycStatus'),
                         render: (kycStatus) => <StatusTag status={kycStatus} />
                     },
+                    AddressColumn(),
                     {
                         title: 'Action',
                         dataIndex: 'action',
@@ -80,17 +93,36 @@ const VendorList = () => {
                         render: (_, record) => (
                             <Flex gap={8}>
                                 <Button
+                                    size="small"
                                     icon={<EyeOutlined />}
-                                    onClick={() => navigate(`/vendor/${record._id}`)}
-                                />
+                                    onClick={() => navigate(`/vendor/${record._id}`)}>
+                                    View
+                                </Button>
                                 <Button
+                                    size="small"
                                     icon={<EditOutlined />}
-                                    onClick={() => navigate(`/vendor/edit/${record?._id}`)}
-                                />
+                                    onClick={() => navigate(`/vendor/edit/${record?._id}`)}>
+                                    Edit
+                                </Button>
                                 <Button
+                                    size="small"
                                     danger
-                                    icon={<DeleteOutlined />}
-                                />
+                                    icon={<DeleteOutlined />}>
+                                    Delete
+                                </Button>
+                                {record.kycStatus === 'incomplete' && (
+                                    <Button
+                                        size="small"
+                                        type="primary"
+                                        icon={<PlusOutlined />}
+                                        onClick={() => {
+                                            console.log('record', record)
+                                            setSelectedVendorForAddKyc(record)
+                                            navigate('/kyc/add')
+                                        }}>
+                                        KYC
+                                    </Button>
+                                )}
                             </Flex>
                         )
                     }

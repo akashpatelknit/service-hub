@@ -1,19 +1,13 @@
-import React, { useCallback, useEffect, useState } from 'react'
-import { Form, Input, InputNumber, Select, Button, DatePicker, TimePicker, Switch, Upload, Card, message, AutoComplete, Divider } from 'antd'
-import { LeftOutlined, UploadOutlined } from '@ant-design/icons'
+import React, { useEffect, useState } from 'react'
+import { Form, Input, InputNumber, Select, Button, Switch, Card, message, Divider } from 'antd'
 import { useNavigate, useParams } from 'react-router-dom'
-import api from '../../services/apiServices'
 import BackButton from '../../components/common/BackButton'
 import { useDashboardStore } from '../../store'
 import { fetchCategories } from '../Dashboard/Category/apis'
-import lodash, { set } from 'lodash'
 import { fetchServiceById, searchVendor } from '../../services/api'
 import { addService, updateService } from './apis'
-import { fetchVendors } from '../Dashboard/Vendor/apis'
-import AddressForm from '../../components/common/AddressForm'
 import { useServiceStore } from './store'
 
-const { Option } = Select
 const { TextArea } = Input
 
 const AddServiceForm = () => {
@@ -25,6 +19,14 @@ const AddServiceForm = () => {
     const [serviceData, setServiceData] = useState({})
     const [selectedVendor, setSelectedVendor] = useState('')
     const [loading, setLoading] = useState(false)
+    const [subcategoriesOptions, setSubcategoriesOptions] = useState([])
+
+    const handleChangeCategory = (value) => {
+        const selectedCategory = categories.find((item) => item._id === value)
+
+        console.log('selectedCategory', selectedCategory)
+        setSubcategoriesOptions(selectedCategory?.subcategories)
+    }
 
     const onFinish = (values) => {
         console.log('values', values)
@@ -112,6 +114,21 @@ const AddServiceForm = () => {
                                 allowClear
                                 showSearch
                                 placeholder="Select Service Category"
+                                onChange={handleChangeCategory}
+                            />
+                        </Form.Item>
+                        <Form.Item
+                            label="Service Sub Category"
+                            name="serviceSubCategory"
+                            rules={[{ required: true, message: 'Please select a category!' }]}>
+                            <Select
+                                options={subcategoriesOptions?.map((item) => ({
+                                    value: item._id,
+                                    label: item.name
+                                }))}
+                                allowClear
+                                showSearch
+                                placeholder="Select Service Category"
                             />
                         </Form.Item>
 
@@ -136,7 +153,7 @@ const AddServiceForm = () => {
                                 className="w-full"
                             />
                         </Form.Item>
-                        <Form.Item
+                        {/* <Form.Item
                             label="Service Range (in KM)"
                             name="radius"
                             rules={[{ required: true, message: 'Please input the range!' }]}>
@@ -145,7 +162,7 @@ const AddServiceForm = () => {
                                 placeholder="Service range"
                                 className="w-full"
                             />
-                        </Form.Item>
+                        </Form.Item> */}
 
                         <Form.Item
                             label="Discount Price"
@@ -174,7 +191,7 @@ const AddServiceForm = () => {
                         </Form.Item>
                     </div>
                     <Divider style={{ margin: 0 }} />
-                    <AddressForm />
+                    {/* <AddressForm /> */}
                     <Form.Item>
                         <Button
                             type="primary"

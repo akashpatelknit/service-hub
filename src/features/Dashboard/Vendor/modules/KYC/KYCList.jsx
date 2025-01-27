@@ -1,13 +1,11 @@
 import React, { useEffect, useState } from 'react'
-import { Table, Button, DatePicker, Popover, Space, Card, Flex, Input } from 'antd'
-import { EditOutlined, DeleteOutlined, EyeOutlined, CrownOutlined, PlusOutlined } from '@ant-design/icons'
+import { Table, Button, Space, Card, Flex, Input } from 'antd'
+import { EditOutlined, EyeOutlined, PlusOutlined } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
-import { BiCloudDownload } from 'react-icons/bi'
-import axios from 'axios'
+
 import { DateColumn, AddressColumn, ProfileImageColumn, StatusColumn, VendorNameColumn } from '../../../../../components/common/Columns'
 import dayjs from 'dayjs'
 
-import api from '../../../../../services/apiServices'
 import DateRange from '../../../../../components/DateRange'
 import StatusTag from '../../../../../components/StatusTag'
 import { useVendorStore } from '../../store'
@@ -15,12 +13,12 @@ import { fetchKycs } from '../../apis'
 
 const VendorList = () => {
     const navigate = useNavigate()
-    const { loading, setLoading, kycs, setKycs } = useVendorStore()
+    const { loading, setLoading, kycs, setKycs, setSelectedVendorForAddKyc } = useVendorStore()
 
     const [data, setData] = useState([])
     const [tableData, setTableData] = useState([])
     const [search, setSearch] = useState('')
-    const [dateRange, setDateRange] = useState([dayjs().subtract(6, 'day').startOf('day'), dayjs().endOf('day')])
+    const [dateRange, setDateRange] = useState([dayjs().subtract(31, 'day').startOf('day'), dayjs().endOf('day')])
 
     useEffect(() => {
         if (search.length > 0) {
@@ -49,12 +47,14 @@ const VendorList = () => {
                         dateRange={dateRange}
                         setDateRange={setDateRange}
                     />
-                    <Button
+                    {/* <Button
                         type="primary"
                         icon={<PlusOutlined />}
-                        onClick={() => navigate('/kyc/add')}>
+                        onClick={() => {
+                            navigate('/kyc/add')
+                        }}>
                         Add Vendor KYC
-                    </Button>
+                    </Button> */}
                 </Flex>
             }
             bodyStyle={{ padding: 0 }}

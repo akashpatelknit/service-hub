@@ -9,7 +9,7 @@ import { LeftOutlined } from '@ant-design/icons'
 import api from '../../../../../../services/apiServices'
 import Address from '../../../../../../components/common/Address'
 import { useVendorStore } from '../../../store'
-import { fetchKycsById, updateKyc } from '../../../apis'
+import { fetchKycsById, updateKyc, updateKycStatus } from '../../../apis'
 
 const KYCProfile = () => {
     const params = useParams()
@@ -22,7 +22,7 @@ const KYCProfile = () => {
     }, [params?.id])
 
     const handleApprove = () => {
-        updateKyc(params?.id, {
+        updateKycStatus(params?.id, {
             kycStatus: 'approved'
         }).then((res) => {
             message.success('KYC approved')
@@ -31,7 +31,7 @@ const KYCProfile = () => {
     }
 
     const handleReject = () => {
-        updateKyc(params?.id, {
+        updateKycStatus(params?.id, {
             kycStatus: 'rejected',
             reason
         }).then((res) => {

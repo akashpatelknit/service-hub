@@ -22,6 +22,7 @@ import UserProfile from './features/users/components/UserProfile'
 import { useDashboardStore } from './store/index'
 import { useGlobalStore } from './store/store'
 import { useEffect } from 'react'
+import { Setting } from './pages/Setting'
 
 const App = () => {
     const { loading } = useDashboardStore()
@@ -150,6 +151,10 @@ const App = () => {
                         <Route
                             path="/service/edit/:id"
                             element={<AddServiceForm />}
+                        />
+                        <Route
+                            path="/settings"
+                            element={<Setting />}
                         />
                     </Route>
                 </Route>

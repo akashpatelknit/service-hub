@@ -7,6 +7,8 @@ const globalStore = create(
         (set) => ({
             categories: [],
             products: [],
+            settings: {},
+            searchVendors: [],
 
             setCategories: (updater) =>
                 set((state) => ({
@@ -21,13 +23,46 @@ const globalStore = create(
             fetchInitialData: async () => {
                 try {
                     // Parallel data fetching
-                    const [categoriesResponse] = await Promise.all([api.get('/categories')])
+                    const [categoriesResponse, settingResponse, searchVendorResponse] = await Promise.all([
+                        api.get('/categories'),
+                        api.get('/admin/settings'),
+                        api.get(`/vendor/search`)
+                    ])
 
                     set({
-                        categories: categoriesResponse.data
+                        categories: categoriesResponse.data,
+                        settings: settingResponse.data,
+                        searchVendors: searchVendorResponse.data?.map((item) => ({
+                            value: item?._id,
+                            label: item?.name
+                        }))
                     })
                 } catch (error) {
                     console.error('Initial data fetch failed:', error)
+                }
+            },
+            fetchCategories: async () => {
+                try {
+                    const response = await api.get('/categories')
+                    set({ categories: response.data })
+                } catch (error) {
+                    console.error('Category fetch failed:', error)
+                }
+            },
+            fetchProducts: async () => {
+                try {
+                    const response = await api.get('/products')
+                    set({ products: response.data })
+                } catch (error) {
+                    console.error('Product fetch failed:', error)
+                }
+            },
+            fetchSettings: async () => {
+                try {
+                    const response = await api.get('/admin/settings')
+                    set({ settings: response.data })
+                } catch (error) {
+                    console.error('Settings fetch failed:', error)
                 }
             }
         }),
@@ -44,5 +79,13 @@ const globalStore = create(
 export const useGlobalStore = () => ({
     categories: globalStore((state) => state.categories),
     setCategories: globalStore((state) => state.setCategories),
+    products: globalStore((state) => state.products),
+    setProducts: globalStore((state) => state.setProducts),
+    settings: globalStore((state) => state.settings),
+    searchVendors: globalStore((state) => state.searchVendors),
+
+    fetchCategories: globalStore((state) => state.fetchCategories),
+    fetchProducts: globalStore((state) => state.fetchProducts),
+    fetchSettings: globalStore((state) => state.fetchSettings),
     fetchInitialData: globalStore((state) => state.fetchInitialData)
 })

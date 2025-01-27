@@ -120,6 +120,7 @@ const Header = () => {
                     <NotificationDrawer />
                     <Button
                         size="large"
+                        onClick={() => navigate('/settings')}
                         icon={<SettingOutlined style={{ fontSize: 18 }} />}
                     />
 

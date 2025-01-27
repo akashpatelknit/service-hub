@@ -7,7 +7,7 @@ import { useGlobalStore } from '../../../../store/store'
 
 const { TextArea } = Input
 
-const AddSubCategoryModal = ({ visible, onCancel, setIsModalVisible, modalType, selectedCategory }) => {
+const AddSubCategoryModal = ({ visible, onCancel, setIsModalVisible, modalType, selectedSubCategory }) => {
     const [form] = Form.useForm()
     const { setCategories } = useDashboardStore()
     const { categories } = useGlobalStore()
@@ -18,38 +18,49 @@ const AddSubCategoryModal = ({ visible, onCancel, setIsModalVisible, modalType, 
             .then((values) => {
                 setLoading(true)
                 {
-                    selectedCategory?._id
-                        ? editSubCategory(selectedCategory?._id, { ...values, image }).then(() => {
-                              fetchCategories(setCategories)
-                              message.success('Category updated successfully')
-                              setIsModalVisible(false)
-                              form.resetFields()
-                              setLoading(false)
-                          })
-                        : addSubCategory({ ...values, image }).then(() => {
-                              fetchCategories(setCategories)
-                              message.success('Category added successfully')
-                              setIsModalVisible(false)
-                              form.resetFields()
-                              setLoading(false)
-                          })
+                    selectedSubCategory?._id
+                        ? editSubCategory(selectedSubCategory?.parentId, selectedSubCategory?._id, { ...values, image })
+                              .then(() => {
+                                  fetchCategories(setCategories)
+                                  message.success('Category updated successfully')
+                                  setIsModalVisible(false)
+                                  form.resetFields()
+                              })
+                              .finally(() => setLoading(false))
+                        : addSubCategory({ ...values, image })
+                              .then(() => {
+                                  fetchCategories(setCategories)
+                                  message.success('Category added successfully')
+                                  setIsModalVisible(false)
+                                  form.resetFields()
+                              })
+                              .finally(() => setLoading(false))
                 }
             })
             .catch((info) => {
                 console.log('Validate Failed:', info)
             })
     }
+    useEffect(() => {
+        if (modalType === 'Add') {
+            form.resetFields()
+        }
+    }, [])
 
     useEffect(() => {
-        if (selectedCategory?._id) {
+        if (selectedSubCategory?._id && modalType === 'Edit') {
             form.setFieldsValue({
-                name: selectedCategory.name,
-                description: selectedCategory.description,
-                type: selectedCategory.type
+                name: selectedSubCategory.name,
+                description: selectedSubCategory.description,
+                type: selectedSubCategory.type,
+                categoryId: selectedSubCategory.parentId
             })
-            setImage(selectedCategory.image)
+            setImage(selectedSubCategory.image)
+        } else {
+            form.resetFields()
+            setImage('')
         }
-    }, [selectedCategory])
+    }, [selectedSubCategory])
 
     return (
         <Modal
@@ -74,7 +85,7 @@ const AddSubCategoryModal = ({ visible, onCancel, setIsModalVisible, modalType, 
                         loading={loading}
                         disabled={loading}
                         onClick={handleOk}>
-                        {selectedCategory?._id ? 'Update' : 'Add'}
+                        {selectedSubCategory?._id ? 'Update' : 'Add'}
                     </Button>
                 </Flex>
             ]}>
@@ -94,6 +105,7 @@ const AddSubCategoryModal = ({ visible, onCancel, setIsModalVisible, modalType, 
                             value: category._id
                         }))}
                         placeholder="Select category"
+                        disabled={selectedSubCategory?._id}
                     />
                 </Form.Item>
                 <Form.Item
@@ -128,6 +140,7 @@ const AddSubCategoryModal = ({ visible, onCancel, setIsModalVisible, modalType, 
                                 value: 'product'
                             }
                         ]}
+                        disabled={selectedSubCategory?._id}
                     />
                 </Form.Item>
                 <Flex>

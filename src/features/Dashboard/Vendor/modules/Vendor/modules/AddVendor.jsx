@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { Form, Input, Select, Button, Card, Divider, Flex, Image, message, DatePicker } from 'antd'
-import { FileUploaderRegular } from '@uploadcare/react-uploader'
+import { Form, Input, Select, Button, Card, Divider, message, DatePicker, InputNumber } from 'antd'
 import '@uploadcare/react-uploader/core.css'
 import { useNavigate, useParams } from 'react-router-dom'
 
@@ -10,6 +9,8 @@ import { useDashboardStore } from '../../../../../../store/index'
 import { fetchCategories } from '../../../../Category/apis'
 import { fetchVendorById, registerVendor, updateVendor } from '../../../apis'
 import { useVendorStore } from '../../../store'
+import ImageUploader from '../../../../../../components/UploadImage'
+import { useGlobalStore } from '../../../../../../store/store'
 
 const { TextArea } = Input
 const { Option } = Select
@@ -22,18 +23,17 @@ const AddVendorForm = () => {
     const [documentImage, setDocumentImage] = useState('')
     const [dob, setDob] = useState('')
 
-    const { categories, setCategories } = useDashboardStore()
+    const { categories } = useGlobalStore()
     const { vendorProfile, setVendorProfile } = useVendorStore()
 
     useEffect(() => {
         if (params?.id) {
             fetchVendorById(params?.id, setVendorProfile)
         }
-        fetchCategories(setCategories)
     }, [params?.id])
 
     useEffect(() => {
-        if (vendorProfile) {
+        if (vendorProfile?._id) {
             form.setFieldsValue({
                 ...vendorProfile,
                 line1: vendorProfile?.address?.line1,
@@ -41,7 +41,8 @@ const AddVendorForm = () => {
                 city: vendorProfile?.address?.city,
                 state: vendorProfile?.address?.state,
                 country: vendorProfile?.address?.country,
-                postalCode: vendorProfile?.address?.postalCode
+                postalCode: vendorProfile?.address?.postalCode,
+                addressType: vendorProfile?.address?.addressType
             })
             setDob(vendorProfile?.dob)
         }
@@ -55,6 +56,7 @@ const AddVendorForm = () => {
                     fetchVendorById(params?.id, setVendorProfile)
                 })
                 .catch((err) => {
+                    console.log(err)
                     message.error('Error in updating vendor')
                 })
         } else {
@@ -77,7 +79,6 @@ const AddVendorForm = () => {
                 onClick={() => navigate('/vendorlist')}
                 icon={<LeftOutlined />}
                 className="mb-4">
-                {' '}
                 Back
             </Button>
             <Card
@@ -88,6 +89,7 @@ const AddVendorForm = () => {
                     layout="vertical"
                     form={form}
                     onFinish={onFinish}
+                    autoComplete={false}
                     initialValues={{
                         ...vendorProfile
                     }}>
@@ -132,15 +134,17 @@ const AddVendorForm = () => {
                         </Form.Item>
 
                         <>
-                            <Form.Item
-                                label="Password"
-                                name="password"
-                                rules={[{ required: true, message: 'Please input the password!' }]}>
-                                <Input.Password placeholder="******" />
-                            </Form.Item>
+                            {!params?.id && (
+                                <Form.Item
+                                    label="Password"
+                                    name="password"
+                                    rules={[{ required: true, message: 'Please input the password!' }]}>
+                                    <Input.Password placeholder="******" />
+                                </Form.Item>
+                            )}
                         </>
 
-                        <Form.Item
+                        {/* <Form.Item
                             label="Service Category"
                             name="serviceCategory"
                             rules={[{ required: true, message: 'Please select ' }]}>
@@ -156,15 +160,48 @@ const AddVendorForm = () => {
                                 showSearch
                                 placeholder="Select Service Category"
                             />
-                        </Form.Item>
+                        </Form.Item> */}
                         <Form.Item
                             label="Date of Birth"
                             // name="dob"
                             rules={[{ required: true, message: 'DOB is required' }]}>
                             <DatePicker
                                 style={{ width: '100%' }}
+                                defaultValue={null}
                                 value={dayjs(form.getFieldValue('dob')) || null}
-                                onChange={(date) => form.setFieldsValue({ dob: date })}
+                                onChange={(date) => {
+                                    setDob(date)
+                                    form.setFieldsValue({ dob: date })
+                                }}
+                            />
+                        </Form.Item>
+                        <Form.Item
+                            label="Document Type"
+                            name="documentType"
+                            rules={[{ required: true, message: 'Please select ' }]}>
+                            <Select
+                                options={[
+                                    { value: 'aadhar', label: 'Aadhar' },
+                                    { value: 'pan', label: 'PAN' },
+                                    { value: 'passport', label: 'Passport' }
+                                ]}
+                                placeholder="Select"
+                            />
+                        </Form.Item>
+                        <Form.Item
+                            label="Document Image"
+                            rules={[{ required: true, message: 'DOB is required' }]}>
+                            <ImageUploader
+                                imageUrl={documentImage}
+                                setImageUrl={setDocumentImage}
+                            />
+                        </Form.Item>
+                        <Form.Item
+                            label="Profile Image"
+                            rules={[{ required: true, message: 'DOB is required' }]}>
+                            <ImageUploader
+                                imageUrl={selfieImage}
+                                setImageUrl={setSelfieImage}
                             />
                         </Form.Item>
                     </div>
@@ -203,7 +240,25 @@ const AddVendorForm = () => {
                             rules={[{ required: true, message: 'Please input the city!' }]}>
                             <Input placeholder="Enter Postal code" />
                         </Form.Item>
-
+                        <Form.Item
+                            label="Address Type"
+                            name="addressType"
+                            rules={[{ required: true, message: 'Please select ' }]}>
+                            <Select placeholder="Select Address Type">
+                                <Option value="residential">Residential</Option>
+                                <Option value="commercial">Commercial</Option>
+                                <Option value="both">Both</Option>
+                            </Select>
+                        </Form.Item>
+                        <Form.Item
+                            label="Service Radius (in Km)"
+                            name="radius"
+                            rules={[{ required: true, message: 'Radius is required' }]}>
+                            <InputNumber
+                                placeholder="Radius in Km"
+                                className="w-full"
+                            />
+                        </Form.Item>
                         <Form.Item
                             label="Address line 1"
                             name="line1"
@@ -223,7 +278,7 @@ const AddVendorForm = () => {
                             />
                         </Form.Item>
 
-                        <Form.Item
+                        {/* <Form.Item
                             label="Purpose"
                             name="purpose"
                             rules={[{ required: true, message: 'Please input the purpose!' }]}>
@@ -231,96 +286,14 @@ const AddVendorForm = () => {
                                 rows={2}
                                 placeholder="Enter Purpose"
                             />
-                        </Form.Item>
-                        <Form.Item
-                            label="Address Type"
-                            name="addressType"
-                            rules={[{ required: true, message: 'Please select ' }]}>
-                            <Select placeholder="Select Address Type">
-                                <Option value="residential">Residential</Option>
-                                <Option value="commercial">Commercial</Option>
-                                <Option value="both">Both</Option>
-                            </Select>
-                        </Form.Item>
-                        <Divider />
+                        </Form.Item> */}
                     </div>
-                    <div
-                        style={{
-                            display: 'grid',
-                            gridTemplateColumns: 'repeat(3, 1fr)',
-                            gap: 16,
-                            padding: 16
-                        }}>
-                        <Flex gap={16}>
-                            <Image
-                                src={vendorProfile?.selfieImage || selfieImage}
-                                style={{
-                                    width: 100,
-                                    height: 100
-                                }}
-                            />
-                            <Flex
-                                vertical
-                                gap={3}>
-                                <span>Profile Image</span>
-                                <FileUploaderRegular
-                                    sourceList="local, url, camera, dropbox"
-                                    classNameUploader="uc-light"
-                                    pubkey="d1a5ecdeac2e16be4704"
-                                    removeCopyright
-                                    multiple={false}
-                                    onFileUploadSuccess={(fileInfo) => setSelfieImage(fileInfo.cdnUrl)}
-                                />
-                            </Flex>
-                        </Flex>
-                        <Flex gap={20}>
-                            <div
-                                style={{
-                                    overflow: 'hidden',
-                                    borderRadius: 4
-                                }}>
-                                <Image
-                                    src={vendorProfile?.documentImage || documentImage}
-                                    style={{
-                                        width: 250,
-                                        height: 100,
-                                        borderRadius: 4,
-                                        objectFit: 'cover',
-                                        border: 'none'
-                                    }}
-                                />
-                            </div>
-                            <Flex
-                                vertical
-                                gap={8}>
-                                <Form.Item
-                                    label="Document Type"
-                                    name="documentType"
-                                    rules={[{ required: true, message: 'Please select ' }]}>
-                                    <Select
-                                        options={[
-                                            { value: 'aadhar', label: 'Aadhar' },
-                                            { value: 'pan', label: 'PAN' },
-                                            { value: 'passport', label: 'Passport' }
-                                        ]}
-                                    />
-                                </Form.Item>
-                                <FileUploaderRegular
-                                    sourceList="local, url, camera, dropbox"
-                                    classNameUploader="uc-light"
-                                    pubkey="d1a5ecdeac2e16be4704"
-                                    removeCopyright
-                                    multiple={false}
-                                    onFileUploadSuccess={(fileInfo) => setDocumentImage(fileInfo.cdnUrl)}
-                                />
-                            </Flex>
-                        </Flex>
-                    </div>
+
                     <Button
                         type="primary"
                         htmlType="submit"
                         className="ml-4 mb-4">
-                        {params?.id ? 'Update KYC' : 'Add Vendor KYC'}
+                        {params?.id ? 'Update Vendor' : 'Register Vendor'}
                     </Button>
                 </Form>
             </Card>

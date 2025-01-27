@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { Table, Button, Card, Flex, Space, message } from 'antd'
+import { Table, Button, Card, Flex, Space, message, Avatar, Tag } from 'antd'
 
 import { PlusOutlined } from '@ant-design/icons'
 
@@ -7,8 +7,7 @@ import AddCategoryModal from './modules/AddCategoryModal'
 import api from '../../../services/apiServices'
 import DeleteWithConfirmation from '../../../components/DeleteWithConfirmation'
 import { useDashboardStore } from '../../../store/index'
-import { fetchCategories } from './apis'
-import { AvatarColumn, ProfileImageColumn } from '../../../components/common/Columns'
+import { deleteSubCategory, fetchCategories } from './apis'
 import AddSubCategoryModal from './modules/AddSubCategoryModal'
 
 const Category = () => {
@@ -24,25 +23,38 @@ const Category = () => {
     }, [])
 
     const columns = [
-        AvatarColumn('image'),
+        {
+            dataIndex: `image`,
+            width: 80,
+            render: (value) => (
+                <Avatar
+                    src={value}
+                    size={35}
+                />
+            )
+        },
         {
             title: 'Name',
             dataIndex: 'name',
-            key: 'name'
+            key: 'name',
+            width: 300
         },
         {
             title: 'Description',
             dataIndex: 'description',
-            key: 'description'
+            key: 'description',
+            width: 500
         },
         {
             title: 'Category Type',
             dataIndex: 'type',
             key: 'description',
-            onFilter: (value, record) => record.name.indexOf(value) === 0
+            width: 200,
+            render: (value) => <Tag color={value === 'service' ? 'blue' : 'green'}>{value}</Tag>
         },
         {
             title: 'Action',
+            width: 200,
             render: (_, record) => (
                 <Space size="small">
                     <Button
@@ -69,44 +81,46 @@ const Category = () => {
 
     const subCategoryColumns = [
         {
-            width: '6%',
             dataIndex: `image`,
+            width: 80,
             render: (value) => (
-                <img
+                <Avatar
                     src={value}
-                    style={{
-                        width: 40,
-                        height: 40,
-                        borderRadius: '50%'
-                    }}
+                    size={40}
                 />
             )
         },
         {
             title: 'Name',
             dataIndex: 'name',
-            key: 'name'
+            key: 'name',
+            width: 300
         },
         {
             title: 'Description',
             dataIndex: 'description',
-            key: 'description'
+            key: 'description',
+            width: 700
         },
         {
             title: 'Action',
+            width: 200,
             render: (_, record) => (
                 <Space size="small">
                     <Button
                         type="primary"
                         size="small"
-                        onClick={() => setIsSubCategoryModalVisible(true)}>
+                        onClick={() => {
+                            setSelectedSubCategory(record)
+                            setIsSubCategoryModalVisible(true)
+                        }}>
                         Edit
                     </Button>
                     <DeleteWithConfirmation
                         onConfirm={() =>
-                            api.delete(`/category/delete/${record._id}`).then(() => {
+                            deleteSubCategory(record.parentId, record._id).then(() => {
                                 fetchCategories(setCategories)
-                                message.success('Category deleted successfully')
+                                message.success('Sub Category deleted successfully')
                             })
                         }
                     />
@@ -128,13 +142,19 @@ const Category = () => {
                         <Button
                             type="primary"
                             icon={<PlusOutlined />}
-                            onClick={() => setIsModalVisible(true)}>
+                            onClick={() => {
+                                setSelectedCategory(null)
+                                setIsModalVisible(true)
+                            }}>
                             Add Category
                         </Button>
                         <Button
                             type="primary"
                             icon={<PlusOutlined />}
-                            onClick={() => setIsSubCategoryModalVisible(true)}>
+                            onClick={() => {
+                                setSelectedSubCategory(null)
+                                setIsSubCategoryModalVisible(true)
+                            }}>
                             Add Sub Category
                         </Button>
                     </Flex>
@@ -150,7 +170,7 @@ const Category = () => {
                                     columns={subCategoryColumns}
                                     bordered
                                     pagination={false}
-                                    size="small"
+                                    style={{ margin: '0px 0px 0px 0px' }}
                                 />
                             )
                     }}
@@ -179,12 +199,12 @@ const Category = () => {
                 onCancel={() => setIsSubCategoryModalVisible(false)}
                 setLoading={setLoading}
                 loading={loading}
-                onAdd={(newCategory) => {
-                    setCategories([...categories, { key: String(categories.length + 1), ...newCategory }])
-                    setIsModalVisible(false)
-                }}
-                selectedCategory={selectedCategory}
-                modalType={selectedCategory ? 'Edit' : 'Add'}
+                // onAdd={(newCategory) => {
+                //     setCategories([...categories, { key: String(categories.length + 1), ...newCategory }])
+                //     setIsSubCategoryModalVisible(false)
+                // }}
+                selectedSubCategory={selectedSubCategory}
+                modalType={selectedSubCategory ? 'Edit' : 'Add'}
             />
         </div>
     )
