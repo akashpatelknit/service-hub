@@ -59,6 +59,12 @@ const Sidebar = () => {
             ]
         },
         {
+            key: '18',
+            to: '/transactions',
+            label: 'Transactions',
+            icon: <IoAnalyticsOutline style={{ fontSize: 16 }} />
+        },
+        {
             key: '13',
             to: '/products',
             label: 'Products',
@@ -93,6 +99,25 @@ const Sidebar = () => {
                     label: 'All Services',
                     icon: <MdMiscellaneousServices style={{ fontSize: 16 }} />
                 }
+            ]
+        },
+        {
+            key: '18',
+            label: 'Promotions',
+            icon: <ProductOutlined style={{ fontSize: 16 }} />,
+            children: [
+                {
+                    key: '19',
+                    to: '/coupons',
+                    icon: <ShopOutlined style={{ fontSize: 16 }} />,
+                    label: 'Coupons'
+                },
+                // {
+                //     key: '20',
+                //     to: '/',
+                //     label: 'Referral Programs',
+                //     icon: <MdMiscellaneousServices style={{ fontSize: 16 }} />
+                // }
             ]
         },
         // {

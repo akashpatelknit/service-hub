@@ -78,9 +78,8 @@ const AddServiceForm = () => {
 
     return (
         <>
-            <BackButton />
             <Card
-                className="w-full mx-auto bg-white mt-4 border-[#d9d9d9]"
+                className="w-full mx-auto bg-white  border-[#d9d9d9]"
                 title={`${id ? 'Edit' : 'Add'} Service`}
                 bodyStyle={{ padding: 0 }}>
                 <Form

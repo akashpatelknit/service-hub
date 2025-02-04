@@ -8,6 +8,7 @@ import { AutoComplete, Avatar, Button, Flex, Input, message } from 'antd'
 
 import { LogoutOutlined, SettingOutlined, UserOutlined } from '@ant-design/icons'
 import axios from 'axios'
+import api from '../../../services/apiServices'
 
 const Header = () => {
     const navigate = useNavigate()
@@ -39,8 +40,7 @@ const Header = () => {
 
     const handdleLogout = () => {
         setLoading(true)
-        axios
-            .get('/admin-auth/logout', { withCredentials: true })
+        api.get('/admin-auth/logout', { withCredentials: true })
             .then((res) => {
                 localStorage.removeItem('accessToken')
                 navigate('/login')

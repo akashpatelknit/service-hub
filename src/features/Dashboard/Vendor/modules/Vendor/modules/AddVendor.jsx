@@ -75,12 +75,6 @@ const AddVendorForm = () => {
 
     return (
         <>
-            <Button
-                onClick={() => navigate('/vendorlist')}
-                icon={<LeftOutlined />}
-                className="mb-4">
-                Back
-            </Button>
             <Card
                 className="w-full mx-auto bg-white border-[#d9d9d9]"
                 title={`${params?.id ? 'Edit' : 'Register'} Vendor`}

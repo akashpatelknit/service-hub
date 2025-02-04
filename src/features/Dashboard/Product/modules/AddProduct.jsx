@@ -10,12 +10,6 @@ const AddProduct = () => {
         <Flex
             vertical
             gap={16}>
-            <Button
-                className="w-fit"
-                icon={<LeftOutlined />}
-                onClick={() => navigate(-1)}>
-                Back
-            </Button>
             <ProductForm />
         </Flex>
     )

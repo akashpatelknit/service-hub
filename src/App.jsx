@@ -23,6 +23,12 @@ import { useDashboardStore } from './store/index'
 import { useGlobalStore } from './store/store'
 import { useEffect } from 'react'
 import { Setting } from './pages/Setting'
+import Transactions from './pages/Transactions'
+import Order from './pages/Order'
+import SingleOrderDetails from './features/Dashboard/Orders/modules/SingleOrderDetails'
+import ServiceBookingTable from './features/Dashboard/Orders/modules/ServiceBooking'
+
+import { Coupons, CouponForm } from './pages/Coupon'
 
 const App = () => {
     const { loading } = useDashboardStore()
@@ -106,11 +112,15 @@ const App = () => {
                         />
                         <Route
                             path="/orders"
-                            element={<Devices />}
+                            element={<Order />}
+                        />
+                        <Route
+                            path="/order/:id"
+                            element={<SingleOrderDetails />}
                         />
                         <Route
                             path="/servicebookings"
-                            element={<Devices />}
+                            element={<ServiceBookingTable />}
                         />
                         <Route
                             path="/reports"
@@ -155,6 +165,18 @@ const App = () => {
                         <Route
                             path="/settings"
                             element={<Setting />}
+                        />
+                        <Route
+                            path="/transactions"
+                            element={<Transactions />}
+                        />
+                        <Route
+                            path="/coupons"
+                            element={<Coupons />}
+                        />
+                        <Route
+                            path="/coupon/add"
+                            element={<CouponForm />}
                         />
                     </Route>
                 </Route>

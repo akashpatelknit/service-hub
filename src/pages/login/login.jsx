@@ -1,5 +1,5 @@
 import { Checkbox, Input } from 'antd'
-import { Button } from '../../components/ui/button'
+import { Button } from 'antd'
 import { logo } from '../../assets'
 import { Link, useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
@@ -10,6 +10,8 @@ const Signup = () => {
     const [loading, setLoading] = useState(false)
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
+
+    console.log('loading', loading)
 
     const handleSubmit = (e) => {
         e.preventDefault()
@@ -84,8 +86,9 @@ const Signup = () => {
                                 onChange={(e) => setPassword(e.target.value)}
                             />
                             <Button
-                                variant="primary"
-                                className="w-full h-14 py-5"
+                                size="large"
+                                type="primary"
+                                loading={loading}
                                 onClick={handleSubmit}>
                                 Login
                             </Button>

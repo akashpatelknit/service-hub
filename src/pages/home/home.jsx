@@ -63,8 +63,6 @@ export const HomePage = () => {
                 </Card>
             </Flex>
             <AreaChart />
-
-            <OrderTable />
         </div>
     )
 }
