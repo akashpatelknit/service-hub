@@ -1,8 +1,10 @@
-import { Card, Space, Table, Tag } from 'antd'
+import { Card, Space, Table, Tag, Typography } from 'antd'
 import React, { useEffect, useState } from 'react'
 import DateRange from '../../../../components/DateRange'
 import dayjs from 'dayjs'
 import { fetchAllServiceBooking } from '../apis'
+
+const { Text } = Typography
 
 const ServiceBookingTable = () => {
     const [bookings, setBookings] = useState([])
