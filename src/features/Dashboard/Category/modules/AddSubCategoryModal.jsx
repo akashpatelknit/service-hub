@@ -1,38 +1,40 @@
 import React, { useEffect, useState } from 'react'
 import { Table, Button, Modal, Form, Input, Card, Flex, Divider, Space, message, Select } from 'antd'
 import { useDashboardStore } from '../../../../store/index'
-import { addCategory, addSubCategory, editCategory, editSubCategory, fetchCategories } from '../apis'
+import { addCategory, addSubCategory, editCategory, editSubCategory, fetchCategories, fetchSubCategories } from '../apis'
 import ImageUploader from '../../../../components/UploadImage'
 import { useGlobalStore } from '../../../../store/store'
+import { useParams } from 'react-router-dom'
 
 const { TextArea } = Input
 
 const AddSubCategoryModal = ({ visible, onCancel, setIsModalVisible, modalType, selectedSubCategory }) => {
     const [form] = Form.useForm()
-    const { setCategories } = useDashboardStore()
+    const { categoryId } = useParams()
+    const { subCategories, setSubCategories } = useDashboardStore()
     const { categories } = useGlobalStore()
     const [image, setImage] = useState('')
     const [loading, setLoading] = useState(false)
+
+    console.log('categoryId', categoryId, categories)
     const handleOk = () => {
         form.validateFields()
             .then((values) => {
                 setLoading(true)
                 {
                     selectedSubCategory?._id
-                        ? editSubCategory(selectedSubCategory?.parentId, selectedSubCategory?._id, { ...values, image })
+                        ? editSubCategory(selectedSubCategory?._id, { ...values, image })
                               .then(() => {
-                                  fetchCategories(setCategories)
+                                  fetchSubCategories(categoryId, setSubCategories)
                                   message.success('Category updated successfully')
                                   setIsModalVisible(false)
-                                  form.resetFields()
                               })
                               .finally(() => setLoading(false))
-                        : addSubCategory({ ...values, image })
+                        : addSubCategory({ ...values, image, categoryId })
                               .then(() => {
-                                  fetchCategories(setCategories)
+                                  fetchSubCategories(categoryId, setSubCategories)
                                   message.success('Category added successfully')
                                   setIsModalVisible(false)
-                                  form.resetFields()
                               })
                               .finally(() => setLoading(false))
                 }
@@ -41,31 +43,26 @@ const AddSubCategoryModal = ({ visible, onCancel, setIsModalVisible, modalType, 
                 console.log('Validate Failed:', info)
             })
     }
-    useEffect(() => {
-        if (modalType === 'Add') {
-            form.resetFields()
-        }
-    }, [])
 
     useEffect(() => {
         if (selectedSubCategory?._id && modalType === 'Edit') {
             form.setFieldsValue({
                 name: selectedSubCategory.name,
                 description: selectedSubCategory.description,
-                type: selectedSubCategory.type,
-                categoryId: selectedSubCategory.parentId
+                type: selectedSubCategory.type
             })
             setImage(selectedSubCategory.image)
         } else {
             form.resetFields()
             setImage('')
+            form.setFieldValue('categoryId', categoryId)
         }
-    }, [selectedSubCategory])
+    }, [selectedSubCategory, visible])
 
     return (
         <Modal
             title={<span className="px-5 font-medium">{modalType} Sub Category</span>}
-            visible={visible}
+            open={visible}
             onOk={handleOk}
             onCancel={onCancel}
             width={400}
@@ -100,12 +97,13 @@ const AddSubCategoryModal = ({ visible, onCancel, setIsModalVisible, modalType, 
                     label="Category"
                     rules={[{ required: true, message: 'Please input the category name!' }]}>
                     <Select
+                        value={categoryId}
                         options={categories.map((category) => ({
                             label: category.name,
                             value: category._id
                         }))}
                         placeholder="Select category"
-                        disabled={selectedSubCategory?._id}
+                        disabled={categoryId}
                     />
                 </Form.Item>
                 <Form.Item
@@ -123,7 +121,7 @@ const AddSubCategoryModal = ({ visible, onCancel, setIsModalVisible, modalType, 
                         rows={2}
                     />
                 </Form.Item>
-                <Form.Item
+                {/* <Form.Item
                     name="type"
                     label="Category Type"
                     rules={[{ required: true, message: 'Please input the services IDs!' }]}>
@@ -142,7 +140,7 @@ const AddSubCategoryModal = ({ visible, onCancel, setIsModalVisible, modalType, 
                         ]}
                         disabled={selectedSubCategory?._id}
                     />
-                </Form.Item>
+                </Form.Item> */}
                 <Flex>
                     <ImageUploader
                         imageUrl={image}

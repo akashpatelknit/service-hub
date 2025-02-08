@@ -11,7 +11,7 @@ const BaseLayout = () => {
 
     // Check if URL has exactly two path segments
     const pathSegments = location.pathname.split('/').filter(Boolean)
-    const showBackButton = pathSegments.length === 2
+    const showBackButton = pathSegments.length === 2 || pathSegments.length === 3
     return (
         <div>
             <Sidebar />

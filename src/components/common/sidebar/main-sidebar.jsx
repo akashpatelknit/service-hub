@@ -89,9 +89,9 @@ const Sidebar = () => {
             children: [
                 {
                     key: '16',
-                    to: '/service/add',
+                    to: '/services/requested',
                     icon: <ShopOutlined style={{ fontSize: 16 }} />,
-                    label: 'Add Service'
+                    label: 'Service Request'
                 },
                 {
                     key: '17',
@@ -111,7 +111,7 @@ const Sidebar = () => {
                     to: '/coupons',
                     icon: <ShopOutlined style={{ fontSize: 16 }} />,
                     label: 'Coupons'
-                },
+                }
                 // {
                 //     key: '20',
                 //     to: '/',

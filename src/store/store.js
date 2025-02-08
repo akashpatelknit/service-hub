@@ -6,6 +6,7 @@ const globalStore = create(
     persist(
         (set) => ({
             categories: [],
+            subCategories: [],
             products: [],
             settings: {},
             searchVendors: [],
@@ -13,6 +14,10 @@ const globalStore = create(
             setCategories: (updater) =>
                 set((state) => ({
                     categories: typeof updater === 'function' ? updater(state.categories) : updater
+                })),
+            setSubCategories: (updater) =>
+                set((state) => ({
+                    subCategories: typeof updater === 'function' ? updater(state.subCategories) : updater
                 })),
 
             setProducts: (updater) =>
@@ -79,8 +84,13 @@ const globalStore = create(
 export const useGlobalStore = () => ({
     categories: globalStore((state) => state.categories),
     setCategories: globalStore((state) => state.setCategories),
+    setSubCategories: globalStore((state) => state.setSubCategories),
+
+    subCategories: globalStore((state) => state.subCategories),
+
     products: globalStore((state) => state.products),
     setProducts: globalStore((state) => state.setProducts),
+
     settings: globalStore((state) => state.settings),
     searchVendors: globalStore((state) => state.searchVendors),
 

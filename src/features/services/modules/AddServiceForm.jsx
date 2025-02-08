@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react'
 import { Form, Input, InputNumber, Select, Button, Switch, Card, message, Divider } from 'antd'
 import { useNavigate, useParams } from 'react-router-dom'
-import BackButton from '../../components/common/BackButton'
-import { useDashboardStore } from '../../store'
-import { fetchCategories } from '../Dashboard/Category/apis'
-import { fetchServiceById, searchVendor } from '../../services/api'
-import { addService, updateService } from './apis'
-import { useServiceStore } from './store'
+import BackButton from '../../../components/common/BackButton'
+import { useDashboardStore } from '../../../store'
+import { fetchCategories } from '../../Dashboard/Category/apis'
+import { fetchServiceById, searchVendor } from '../../../services/api'
+import { addService, updateService } from '../apis'
+import { useServiceStore } from '../store'
 
 const { TextArea } = Input
 

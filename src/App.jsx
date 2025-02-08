@@ -10,13 +10,12 @@ import { VendorList, KYCList, VendorProfile, KYCProfile, AddKYC, AddVendorForm }
 import { Product, AddProduct } from './pages/Product'
 
 import ProtectedRoutes from './helper/ProtectedRoutes'
-import { Category } from './pages/Category'
+import { Category, Subcategory, ChildrenCategory } from './pages/Category'
 
 import Loader from './components/common/Loader'
 import { Notification } from './pages/Notification'
 import RouteChangeHandler from './lib/RouteChangeHandler'
-import ServiceTable from './features/services/ServiceTable'
-import AddServiceForm from './features/services/AddServiceForm'
+import { ServiceTable, AddServiceForm, RequestedServiceTable, ServiceCard } from './pages/Service'
 import { UserPage } from './pages/User'
 import UserProfile from './features/users/components/UserProfile'
 import { useDashboardStore } from './store/index'
@@ -56,6 +55,7 @@ const App = () => {
                             path="/"
                             element={<HomePage />}
                         />
+
                         <Route
                             path="/kyc/add"
                             element={<AddKYC />}
@@ -135,6 +135,18 @@ const App = () => {
                             element={<Category />}
                         />
                         <Route
+                            path="/categories/:categoryId"
+                            element={<Subcategory />}
+                        />
+                        <Route
+                            path="/categories/:categoryId/:subcategoryId"
+                            element={<ChildrenCategory />}
+                        />
+                        <Route
+                            path="/categories"
+                            element={<Category />}
+                        />
+                        <Route
                             path="/products"
                             element={<Product />}
                         />
@@ -157,6 +169,14 @@ const App = () => {
                         <Route
                             path="/services"
                             element={<ServiceTable />}
+                        />
+                        <Route
+                            path="/services/requested"
+                            element={<RequestedServiceTable />}
+                        />
+                        <Route
+                            path="/services/:id"
+                            element={<ServiceCard />}
                         />
                         <Route
                             path="/service/edit/:id"

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { Table, Button, Card, Flex, Space, message, Avatar, Tag } from 'antd'
 
-import { PlusOutlined } from '@ant-design/icons'
+import { EyeOutlined, PlusOutlined } from '@ant-design/icons'
 
 import AddCategoryModal from './modules/AddCategoryModal'
 import api from '../../../services/apiServices'
@@ -9,8 +9,10 @@ import DeleteWithConfirmation from '../../../components/DeleteWithConfirmation'
 import { useDashboardStore } from '../../../store/index'
 import { deleteSubCategory, fetchCategories } from './apis'
 import AddSubCategoryModal from './modules/AddSubCategoryModal'
+import { useNavigate } from 'react-router-dom'
 
 const Category = () => {
+    const navigate = useNavigate()
     const { setCategories, categories } = useDashboardStore()
     const [isModalVisible, setIsModalVisible] = useState(false)
     const [isSubCategoryModalVisible, setIsSubCategoryModalVisible] = useState(false)
@@ -57,6 +59,12 @@ const Category = () => {
             width: 200,
             render: (_, record) => (
                 <Space size="small">
+                    <Button
+                        size="small"
+                        icon={<EyeOutlined />}
+                        onClick={() => navigate(`/categories/${record._id}`)}>
+                        View
+                    </Button>
                     <Button
                         type="primary"
                         size="small"
@@ -108,6 +116,12 @@ const Category = () => {
             render: (_, record) => (
                 <Space size="small">
                     <Button
+                        size="small"
+                        icon={<EyeOutlined />}
+                        onClick={() => {}}>
+                        View
+                    </Button>
+                    <Button
                         type="primary"
                         size="small"
                         onClick={() => {
@@ -148,32 +162,11 @@ const Category = () => {
                             }}>
                             Add Category
                         </Button>
-                        <Button
-                            type="primary"
-                            icon={<PlusOutlined />}
-                            onClick={() => {
-                                setSelectedSubCategory(null)
-                                setIsSubCategoryModalVisible(true)
-                            }}>
-                            Add Sub Category
-                        </Button>
                     </Flex>
                 }>
                 <Table
                     dataSource={categories}
                     columns={columns}
-                    expandable={{
-                        expandedRowRender: (record) =>
-                            record.subcategories.length > 0 && (
-                                <Table
-                                    dataSource={record?.subcategories}
-                                    columns={subCategoryColumns}
-                                    bordered
-                                    pagination={false}
-                                    style={{ margin: '0px 0px 0px 0px' }}
-                                />
-                            )
-                    }}
                     bordered
                     loading={loading}
                 />
@@ -199,10 +192,6 @@ const Category = () => {
                 onCancel={() => setIsSubCategoryModalVisible(false)}
                 setLoading={setLoading}
                 loading={loading}
-                // onAdd={(newCategory) => {
-                //     setCategories([...categories, { key: String(categories.length + 1), ...newCategory }])
-                //     setIsSubCategoryModalVisible(false)
-                // }}
                 selectedSubCategory={selectedSubCategory}
                 modalType={selectedSubCategory ? 'Edit' : 'Add'}
             />

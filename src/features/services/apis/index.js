@@ -1,10 +1,13 @@
 import api from '../../../services/apiServices'
 
-export const fetchServices = async (setter) => {
-    // setLoading(true)
-    const response = await api.get('/services')
+export const fetchServices = async (status, setter) => {
+    const response = await api.get(`/services?status=${status}`)
     setter(response.data)
-    // setLoading(false)
+}
+
+export const updateServiceStatus = async (data) => {
+    const response = await api.post('/services/request/update', data)
+    return response
 }
 
 export const fetchServiceById = async (id, setter) => {
