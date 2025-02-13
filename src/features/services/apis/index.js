@@ -49,6 +49,6 @@ export const updateService = async (id, values) => {
 }
 
 export const deleteService = async (id, vendor) => {
-    const response = await api.delete(`/service/delete?serviceId=${id}&vendor=${vendor}`)
+    const response = await api.delete(`/service/delete?serviceId=${id}&vendorId=${vendor}`)
     return response
 }

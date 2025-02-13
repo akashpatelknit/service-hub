@@ -9,6 +9,7 @@ import { deleteService, fetchServices } from '../apis'
 import { useServiceStore } from '../store'
 import { CornerRightDown } from 'lucide-react'
 import { capitalize } from 'lodash'
+import { formatAddress } from '../utils/helpers'
 
 const ServiceTable = () => {
     const navigate = useNavigate()
@@ -97,6 +98,13 @@ const ServiceTable = () => {
             key: 'status',
             dataIndex: 'status',
             render: (value) => <Tag color={value === 'pending' ? 'orange' : 'red'}>{capitalize(value)}</Tag>
+        },
+        {
+            title: 'Address',
+            key: 'address',
+            dataIndex: 'address',
+            width: 250,
+            render: (value) => formatAddress(value)
         },
 
         {

@@ -40,7 +40,7 @@ const VendorSettings = () => {
                     </Form.Item>
                     <Form.Item
                         label="Commission per service booking"
-                        name="comminssionPerServiceBooking"
+                        name="commissionPerServiceBooking"
                         rules={[{ required: true, message: 'Please input the commission per service booking!' }]}>
                         <InputNumber
                             style={{ width: '100%' }}

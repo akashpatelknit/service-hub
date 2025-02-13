@@ -6,6 +6,7 @@ import {
     addChildrenCategory,
     addSubCategory,
     editCategory,
+    editChildrenCategory,
     editSubCategory,
     fetchAllChildrenCategoryById,
     fetchCategories,
@@ -14,6 +15,7 @@ import {
 import ImageUploader from '../../../../components/UploadImage'
 import { useGlobalStore } from '../../../../store/store'
 import { useParams } from 'react-router-dom'
+import KeywordsInput from './KeywordsInput'
 
 const { TextArea } = Input
 
@@ -24,6 +26,7 @@ const AddChildrenCategoryModal = ({ visible, onCancel, setIsModalVisible, modalT
     const { subCategories, childrenCategories, setChildrenCategories } = useDashboardStore()
     const [image, setImage] = useState('')
     const [loading, setLoading] = useState(false)
+    const [keywords, setKeywords] = useState([])
 
     const handleOk = () => {
         form.validateFields()
@@ -31,18 +34,20 @@ const AddChildrenCategoryModal = ({ visible, onCancel, setIsModalVisible, modalT
                 setLoading(true)
                 {
                     selectedSubCategory?._id
-                        ? editSubCategory(selectedSubCategory?._id, { ...values, image })
+                        ? editChildrenCategory(selectedSubCategory?._id, { ...values, image, keywords })
                               .then(() => {
                                   fetchAllChildrenCategoryById(subcategoryId, setChildrenCategories)
                                   message.success('Category updated successfully')
                                   setIsModalVisible(false)
+                                  setKeywords([])
                               })
                               .finally(() => setLoading(false))
-                        : addChildrenCategory({ ...values, image, categoryId })
+                        : addChildrenCategory({ ...values, image, categoryId, keywords })
                               .then(() => {
-                                 fetchAllChildrenCategoryById(subcategoryId, setChildrenCategories)
+                                  fetchAllChildrenCategoryById(subcategoryId, setChildrenCategories)
                                   message.success('Category added successfully')
                                   setIsModalVisible(false)
+                                  setKeywords([])
                               })
                               .finally(() => setLoading(false))
                 }
@@ -57,9 +62,11 @@ const AddChildrenCategoryModal = ({ visible, onCancel, setIsModalVisible, modalT
             form.setFieldsValue({
                 name: selectedSubCategory.name,
                 description: selectedSubCategory.description,
-                type: selectedSubCategory.type
+                type: selectedSubCategory.type,
+                price: selectedSubCategory.price
             })
             setImage(selectedSubCategory.image)
+            setKeywords(selectedSubCategory.keywords)
         } else {
             form.resetFields()
             setImage('')
@@ -109,7 +116,8 @@ const AddChildrenCategoryModal = ({ visible, onCancel, setIsModalVisible, modalT
                 <Form.Item
                     name="categoryId"
                     label="Category"
-                    rules={[{ required: true, message: 'Please input the category name!' }]}>
+                    rules={[{ required: true, message: 'Please input the category name!' }]}
+                    style={{ marginBottom: 16 }}>
                     <Select
                         value={categoryId}
                         options={categories.map((category) => ({
@@ -123,7 +131,8 @@ const AddChildrenCategoryModal = ({ visible, onCancel, setIsModalVisible, modalT
                 <Form.Item
                     name="subcategoryId"
                     label="Sub Category"
-                    rules={[{ required: true, message: 'Please input the category name!' }]}>
+                    rules={[{ required: true, message: 'Please input the category name!' }]}
+                    style={{ marginBottom: 16 }}>
                     <Select
                         value={subcategoryId}
                         options={subCategories.map((category) => ({
@@ -134,16 +143,17 @@ const AddChildrenCategoryModal = ({ visible, onCancel, setIsModalVisible, modalT
                         disabled={subcategoryId}
                     />
                 </Form.Item>
-                <Form.Item
+                {/* <Form.Item
                     name="name"
                     label="Name"
                     rules={[{ required: true, message: 'Please input the category name!' }]}>
                     <Input placeholder="Enter name" />
-                </Form.Item>
+                </Form.Item> */}
                 <Form.Item
                     name="price"
                     label="Price"
-                    rules={[{ required: true, message: 'Please input the services IDs!' }]}>
+                    rules={[{ required: true, message: 'Please input the services IDs!' }]}
+                    style={{ marginBottom: 16 }}>
                     <Input
                         type="number"
                         placeholder="Enter Price"
@@ -152,12 +162,17 @@ const AddChildrenCategoryModal = ({ visible, onCancel, setIsModalVisible, modalT
                 <Form.Item
                     name="description"
                     label="Description"
-                    rules={[{ required: true, message: 'Please input the description!' }]}>
+                    rules={[{ required: true, message: 'Please input the description!' }]}
+                    style={{ marginBottom: 16 }}>
                     <TextArea
                         placeholder="Enter description."
                         rows={2}
                     />
                 </Form.Item>
+                <KeywordsInput
+                    keywords={keywords}
+                    setKeywords={setKeywords}
+                />
                 <Flex>
                     <ImageUploader
                         imageUrl={image}

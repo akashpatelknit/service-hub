@@ -1,101 +1,101 @@
-import { create } from 'zustand'
-import { persist } from 'zustand/middleware'
-import api from '../services/apiServices'
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+import api from '../services/apiServices';
 
 const globalStore = create(
-    persist(
-        (set) => ({
-            categories: [],
-            subCategories: [],
-            products: [],
-            settings: {},
-            searchVendors: [],
+  persist(
+    (set) => ({
+      categories: [],
+      subCategories: [],
+      products: [],
+      settings: {},
+      searchVendors: [],
 
-            setCategories: (updater) =>
-                set((state) => ({
-                    categories: typeof updater === 'function' ? updater(state.categories) : updater
-                })),
-            setSubCategories: (updater) =>
-                set((state) => ({
-                    subCategories: typeof updater === 'function' ? updater(state.subCategories) : updater
-                })),
+      setCategories: (updater) =>
+        set((state) => ({
+          categories: typeof updater === 'function' ? updater(state.categories) : updater,
+        })),
+      setSubCategories: (updater) =>
+        set((state) => ({
+          subCategories: typeof updater === 'function' ? updater(state.subCategories) : updater,
+        })),
 
-            setProducts: (updater) =>
-                set((state) => ({
-                    products: typeof updater === 'function' ? updater(state.products) : updater
-                })),
+      setProducts: (updater) =>
+        set((state) => ({
+          products: typeof updater === 'function' ? updater(state.products) : updater,
+        })),
 
-            fetchInitialData: async () => {
-                try {
-                    // Parallel data fetching
-                    const [categoriesResponse, settingResponse, searchVendorResponse] = await Promise.all([
-                        api.get('/categories'),
-                        api.get('/admin/settings'),
-                        api.get(`/vendor/search`)
-                    ])
+      fetchInitialData: async () => {
+        try {
+          // Parallel data fetching
+          const [categoriesResponse, settingResponse, searchVendorResponse] = await Promise.all([
+            api.get('/categories?type=service'),
+            api.get('/admin/settings'),
+            api.get(`/vendor/search`),
+          ]);
 
-                    set({
-                        categories: categoriesResponse.data,
-                        settings: settingResponse.data,
-                        searchVendors: searchVendorResponse.data?.map((item) => ({
-                            value: item?._id,
-                            label: item?.name
-                        }))
-                    })
-                } catch (error) {
-                    console.error('Initial data fetch failed:', error)
-                }
-            },
-            fetchCategories: async () => {
-                try {
-                    const response = await api.get('/categories')
-                    set({ categories: response.data })
-                } catch (error) {
-                    console.error('Category fetch failed:', error)
-                }
-            },
-            fetchProducts: async () => {
-                try {
-                    const response = await api.get('/products')
-                    set({ products: response.data })
-                } catch (error) {
-                    console.error('Product fetch failed:', error)
-                }
-            },
-            fetchSettings: async () => {
-                try {
-                    const response = await api.get('/admin/settings')
-                    set({ settings: response.data })
-                } catch (error) {
-                    console.error('Settings fetch failed:', error)
-                }
-            }
-        }),
-        {
-            name: 'global-storage',
-            partialize: (state) => ({
-                categories: state.categories,
-                products: state.products
-            })
+          set({
+            categories: categoriesResponse.data,
+            settings: settingResponse.data,
+            searchVendors: searchVendorResponse.data?.map((item) => ({
+              value: item?._id,
+              label: item?.name,
+            })),
+          });
+        } catch (error) {
+          console.error('Initial data fetch failed:', error);
         }
-    )
-)
+      },
+      fetchCategories: async () => {
+        try {
+          const response = await api.get('/categories');
+          set({ categories: response.data });
+        } catch (error) {
+          console.error('Category fetch failed:', error);
+        }
+      },
+      fetchProducts: async () => {
+        try {
+          const response = await api.get('/products');
+          set({ products: response.data });
+        } catch (error) {
+          console.error('Product fetch failed:', error);
+        }
+      },
+      fetchSettings: async () => {
+        try {
+          const response = await api.get('/admin/settings');
+          set({ settings: response.data });
+        } catch (error) {
+          console.error('Settings fetch failed:', error);
+        }
+      },
+    }),
+    {
+      name: 'global-storage',
+      partialize: (state) => ({
+        categories: state.categories,
+        products: state.products,
+      }),
+    }
+  )
+);
 
 export const useGlobalStore = () => ({
-    categories: globalStore((state) => state.categories),
-    setCategories: globalStore((state) => state.setCategories),
-    setSubCategories: globalStore((state) => state.setSubCategories),
+  categories: globalStore((state) => state.categories),
+  setCategories: globalStore((state) => state.setCategories),
+  setSubCategories: globalStore((state) => state.setSubCategories),
 
-    subCategories: globalStore((state) => state.subCategories),
+  subCategories: globalStore((state) => state.subCategories),
 
-    products: globalStore((state) => state.products),
-    setProducts: globalStore((state) => state.setProducts),
+  products: globalStore((state) => state.products),
+  setProducts: globalStore((state) => state.setProducts),
 
-    settings: globalStore((state) => state.settings),
-    searchVendors: globalStore((state) => state.searchVendors),
+  settings: globalStore((state) => state.settings),
+  searchVendors: globalStore((state) => state.searchVendors),
 
-    fetchCategories: globalStore((state) => state.fetchCategories),
-    fetchProducts: globalStore((state) => state.fetchProducts),
-    fetchSettings: globalStore((state) => state.fetchSettings),
-    fetchInitialData: globalStore((state) => state.fetchInitialData)
-})
+  fetchCategories: globalStore((state) => state.fetchCategories),
+  fetchProducts: globalStore((state) => state.fetchProducts),
+  fetchSettings: globalStore((state) => state.fetchSettings),
+  fetchInitialData: globalStore((state) => state.fetchInitialData),
+});

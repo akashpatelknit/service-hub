@@ -10,6 +10,7 @@ import { deleteService, fetchServices, updateServiceStatus } from '../apis'
 import { useServiceStore } from '../store'
 import { ArrowDownIcon, CornerRightDown } from 'lucide-react'
 import { capitalize } from 'lodash'
+import { formatAddress } from '../utils/helpers'
 
 const RequestedServiceTable = () => {
     const navigate = useNavigate()
@@ -51,7 +52,7 @@ const RequestedServiceTable = () => {
         {
             title: 'Category',
             key: 'category',
-            width: 300,
+            width: 250,
             render: (_, record) => (
                 <Flex
                     vertical
@@ -83,7 +84,7 @@ const RequestedServiceTable = () => {
         {
             title: 'Radius (Km)',
             dataIndex: 'radius',
-            width: 100
+            width: 120
         },
         {
             title: 'Price (₹)',
@@ -96,6 +97,13 @@ const RequestedServiceTable = () => {
             key: 'status',
             dataIndex: 'status',
             render: (value) => <Tag color={value === 'pending' ? 'orange' : 'red'}>{capitalize(value)}</Tag>
+        },
+        {
+            title: 'Address',
+            key: 'address',
+            dataIndex: 'address',
+            width: 250,
+            render: (value) => formatAddress(value)
         },
         {
             title: 'Actions',
@@ -121,7 +129,7 @@ const RequestedServiceTable = () => {
                     </Button>
                     <DeleteWithConfirmation
                         title="product"
-                        onConfirm={() => deleteService(record._id, record.vendor).then(() => fetchServices(setServices))}
+                        onConfirm={() => deleteService(record._id, record?.vendor?._id).then(() => fetchServices(setServices))}
                     />
                 </Space>
             ),
