@@ -4,7 +4,7 @@ import { Avatar, Card, Flex, Image, Input, Button, Empty } from 'antd';
 import { DollarOutlined, WalletOutlined } from '@ant-design/icons';
 import { ShoppingCart } from 'lucide-react';
 
-const Stats = () => {
+const Stats = ({ wallet, totalBooking, loading }) => {
   const [edit, setEdit] = useState(true);
   return (
     <div
@@ -14,7 +14,7 @@ const Stats = () => {
         gap: 16,
       }}
     >
-      <Card className="w-full" style={{ borderColor: '#d9d9d9' }}>
+      <Card className="w-full" style={{ borderColor: '#d9d9d9' }} loading={loading}>
         <div className="text-[#252C58] w-full">
           <div className="flex items-center justify-between w-full">
             <span className="text-[16px] font-bold">Total Earning</span>
@@ -22,10 +22,10 @@ const Stats = () => {
               <DollarOutlined style={{ fontSize: 20 }} />
             </div>
           </div>
-          <span className=" font-medium text-[18px]">34</span>
+          <span className=" font-medium text-[18px]">0</span>
         </div>
       </Card>
-      <Card className="w-full" style={{ borderColor: '#d9d9d9' }}>
+      <Card className="w-full" style={{ borderColor: '#d9d9d9' }} loading={loading}>
         <div className="text-[#252C58] w-full">
           <div className="flex items-center justify-between w-full">
             <span className="text-[16px] font-bold">Total Bookings</span>
@@ -33,10 +33,10 @@ const Stats = () => {
               <ShoppingCart style={{ fontSize: 20 }} />
             </div>
           </div>
-          <span className=" font-medium text-[18px]">34</span>
+          <span className=" font-medium text-[18px]">{totalBooking}</span>
         </div>
       </Card>
-      <Card className="w-full" style={{ borderColor: '#d9d9d9' }}>
+      <Card className="w-full" style={{ borderColor: '#d9d9d9' }} loading={loading}>
         <div className="text-[#252C58] w-full">
           <div className="flex items-center justify-between w-full">
             <span className="text-[16px] font-bold">Wallet Balance</span>
@@ -44,7 +44,7 @@ const Stats = () => {
               <WalletOutlined style={{ fontSize: 20 }} />
             </div>
           </div>
-          <span className=" font-medium text-[18px]">34</span>
+          <span className=" font-medium text-[18px]">₹ {wallet?.balance}</span>
         </div>
       </Card>
       <Card
@@ -53,6 +53,7 @@ const Stats = () => {
         gap={8}
         style={{ border: '1px solid #d9d9d9', padding: 8 }}
         styles={{ body: { padding: 0 } }}
+        loading={loading}
       >
         <Flex vertical justify="space-between" gap={8}>
           <Input placeholder="Lead per cost" disabled={edit} />

@@ -70,6 +70,7 @@ export const fetchAllChildrenCategory = async (setter) => {
   const respons = await api.get('/childrenCategory');
   setter(respons.data);
 };
+
 export const fetchAllChildrenCategoryById = async (subcategryId, setter) => {
   const respons = await api.get(`/childrenCategory/${subcategryId}`);
   setter(respons.data);

@@ -1,7 +1,6 @@
-import { Avatar, Card, Flex, Image, Input, Button, Empty } from 'antd';
+import { Flex } from 'antd';
 import React, { useEffect, useState } from 'react';
 
-import { DollarOutlined } from '@ant-design/icons';
 import { useParams } from 'react-router-dom';
 
 import { useVendorStore } from '../../../store';
@@ -18,27 +17,44 @@ const VendorProfile = () => {
   const { vendorProfile, setVendorProfile } = useVendorStore({});
   const [vendorServices, setVendorServices] = useState([]);
   const [vendorBookings, setVendorBookings] = useState([]);
+  const [loading, setLoading] = useState(false);
   const [dateRange, setDateRange] = useState([
     dayjs(new Date().setHours(0, 0, 0)),
     dayjs(new Date().setHours(23, 59, 59)),
   ]);
 
   useEffect(() => {
-    fetchVendorById(params?.id, setVendorProfile);
-    fetchVendorServices(params?.id, setVendorServices);
-    fetchVendorBookings(params?.id, setVendorBookings);
+    const fetchData = async () => {
+      setLoading(true);
+
+      try {
+        await Promise.all([
+          fetchVendorById(params?.id, setVendorProfile),
+          fetchVendorServices(params?.id, setVendorServices),
+          fetchVendorBookings(params?.id, setVendorBookings),
+        ]);
+      } catch (error) {
+        console.error('Error fetching vendor data:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
   }, [params?.id]);
 
   return (
     <Flex vertical gap={16}>
-      <ProfileHeader profile={vendorProfile} />
-      <Stats />
-      <ServiceTable tableData={vendorServices} loading={false} isAddServiceAcess={false} title="Services" />
+      <ProfileHeader profile={vendorProfile} loading={loading} />
+      <Stats wallet={vendorProfile?.wallet} totalBooking={vendorBookings.length} loading={loading} />
+      <ServiceTable tableData={vendorServices} loading={loading} isAddServiceAcess={false} title="Services" />
       <ServiceBookingTable
         tableData={vendorBookings}
-        loading={false}
+        loading={loading}
         dateRange={dateRange}
         setDateRange={setDateRange}
+        title="Bookings"
+        isShowDateFilter={false}
       />
     </Flex>
   );

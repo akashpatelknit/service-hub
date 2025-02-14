@@ -7,6 +7,7 @@ const globalStore = create(
     (set) => ({
       categories: [],
       subCategories: [],
+      childrenCategories: [],
       products: [],
       settings: {},
       searchVendors: [],
@@ -19,6 +20,10 @@ const globalStore = create(
         set((state) => ({
           subCategories: typeof updater === 'function' ? updater(state.subCategories) : updater,
         })),
+      setChildrenCategories: (updater) =>
+        set((state) => ({
+          childrenCategories: typeof updater === 'function' ? updater(state.childrenCategories) : updater,
+        })),
 
       setProducts: (updater) =>
         set((state) => ({
@@ -27,15 +32,23 @@ const globalStore = create(
 
       fetchInitialData: async () => {
         try {
-          // Parallel data fetching
-          const [categoriesResponse, settingResponse, searchVendorResponse] = await Promise.all([
+          const [
+            categoriesResponse,
+            subCategoriesResponse,
+            childCategoriesResponse,
+            settingResponse,
+            searchVendorResponse,
+          ] = await Promise.all([
             api.get('/categories?type=service'),
+            api.get('/subCategories'),
+            api.get('/childrenCategory'),
             api.get('/admin/settings'),
             api.get(`/vendor/search`),
           ]);
-
           set({
             categories: categoriesResponse.data,
+            subCategories: subCategoriesResponse.data,
+            childrenCategories: childCategoriesResponse.data,
             settings: settingResponse.data,
             searchVendors: searchVendorResponse.data?.map((item) => ({
               value: item?._id,
@@ -98,4 +111,7 @@ export const useGlobalStore = () => ({
   fetchProducts: globalStore((state) => state.fetchProducts),
   fetchSettings: globalStore((state) => state.fetchSettings),
   fetchInitialData: globalStore((state) => state.fetchInitialData),
+
+  setChildrenCategories: globalStore((state) => state.setChildrenCategories),
+  childrenCategories: globalStore((state) => state.childrenCategories),
 });

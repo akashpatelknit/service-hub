@@ -1,20 +1,27 @@
-import { Button, Card, Flex, Space, Table, Tag } from 'antd';
-import React, { useState } from 'react';
+import { Button, Card, Flex, Input, Space, Table, Tag } from 'antd';
+import React, { useMemo, useState } from 'react';
 import { TiPlusOutline } from 'react-icons/ti';
-import dayjs from 'dayjs';
 import { useNavigate } from 'react-router-dom';
 import { CornerRightDown } from 'lucide-react';
 import { capitalize } from 'lodash';
+
 import DateRange from '../DateRange';
 import DeleteWithConfirmation from '../DeleteWithConfirmation';
 import { formatAddress } from '../../utils/helpers/formateAddress';
 
-const ServiceTable = ({ tableData, loading, fetcher, isAddServiceAcess = true, title = 'Service List' }) => {
+import { SearchOutlined } from '@ant-design/icons';
+
+const ServiceTable = ({
+  tableData,
+  dateRange,
+  setDateRange,
+  loading,
+  isAddServiceAcess = true,
+  title = 'Service List',
+}) => {
   const navigate = useNavigate();
-  const [dateRange, setDateRange] = useState([
-    dayjs(new Date().setHours(0, 0, 0)),
-    dayjs(new Date().setHours(23, 59, 59)),
-  ]);
+  const [search, setSearch] = useState('');
+
   const columns = [
     {
       title: 'Vendor',
@@ -26,7 +33,6 @@ const ServiceTable = ({ tableData, loading, fetcher, isAddServiceAcess = true, t
             {value?.firstName} {value?.lastName}
           </div>
           <div>{value?.phoneNumber}</div>
-          <div>{value?.email}</div>
         </Flex>
       ),
     },
@@ -38,32 +44,32 @@ const ServiceTable = ({ tableData, loading, fetcher, isAddServiceAcess = true, t
         <Flex vertical gap={3}>
           <Flex>
             <Tag color="blue" className="w-fit">
-              {record.category?.name}
+              {record.serviceCategory?.name}
             </Tag>
             <CornerRightDown size={18} />
           </Flex>
           <Flex>
             <Tag color="green" className="w-fit">
-              {record.subCategory?.name}
+              {record.serviceSubCategory?.name}
             </Tag>
             <CornerRightDown size={18} />
           </Flex>
           <Tag color="purple" className="w-fit">
-            {record?.name}
+            {record.serviceChildrenCategory?.name}
           </Tag>
         </Flex>
       ),
     },
     {
-      title: 'Range (Km)',
+      title: 'Radius',
       dataIndex: 'radius',
-      width: 130,
+      render: (value) => `${value} km`,
     },
     {
-      title: 'Price (₹)',
+      title: 'Price',
       key: 'price',
       dataIndex: 'price',
-      width: 100,
+      render: (value) => `₹ ${value}`,
     },
     {
       title: 'Rating',
@@ -94,19 +100,34 @@ const ServiceTable = ({ tableData, loading, fetcher, isAddServiceAcess = true, t
       title: 'Actions',
       key: 'actions',
       render: (_, record) => (
-        <Flex vertical size="small" gap={8}>
+        <Flex vertical gap={8}>
           <Button size="small" onClick={() => navigate(`/services/${record._id}`)}>
             View
           </Button>
           <Button type="primary" size="small" onClick={() => navigate(`/service/edit/${record._id}`)}>
             Edit
           </Button>
-          <DeleteWithConfirmation title="product" onConfirm={() => {}} />
+          <DeleteWithConfirmation
+            title="product"
+            // onConfirm={() => deleteService(record._id, record.vendor).then(() => fetchServices(setServices))}
+          />
         </Flex>
       ),
       width: '10%',
     },
   ];
+
+  const filteredData = useMemo(() => {
+    return tableData.filter((data) => {
+      const searchValue = `${data.vendor?.firstName} ${data.vendor?.lastName} ${data.vendor?.phoneNumber}`;
+      return (
+        searchValue.toLowerCase().includes(search.toLowerCase()) ||
+        data.serviceCategory?.name.toLowerCase().includes(search.toLowerCase()) ||
+        data.serviceSubCategory?.name.toLowerCase().includes(search.toLowerCase()) ||
+        data.serviceChildrenCategory?.name.toLowerCase().includes(search.toLowerCase())
+      );
+    });
+  }, [search, tableData]);
 
   return (
     <div>
@@ -114,6 +135,12 @@ const ServiceTable = ({ tableData, loading, fetcher, isAddServiceAcess = true, t
         title={title}
         extra={
           <Space size="middle">
+            <Input
+              placeholder="Search by vendor name, category "
+              className="w-72"
+              onChange={(e) => setSearch(e.target.value)}
+              prefix={<SearchOutlined className="text-[#b2b2b2]" />}
+            />
             <DateRange dateRange={dateRange} setDateRange={setDateRange} />
             {isAddServiceAcess && (
               <Button type="primary" icon={<TiPlusOutline />} onClick={() => navigate('/service/add')}>
@@ -123,14 +150,22 @@ const ServiceTable = ({ tableData, loading, fetcher, isAddServiceAcess = true, t
           </Space>
         }
         styles={{ body: { padding: 0 }, header: { padding: 16 } }}
-        style={{ borderColor: '#d9d9d9', overflow: 'hidden' }}
+        className="border-[#d9d9d9] overflow-hidden"
       >
         <Table
           columns={columns}
-          dataSource={tableData}
+          dataSource={filteredData}
           bordered
           loading={loading}
-          pagination={tableData?.length > 10}
+          pagination={
+            filteredData.length > 10
+              ? {
+                  style: {
+                    marginRight: 16,
+                  },
+                }
+              : false
+          }
         />
       </Card>
     </div>
