@@ -119,17 +119,14 @@ const VendorList = () => {
             dataIndex: 'action',
             width: '8%',
             render: (_, record) => (
-              <Flex gap={8} vertical>
-                <Button size="small" onClick={() => navigate(`/vendor/${record._id}`)}>
-                  View
-                </Button>
-                <Button size="small" onClick={() => navigate(`/vendor/edit/${record?._id}`)}>
-                  Edit
-                </Button>
-                <Button size="small" danger>
-                  Delete
-                </Button>
-                {record.kycStatus === 'incomplete' && (
+              <Flex gap={8}>
+                <Button size="small" onClick={() => navigate(`/vendor/${record._id}`)} icon={<EyeOutlined />} />
+
+                <Button size="small" onClick={() => navigate(`/vendor/edit/${record?._id}`)} icon={<EditOutlined />} />
+
+                <Button size="small" danger onClick={() => console.log('delete')} icon={<DeleteOutlined />} />
+
+                {/* {record.kycStatus === 'incomplete' && (
                   <Button
                     size="small"
                     type="primary"
@@ -141,7 +138,7 @@ const VendorList = () => {
                   >
                     KYC
                   </Button>
-                )}
+                )} */}
               </Flex>
             ),
           },

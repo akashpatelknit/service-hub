@@ -3,110 +3,102 @@
 @tailwind utilities;
 
 body {
-    width: 100%;
-    margin: 0;
-    font-family: 'Poppins', sans-serif;
-    background-color: white;
-}
-
-.ant-table-tbody {
-    /* font-family: "Lexend", sans-serif; */
-}
-
-.ant-table-thead {
-    /* font-family: "Lexend", sans-serif; */
+  width: 100%;
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  background-color: white;
 }
 
 .hidescrollbar::-webkit-scrollbar {
-    display: none;
+  display: none;
 }
 
 .customscrollbar::-webkit-scrollbar {
-    width: 4px;
+  width: 4px;
 }
 
 .customscrollbar::-webkit-scrollbar-track {
-    background: #d9d9d9;
+  background: #d9d9d9;
 }
 
 .customscrollbar::-webkit-scrollbar-thumb {
-    background: #48bb78;
-    border-radius: 100px;
-    height: 80px;
+  background: #48bb78;
+  border-radius: 100px;
+  height: 80px;
 }
 .customscrollbarRed::-webkit-scrollbar {
-    width: 4px;
+  width: 4px;
 }
 
 .customscrollbarRed::-webkit-scrollbar-track {
-    background: #d9d9d9;
+  background: #d9d9d9;
 }
 
 .customscrollbarRed::-webkit-scrollbar-thumb {
-    background: #ff1919;
-    border-radius: 20px;
-    height: 80px;
+  background: #ff1919;
+  border-radius: 20px;
+  height: 80px;
 }
 
 /* Apply border-radius to the outer container of the table */
 .custom-ant-table .ant-table-wrapper {
-    border-radius: 0px;
-    overflow: hidden; /* Ensure the content respects the border-radius */
+  border-radius: 0px;
+  overflow: hidden; /* Ensure the content respects the border-radius */
 }
 
 /* Apply border-radius to the table itself */
 .custom-ant-table .ant-table {
-    border-radius: 0px;
-    overflow: hidden;
+  border-radius: 0px;
+  overflow: hidden;
 }
 
 .ant-table-wrapper .ant-table-container {
-    border-radius: 0px;
-    overflow: hidden;
+  border-radius: 0px;
+  overflow: hidden;
 }
 
 .custom-ant-table .ant-table-tbody > tr > td:first-child,
 .custom-ant-table .ant-table-thead > tr > th:first-child {
-    border-left: none;
+  border-left: none;
 }
 
 /* Remove the right border of the last column */
 .custom-ant-table .ant-table-tbody > tr > td:last-child,
 .custom-ant-table .ant-table-thead > tr > th:last-child {
-    border-right: none;
+  border-right: none;
 }
 
 /* Apply border-radius to the header and body parts individually */
 .custom-ant-table .ant-table-thead > tr:first-child th:first-child {
-    border-top-left-radius: 0px;
-    overflow: hidden;
+  border-top-left-radius: 0px;
+  overflow: hidden;
 }
 
 .custom-ant-table .ant-table-thead > tr:first-child th:last-child {
-    border-top-right-radius: 0px;
+  border-top-right-radius: 0px;
 }
 
 .custom-ant-table .ant-table-tbody > tr:last-child td:first-child {
-    border-bottom-left-radius: 0px;
+  border-bottom-left-radius: 0px;
 }
 
 .custom-ant-table .ant-table-tbody > tr:last-child td:last-child {
-    border-bottom-right-radius: 0px;
+  border-bottom-right-radius: 0px;
 }
 
 /* Apply border-radius to the header and body parts individually */
 .custom-ant-table .ant-table-thead > tr > th {
-    font-family: 'Lexend', sans-serif;
-    color: #8f93a9;
-    font-weight: 500;
+  font-family: 'Lexend', sans-serif;
+  color: #8f93a9;
+  font-weight: 500;
 }
 
 .custom-ant-table-normal .ant-table-thead > tr > th {
-    font-family: 'Poppins', sans-serif;
-    font-size: 15px;
-    font-weight: 500;
+  font-family: 'Poppins', sans-serif;
+  font-size: 15px;
+  font-weight: 500;
 }
 
 .ant-modal .ant-modal-content {
-    padding: 15px 0px;
+  padding: 15px 0px;
 }

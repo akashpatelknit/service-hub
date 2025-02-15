@@ -1,4 +1,3 @@
-import { message } from 'antd';
 import api from '../../../../services/apiServices';
 
 const endPoint = '/vendors';
@@ -58,18 +57,39 @@ export const registerVendor = async (values) => {
 };
 
 export const sendKyc = async (values) => {
-  await api.post('/vendor/sendkyc', {
-    ...values,
-    address: {
-      line1: values.line1,
-      line2: values?.line2,
-      city: values.city,
-      state: values.state,
-      country: values.country,
-      postalCode: values.postalCode,
-      addressType: values?.addressType,
-    },
-  });
+  try {
+    const {
+      vendor,
+      firstName,
+      lastName,
+      dob,
+      email,
+      phoneNumber,
+      documentType,
+      documentImage,
+      selfieImage,
+      ...address
+    } = values;
+
+    const payload = {
+      vendor,
+      firstName,
+      lastName,
+      dob,
+      email,
+      phoneNumber,
+      documentType,
+      documentImage,
+      selfieImage,
+      address,
+    };
+
+    const response = await api.post('/vendor/sendkyc', payload);
+    return response.data;
+  } catch (error) {
+    console.error('Error sending KYC:', error);
+    throw error;
+  }
 };
 
 export const updateKyc = async (id, values) => {
