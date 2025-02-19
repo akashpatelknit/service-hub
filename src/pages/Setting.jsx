@@ -1,3 +1,3 @@
-import Setting from '../features/Dashboard/Settings/Setting'
+import Setting from '../features/Dashboard/Settings/Setting';
 
-export { Setting }
+export { Setting };

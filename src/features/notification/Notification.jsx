@@ -1,13 +1,13 @@
-import React from 'react'
-import NotificationTable from '../../components/notification/NotificationTable'
-import columns from './utils/columns'
+import React from 'react';
+import NotificationTable from '../../components/notification/NotificationTable';
+import columns from './utils/columns';
 
 const Notification = () => {
-    return (
-        <div>
-            <NotificationTable column={columns.vendolNotificationColumns} />
-        </div>
-    )
-}
+  return (
+    <div>
+      <NotificationTable column={columns.vendolNotificationColumns} />
+    </div>
+  );
+};
 
-export default Notification
+export default Notification;

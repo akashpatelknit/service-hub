@@ -1,12 +1,12 @@
-import React from 'react'
-import CouponTable from './modules/CouponTable'
+import React from 'react';
+import CouponTable from './modules/CouponTable';
 
 const Coupons = () => {
-    return (
-        <div>
-            <CouponTable />
-        </div>
-    )
-}
+  return (
+    <div>
+      <CouponTable />
+    </div>
+  );
+};
 
-export default Coupons
+export default Coupons;

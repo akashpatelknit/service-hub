@@ -1,12 +1,12 @@
-import React from 'react'
-import TransactionsTable from './modules/TransactionTable'
+import React from 'react';
+import TransactionsTable from './modules/TransactionTable';
 
 const Transaction = () => {
-    return (
-        <div>
-            <TransactionsTable />
-        </div>
-    )
-}
+  return (
+    <div>
+      <TransactionsTable />
+    </div>
+  );
+};
 
-export default Transaction
+export default Transaction;

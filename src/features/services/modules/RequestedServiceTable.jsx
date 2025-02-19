@@ -1,14 +1,13 @@
-import { Button, Card, Flex, message, Space, Table, Tag } from 'antd';
+import { Button, Card, Flex, Space, Table, Tag } from 'antd';
 import React, { useEffect, useState } from 'react';
 import { TiPlusOutline } from 'react-icons/ti';
 import dayjs from 'dayjs';
-import { AmountColumn, CommonColumns } from '../../../components/common/Columns';
 import DeleteWithConfirmation from '../../../components/DeleteWithConfirmation';
 import { useNavigate } from 'react-router-dom';
 import DateRange from '../../../components/DateRange';
 import { deleteService, fetchServices, updateServiceStatus } from '../apis';
 import { useServiceStore } from '../store';
-import { ArrowDownIcon, CornerRightDown } from 'lucide-react';
+import { CornerRightDown } from 'lucide-react';
 import { capitalize } from 'lodash';
 import { formatAddress } from '../utils/helpers';
 
@@ -21,16 +20,20 @@ const RequestedServiceTable = () => {
   ]);
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
+  const handleFetchServices = () => {
     setLoading(true);
-    fetchServices(['pending', 'rejected'], setServices).finally(() => setLoading(false));
-  }, []);
+    fetchServices('pending', setServices, dateRange[0], dateRange[1]).finally(() => setLoading(false));
+  };
+
+  useEffect(() => {
+    handleFetchServices();
+  }, [dateRange]);
 
   const handleUpdateService = async (data) => {
     setLoading(true);
     updateServiceStatus(data)
       .then(() => {
-        fetchServices(['pending', 'rejected'], setServices);
+        handleFetchServices();
       })
       .finally(() => setLoading(false));
   };
@@ -120,7 +123,7 @@ const RequestedServiceTable = () => {
           </Button>
           <DeleteWithConfirmation
             title="product"
-            onConfirm={() => deleteService(record._id, record?.vendor?._id).then(() => fetchServices(setServices))}
+            onConfirm={() => deleteService(record.vendor?._id, record._id).then(() => handleFetchServices())}
           />
         </Space>
       ),
@@ -136,7 +139,7 @@ const RequestedServiceTable = () => {
           <Space size="middle">
             <DateRange dateRange={dateRange} setDateRange={setDateRange} />
             <Button type="primary" icon={<TiPlusOutline />} onClick={() => navigate('/service/add')}>
-              Add Service
+              Add Service Request
             </Button>
           </Space>
         }

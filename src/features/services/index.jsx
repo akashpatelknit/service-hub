@@ -16,14 +16,24 @@ const Service = () => {
 
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
+  const handleFetchServices = () => {
     setLoading(true);
     fetchServices('approved', setServices, dateRange[0], dateRange[1]).finally(() => setLoading(false));
+  };
+
+  useEffect(() => {
+    handleFetchServices();
   }, [dateRange]);
 
   return (
     <div>
-      <ServiceTable tableData={services} dateRange={dateRange} setDateRange={setDateRange} loading={loading} />
+      <ServiceTable
+        tableData={services}
+        dateRange={dateRange}
+        setDateRange={setDateRange}
+        loading={loading}
+        handleFetchServices={handleFetchServices}
+      />
     </div>
   );
 };

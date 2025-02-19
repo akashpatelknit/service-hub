@@ -1,7 +1,8 @@
+import { message } from 'antd';
 import api from '../../../services/apiServices';
 
 export const fetchServices = async (status, setter, gte, lte) => {
-  const response = await api.get(`/services?gte=${gte}&lte=${lte}`);
+  const response = await api.get(`/services?status=${status}&gte=${gte}&lte=${lte}`);
   setter(response.data);
 };
 
@@ -16,19 +17,16 @@ export const fetchServiceById = async (id, setter) => {
 };
 
 export const addService = async (values) => {
-  const response = await api.post('/services/add', {
-    ...values,
-    address: {
-      line1: values.line1,
-      line2: values?.line2,
-      city: values.city,
-      state: values.state,
-      country: values.country,
-      postalCode: values.postalCode,
-      addressType: values.addressType,
-    },
-  });
-  return response;
+  try {
+    const response = await api.post('/services/request', values);
+    return response;
+  } catch (error) {
+    if (error.response.data.message) {
+      message.error(error.response.data.message);
+    } else {
+      message.error('Error while adding service');
+    }
+  }
 };
 
 export const updateService = async (id, values) => {
@@ -48,9 +46,14 @@ export const updateService = async (id, values) => {
   return response;
 };
 
-export const deleteService = async (id, vendor) => {
-  const response = await api.delete(`/service/delete?serviceId=${id}&vendorId=${vendor}`);
-  return response;
+export const deleteService = async (vendorId, serviceId) => {
+  console.log(vendorId, serviceId);
+  try {
+    const response = await api.delete(`/service/delete/${vendorId}/${serviceId}`);
+    return response.data;
+  } catch (error) {
+    throw error;
+  }
 };
 
 export const fetchCategories = async (setter, type) => {

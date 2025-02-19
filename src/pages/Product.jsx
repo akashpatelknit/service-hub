@@ -1,4 +1,4 @@
-import Product from '../features/Dashboard/Product'
-import AddProduct from '../features/Dashboard/Product/modules/AddProduct'
+import Product from '../features/Dashboard/Product';
+import AddProduct from '../features/Dashboard/Product/modules/AddProduct';
 
-export { Product, AddProduct }
+export { Product, AddProduct };

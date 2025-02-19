@@ -1,8 +1,8 @@
-import api from '../../../../services/apiServices'
+import api from '../../../../services/apiServices';
 
 export const fetchAllTransactions = async (setter) => {
-    try {
-        const response = await api.get('/transactions')
-        setter(response.data)
-    } catch (error) {}
-}
+  try {
+    const response = await api.get('/transactions');
+    setter(response.data);
+  } catch (error) {}
+};

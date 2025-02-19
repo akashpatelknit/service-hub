@@ -1,3 +1,3 @@
-import UserPage from '../features/users'
+import UserPage from '../features/users';
 
-export { UserPage }
+export { UserPage };

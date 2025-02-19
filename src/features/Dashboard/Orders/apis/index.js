@@ -1,14 +1,14 @@
-import api from '../../../../services/apiServices'
+import api from '../../../../services/apiServices';
 
 export const fetchAllOrders = async (setter) => {
-    try {
-        const response = await api.get('/orders')
-        setter(response.data)
-    } catch (error) {}
-}
+  try {
+    const response = await api.get('/orders');
+    setter(response.data);
+  } catch (error) {}
+};
 export const fetchAllServiceBooking = async (setter) => {
-    try {
-        const response = await api.get('/bookings')
-        setter(response.data)
-    } catch (error) {}
-}
+  try {
+    const response = await api.get('/bookings');
+    setter(response.data);
+  } catch (error) {}
+};

@@ -1,6 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Form, Button, Card, message, Divider, Flex } from 'antd';
-
 import { useParams } from 'react-router-dom';
 
 import { useDashboardStore } from '../../../../../../store/index';
@@ -16,7 +15,7 @@ const AddKYC = () => {
   const [form] = Form.useForm();
   const [selfieImage, setSelfieImage] = useState('');
   const [documentImage, setDocumentImage] = useState('');
-  const { categories, setCategories, setSearchedVendors } = useDashboardStore();
+  const { categories, setCategories } = useDashboardStore();
   const { searchVendors } = useGlobalStore();
 
   const [dob, setDob] = useState('');
@@ -68,32 +67,28 @@ const AddKYC = () => {
   }, [kycProfile, selectedVendorForAddKyc]);
 
   const onFinish = (values) => {
-    // if (!dob || !selfieImage || !documentImage) {
-    //   message.error('Please fill all the fields');
-    //   return;
-    // }
     console.log('values', values);
     if (params?.id) {
       updateKyc(params?.id, { ...values, dob, selfieImage, documentImage })
-        .then((res) => {
+        .then(() => {
           message.success('KYC updated successfully');
           fetchKycsById(params?.id, setKycProfile);
         })
-        .catch((err) => {
+        .catch(() => {
           message.error('Error updating kyc');
         });
     } else {
       sendKyc({ ...values, dob, selfieImage, documentImage })
-        .then((res) => {
+        .then(() => {
           message.success('Vendor added successfully');
         })
-        .catch((err) => {
+        .catch(() => {
           message.error('Error submitting kyc form');
         });
     }
   };
 
-  const { personalInfo, addressInfo, documentInfo, serviceInfo } = useFormFields({
+  const { personalInfo, addressInfo, documentInfo } = useFormFields({
     searchVendors,
     categories,
     documentImage,

@@ -10,6 +10,7 @@ import DeleteWithConfirmation from '../DeleteWithConfirmation';
 import { formatAddress } from '../../utils/helpers/formateAddress';
 
 import { SearchOutlined } from '@ant-design/icons';
+import { deleteService } from './apis';
 
 const ServiceTable = ({
   tableData,
@@ -18,6 +19,7 @@ const ServiceTable = ({
   loading,
   isAddServiceAcess = true,
   title = 'Service List',
+  handleFetchServices,
 }) => {
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
@@ -109,7 +111,7 @@ const ServiceTable = ({
           </Button>
           <DeleteWithConfirmation
             title="product"
-            // onConfirm={() => deleteService(record._id, record.vendor).then(() => fetchServices(setServices))}
+            onConfirm={() => deleteService(record.vendor?._id, record._id).then(() => handleFetchServices())}
           />
         </Flex>
       ),

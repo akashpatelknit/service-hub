@@ -40,18 +40,18 @@ const AddServiceForm = () => {
     setSubcategoriesOptions(selectedCategory?.subcategories);
   };
 
-  const onFinish = (values) => {
+  const onFinish = async (values) => {
     if (id) {
       updateService(id, { ...values, vendor: selectedVendor }).then((res) => {
         message.success('Service added successfully');
         fetchServiceById(id, setserviceDetail);
       });
     } else {
-      addService({ ...values, vendor: selectedVendor }).then((res) => {
-        message.success('Service updated successfully');
-        form.resetFields();
-        selectedVendor('');
-      });
+      const response = await addService({ ...values });
+      if (response.success) {
+        message.success('Service added successfully');
+        navigate('/services/requested');
+      }
     }
   };
 
@@ -99,6 +99,7 @@ const AddServiceForm = () => {
               display: 'grid',
               gridTemplateColumns: 'repeat(4, 1fr)',
               gap: 16,
+              rowGap: 0,
               padding: 16,
             }}
           >
@@ -152,7 +153,7 @@ const AddServiceForm = () => {
               />
             </Form.Item>
 
-            <Form.Item label="Vendor" name="vendor" rules={[{ required: true, message: 'Please select a vendor!' }]}>
+            <Form.Item label="Vendor" name="vendorId" rules={[{ required: true, message: 'Please select a vendor!' }]}>
               <Select
                 options={searchVendors}
                 showSearch
@@ -160,16 +161,10 @@ const AddServiceForm = () => {
                 onSelect={(value) => setSelectedVendor(value)}
               />
             </Form.Item>
-            {/* <Form.Item
-              label="Service Price"
-              name="price"
-              rules={[{ required: true, message: 'Please input the price!' }]}
-            >
-              <InputNumber min={0} placeholder="Service price" className="w-full" />
-            </Form.Item> */}
-            {/* <Form.Item label="Discount Price" name="discountPrice">
-              <InputNumber min={0} className="w-full" placeholder="Discount price" />
-            </Form.Item> */}
+
+            <Form.Item label="Radius" name="radius">
+              <Input type="number" placeholder="Radius" />
+            </Form.Item>
           </div>
           <Form.Item>
             <Button type="primary" htmlType="submit" className="w-fit ml-4">

@@ -1,18 +1,8 @@
 import { Form, Input, Select, DatePicker } from 'antd';
-import React from 'react';
 import ImageUploader from '../UploadImage';
+import PropTypes from 'prop-types';
 
-const InputField = ({
-  fieldType,
-  label,
-  name,
-  onChange = () => {},
-  options,
-  required,
-  setImageUrl,
-  imageUrl,
-  form,
-}) => {
+const InputField = ({ fieldType, label, name, onChange = () => {}, options, required, setImageUrl, imageUrl }) => {
   switch (fieldType) {
     case 'text':
       return (
@@ -98,29 +88,38 @@ const InputField = ({
           <Select onChange={onChange} placeholder={`Select ${label}`} options={options} />
         </Form.Item>
       );
-    // case 'image':
-    //   return (
-    //     <Form.Item
-    //       label={label}
-    //       name={name}
-    //       rules={[
-    //         {
-    //           required: required,
-    //           message: `Please select ${label}!`,
-    //         },
-    //       ]}
-    //       style={{ marginBottom: 0 }}
-    //     >
-    //       <ImageUploader setImageUrl={setImageUrl} imageUrl={imageUrl} />
-    //     </Form.Item>
-    //   );
+    case 'image':
+      return (
+        <Form.Item
+          label={label}
+          name={name}
+          rules={[
+            {
+              required: required,
+              message: `Please select ${label}!`,
+            },
+          ]}
+          style={{ marginBottom: 0 }}
+        >
+          <ImageUploader setImageUrl={setImageUrl} imageUrl={imageUrl} />
+        </Form.Item>
+      );
     case 'date':
       return <DatePicker onChange={onChange} />;
     default:
       return null;
   }
+};
 
-  return null;
+InputField.propTypes = {
+  fieldType: PropTypes.oneOf(['text', 'password', 'textarea', 'number', 'select', 'image', 'date']).isRequired,
+  label: PropTypes.string.isRequired,
+  name: PropTypes.string.isRequired,
+  onChange: PropTypes.func,
+  options: PropTypes.array,
+  required: PropTypes.bool,
+  setImageUrl: PropTypes.func,
+  imageUrl: PropTypes.string,
 };
 
 export default InputField;
