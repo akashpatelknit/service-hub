@@ -1,7 +1,7 @@
 import { Popconfirm, Button } from 'antd';
 import { DeleteOutlined, StopOutlined } from '@ant-design/icons';
 
-const DeleteWithConfirmation = ({ title = '', onConfirm, disabled = false, children, type = 'Delete' }) => {
+const DeleteWithConfirmation = ({ title = '', onConfirm, disabled = false, children, type = 'delete' }) => {
   const icon = {
     delete: <DeleteOutlined />,
     block: <StopOutlined />,
@@ -15,9 +15,7 @@ const DeleteWithConfirmation = ({ title = '', onConfirm, disabled = false, child
       cancelText="No"
       placement="topLeft"
     >
-      <Button icon={icon[type]} disabled={disabled} variant="outline" danger size="small">
-        {children ? children : type}
-      </Button>
+      <Button icon={icon[type]} disabled={disabled} variant="outline" danger size="small" />
     </Popconfirm>
   );
 };

@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { ShoppingCartOutlined, HeartOutlined, StarFilled } from '@ant-design/icons';
+import { useParams } from 'react-router-dom';
 
 const ProductPage = () => {
+  const params = useParams();
   const images = [
     'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080',
     'https://images.unsplash.com/photo-1505751171710-1f6d0ace5a85?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080',

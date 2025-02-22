@@ -4,19 +4,21 @@ import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 
 import { useVendorStore } from '../../../store';
-import { fetchVendorBookings, fetchVendorById, fetchVendorServices } from '../../../apis';
+import { fetchVendorBookings, fetchVendorById, fetchVendorServices, fetchVendorTransactions } from '../../../apis';
 
 import ServiceTable from '../../../../../../components/services/ServiceTable';
 import ProfileHeader from '../../../../../../components/profile/ProfileHeader';
 import ServiceBookingTable from '../../../../../../components/bookings/BookingTable';
 import dayjs from 'dayjs';
 import Stats from './Stats';
+import TransactionsTable from '../../../../../../components/transactions/TransactionTable';
 
 const VendorProfile = () => {
   const params = useParams();
   const { vendorProfile, setVendorProfile } = useVendorStore({});
   const [vendorServices, setVendorServices] = useState([]);
   const [vendorBookings, setVendorBookings] = useState([]);
+  const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(false);
   const [dateRange, setDateRange] = useState([
     dayjs(new Date().setHours(0, 0, 0)),
@@ -32,6 +34,7 @@ const VendorProfile = () => {
           fetchVendorById(params?.id, setVendorProfile),
           fetchVendorServices(params?.id, setVendorServices),
           fetchVendorBookings(params?.id, setVendorBookings),
+          fetchVendorTransactions(params?.id, setTransactions),
         ]);
       } catch (error) {
         console.error('Error fetching vendor data:', error);
@@ -56,6 +59,7 @@ const VendorProfile = () => {
         title="Bookings"
         isShowDateFilter={false}
       />
+      <TransactionsTable tableData={transactions} loading={loading} dateRange={dateRange} setDateRange={setDateRange} />
     </Flex>
   );
 };

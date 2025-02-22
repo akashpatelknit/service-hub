@@ -1,10 +1,17 @@
 import { Link, useMatch, useResolvedPath } from 'react-router-dom';
 import AlertIcon from '../../../assets/sidebar/Alert';
 import React, { useState } from 'react';
-import { Menu } from 'antd';
+import { Button, Menu } from 'antd';
 import {
+  AppstoreOutlined,
   BellOutlined,
+  ContainerOutlined,
   DashboardOutlined,
+  DesktopOutlined,
+  MailOutlined,
+  MenuFoldOutlined,
+  MenuUnfoldOutlined,
+  PieChartOutlined,
   ProductOutlined,
   ShopOutlined,
   UnorderedListOutlined,
@@ -18,9 +25,7 @@ import { FaUsers } from 'react-icons/fa';
 import { IoAnalyticsOutline } from 'react-icons/io5';
 import { CirclePlus } from 'lucide-react';
 
-const Sidebar = () => {
-  const [collapsed, setCollapsed] = useState(false);
-
+const Sidebar = ({ collapsed, setCollapsed }) => {
   const navItems = [
     {
       key: '1',
@@ -191,18 +196,21 @@ const Sidebar = () => {
   });
 
   return (
-    <div className="fixed w-54 min-h-screen bg-[#f9f9f9] border-r pt-[86px]">
-      <div className="flex h-full w-full items-center flex-col min-h-screen">
-        <Menu
-          defaultSelectedKeys={['1']}
-          mode="inline"
-          inlineCollapsed={collapsed}
-          items={menuItems}
-          style={{
-            height: '100%',
-          }}
-        />
-      </div>
+    <div
+      style={{
+        width: collapsed ? 80 : 226,
+      }}
+      className="h-full  border-r pt-[86px] transition-all duration-300"
+    >
+      <Menu
+        defaultSelectedKeys={['1']}
+        defaultOpenKeys={['sub1']}
+        mode="inline"
+        theme="light"
+        inlineCollapsed={collapsed}
+        items={menuItems}
+        className="h-full"
+      />
     </div>
   );
 };

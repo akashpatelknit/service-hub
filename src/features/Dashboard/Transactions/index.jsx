@@ -1,5 +1,5 @@
 import React from 'react';
-import TransactionsTable from './modules/TransactionTable';
+import TransactionsTable from './modules/Transactions';
 
 const Transaction = () => {
   return (

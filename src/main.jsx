@@ -6,6 +6,7 @@ import './App.css';
 import { BrowserRouter } from 'react-router-dom';
 import { ConfigProvider } from 'antd';
 import axios from 'axios';
+import ErrorBoundary from './components/common/ErrorBoundary.jsx';
 
 axios.defaults.baseURL =
   import.meta.env.VITE_APP_ENVIRONMENT === 'development'
@@ -15,39 +16,41 @@ axios.defaults.baseURL =
 createRoot(document.getElementById('root')).render(
   // <StrictMode>
   <BrowserRouter>
-    <ConfigProvider
-      theme={{
-        token: {
-          fontFamily: 'Roboto',
-          colorPrimary: '#4678EE',
-          borderRadius: 6,
-          colorBorder: '#b2b2b2',
-          components: {
-            Button: {
-              borderRadius: 6,
-            },
-            Input: {
-              borderRadius: 6,
-            },
-            Select: {
-              borderRadius: 6,
-            },
-            InputNumber: {
-              borderRadius: 6,
-            },
-            DatePicker: {
-              borderRadius: 6,
-            },
-            Card: {
-              borderRadius: 8,
-              colorBorder: '#b2b2b2',
+    <ErrorBoundary>
+      <ConfigProvider
+        theme={{
+          token: {
+            fontFamily: 'Roboto',
+            colorPrimary: '#4678EE',
+            borderRadius: 6,
+            colorBorder: '#b2b2b2',
+            components: {
+              Button: {
+                borderRadius: 6,
+              },
+              Input: {
+                borderRadius: 6,
+              },
+              Select: {
+                borderRadius: 6,
+              },
+              InputNumber: {
+                borderRadius: 6,
+              },
+              DatePicker: {
+                borderRadius: 6,
+              },
+              Card: {
+                borderRadius: 8,
+                colorBorder: '#b2b2b2',
+              },
             },
           },
-        },
-      }}
-    >
-      <App />
-    </ConfigProvider>
+        }}
+      >
+        <App />
+      </ConfigProvider>
+    </ErrorBoundary>
   </BrowserRouter>
   // </StrictMode>
 );

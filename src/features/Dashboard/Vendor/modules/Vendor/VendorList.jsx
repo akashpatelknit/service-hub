@@ -1,13 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Table, Button, DatePicker, Popover, Space, Card, Flex, Input, Tag } from 'antd';
-import {
-  EditOutlined,
-  DeleteOutlined,
-  EyeOutlined,
-  PlusOutlined,
-  MoreOutlined,
-  SearchOutlined,
-} from '@ant-design/icons';
+import { Table, Button, Card, Flex, Input, Tag } from 'antd';
+import { EditOutlined, DeleteOutlined, EyeOutlined, PlusOutlined, SearchOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 
 import {
@@ -26,8 +19,7 @@ import { formatAddress } from '../../../../services/utils/helpers';
 
 const VendorList = () => {
   const navigate = useNavigate();
-  const { vendors, setVendors, loading, setLoading, setVendorProfile, setSelectedVendorForAddKyc } = useVendorStore();
-  const [tableData, setTableData] = useState([]);
+  const { vendors, setVendors, loading, setLoading, setVendorProfile } = useVendorStore();
   const [search, setSearch] = useState('');
   const [dateRange, setDateRange] = useState([dayjs().subtract(100, 'day').startOf('day'), dayjs().endOf('day')]);
 
@@ -125,20 +117,6 @@ const VendorList = () => {
                 <Button size="small" onClick={() => navigate(`/vendor/edit/${record?._id}`)} icon={<EditOutlined />} />
 
                 <Button size="small" danger onClick={() => console.log('delete')} icon={<DeleteOutlined />} />
-
-                {/* {record.kycStatus === 'incomplete' && (
-                  <Button
-                    size="small"
-                    type="primary"
-                    onClick={() => {
-                      console.log('record', record);
-                      setSelectedVendorForAddKyc(record);
-                      navigate('/kyc/add');
-                    }}
-                  >
-                    KYC
-                  </Button>
-                )} */}
               </Flex>
             ),
           },

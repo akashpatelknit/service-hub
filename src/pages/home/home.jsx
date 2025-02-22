@@ -2,21 +2,19 @@ import { Button, Card, Flex, Table, DatePicker } from 'antd';
 import Stats from '../../components/home-c/stats';
 import AreaChart from '../../components/charts/AreaChart';
 import { BiCloudDownload } from 'react-icons/bi';
-import OrderTable from '../../components/tables/OrderTable';
 import CustomerEngagement from '../../components/charts/CustomerEngagement';
 
 const { RangePicker } = DatePicker;
 
 export const HomePage = () => {
   return (
-    <div className="w-full flex flex-col gap-4">
-      {/* <Button onClick={() => addBear('AKash Patel', 24)}>ADd</Button> */}
+    <div className="w-full flex flex-col gap-4 ">
       <Stats />
       <Flex gap={16}>
         <Card
           title={<span className="text-[#252C58] text-[16px] font-semibold">Customer Engagement</span>}
           style={{ width: '40%', borderColor: '#d9d9d9' }}
-          bodyStyle={{ padding: 0 }}
+          styles={{ body: { padding: 0 }, header: { padding: 16 } }}
         >
           <CustomerEngagement />
         </Card>
@@ -28,7 +26,7 @@ export const HomePage = () => {
               <Button icon={<BiCloudDownload />}>View All</Button>
             </Flex>
           }
-          bodyStyle={{ padding: 0 }}
+          styles={{ body: { padding: 0 }, header: { padding: 16 } }}
           style={{ width: '60%', borderColor: '#d9d9d9', overflow: 'hidden' }}
         >
           <Table

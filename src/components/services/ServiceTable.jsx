@@ -9,7 +9,7 @@ import DateRange from '../DateRange';
 import DeleteWithConfirmation from '../DeleteWithConfirmation';
 import { formatAddress } from '../../utils/helpers/formateAddress';
 
-import { SearchOutlined } from '@ant-design/icons';
+import { EditOutlined, EyeOutlined, SearchOutlined } from '@ant-design/icons';
 import { deleteService } from './apis';
 
 const ServiceTable = ({
@@ -102,13 +102,11 @@ const ServiceTable = ({
       title: 'Actions',
       key: 'actions',
       render: (_, record) => (
-        <Flex vertical gap={8}>
-          <Button size="small" onClick={() => navigate(`/services/${record._id}`)}>
-            View
-          </Button>
-          <Button type="primary" size="small" onClick={() => navigate(`/service/edit/${record._id}`)}>
-            Edit
-          </Button>
+        <Flex gap={8}>
+          <Button size="small" onClick={() => navigate(`/services/${record._id}`)} icon={<EyeOutlined />} />
+
+          <Button size="small" onClick={() => navigate(`/service/edit/${record._id}`)} icon={<EditOutlined />} />
+
           <DeleteWithConfirmation
             title="product"
             onConfirm={() => deleteService(record.vendor?._id, record._id).then(() => handleFetchServices())}

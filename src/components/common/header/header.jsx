@@ -3,11 +3,11 @@ import { Link, useNavigate } from 'react-router-dom';
 import NotificationDrawer from '../../ui/notification';
 import { AutoComplete, Avatar, Button, Flex, Input, message } from 'antd';
 
-import { LogoutOutlined, SettingOutlined, UserOutlined } from '@ant-design/icons';
+import { LogoutOutlined, MenuFoldOutlined, MenuUnfoldOutlined, SettingOutlined, UserOutlined } from '@ant-design/icons';
 import axios from 'axios';
 import api from '../../../services/apiServices';
 
-const Header = () => {
+const Header = ({ collapsed, setCollapsed }) => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
@@ -56,7 +56,10 @@ const Header = () => {
     <div className="h-[70px] w-full flex items-center px-5 border-b border-[#d9d9d9] fixed right-0 top-0 bg-white z-50">
       <div className="flex  items-center justify-between w-full">
         <div className="flex items-center gap-5 w-full">
-          <div className="flex items-center justify-center h-4 ml-3">
+          <div className="flex items-center justify-center h-4">
+            <Button type="text" onClick={() => setCollapsed(!collapsed)}>
+              {collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
+            </Button>
             <img src="/logo.svg" alt="" />
           </div>
           <AutoComplete

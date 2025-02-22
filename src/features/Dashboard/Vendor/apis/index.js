@@ -120,3 +120,8 @@ export const fetchVendorBookings = async (id, setter) => {
   const response = await api.get(`/bookings/vendor/${id}`);
   setter(response.data);
 };
+
+export const fetchVendorTransactions = async (id, setter) => {
+  const response = await api.get(`/transactions/vendor/${id}`);
+  setter(response.data);
+};

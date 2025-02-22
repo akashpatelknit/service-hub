@@ -28,6 +28,7 @@ import SingleOrderDetails from './features/Dashboard/Orders/modules/SingleOrderD
 import ServiceBookingTable from './features/Dashboard/Orders/modules/ServiceBooking';
 
 import { Coupons, CouponForm } from './pages/Coupon';
+import OrderDetail from './features/Dashboard/Orders/modules/OrderDetail';
 
 const App = () => {
   const { loading } = useDashboardStore();
@@ -49,7 +50,6 @@ const App = () => {
         <Route element={<ProtectedRoutes />}>
           <Route element={<BaseLayout />}>
             <Route path="/" element={<HomePage />} />
-
             <Route path="/kyc/add" element={<AddKYC />} />
             <Route path="/kyc/edit/:id" element={<AddKYC />} />
             <Route path="/kyc" element={<KYCList />} />
@@ -66,7 +66,7 @@ const App = () => {
 
             <Route path="/notification" element={<Notification />} />
             <Route path="/orders" element={<Order />} />
-            <Route path="/order/:id" element={<SingleOrderDetails />} />
+            <Route path="/order/:id" element={<OrderDetail />} />
             <Route path="/servicebookings" element={<ServiceBookingTable />} />
             <Route path="/reports" element={<Reports />} />
             <Route path="/real-time-monitoring" element={<RealTime />} />
