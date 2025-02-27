@@ -29,6 +29,7 @@ import ServiceBookingTable from './features/Dashboard/Orders/modules/ServiceBook
 
 import { Coupons, CouponForm } from './pages/Coupon';
 import OrderDetail from './features/Dashboard/Orders/modules/OrderDetail';
+import ProductInfo from './components/product/ProductInfo';
 
 const App = () => {
   const { loading } = useDashboardStore();
@@ -75,8 +76,8 @@ const App = () => {
             <Route path="/categories/:categoryId/:subcategoryId" element={<ChildrenCategory />} />
             <Route path="/categories" element={<Category />} />
             <Route path="/products" element={<Product />} />
-            <Route path="/product/:id" element={<Product />} />
-            <Route path="/product/add" element={<AddProduct />} />
+            <Route path="/products/:id" element={<ProductInfo />} />
+            <Route path="/products/add" element={<AddProduct />} />
             <Route path="/product/edit/:id" element={<AddProduct />} />
             <Route path="/service/add" element={<AddServiceForm />} />
             <Route path="/services" element={<Service />} />

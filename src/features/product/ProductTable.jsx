@@ -5,7 +5,6 @@ import dayjs from 'dayjs';
 import {
   AmountColumn,
   BrandColumn,
-  ProductCategoryColumn,
   ProductColumn,
   ProductIDColumn,
   ProductImageColumn,
