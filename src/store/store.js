@@ -11,6 +11,7 @@ const globalStore = create(
       products: [],
       settings: {},
       searchVendors: [],
+      productCategory: [],
 
       setCategories: (updater) =>
         set((state) => ({
@@ -38,12 +39,14 @@ const globalStore = create(
             childCategoriesResponse,
             settingResponse,
             searchVendorResponse,
+            productCategoriesResponse,
           ] = await Promise.all([
             api.get('/categories?type=service'),
             api.get('/subCategories'),
             api.get('/childrenCategory'),
             api.get('/admin/settings'),
             api.get(`/vendor/search`),
+            api.get('/categories?type=product'),
           ]);
           set({
             categories: categoriesResponse.data,
@@ -54,6 +57,12 @@ const globalStore = create(
               value: item?._id,
               label: item?.name,
             })),
+            productCategory: productCategoriesResponse
+              ? productCategoriesResponse.data.map((category) => ({
+                  value: category._id,
+                  label: category.name,
+                }))
+              : [],
           });
         } catch (error) {
           console.error('Initial data fetch failed:', error);
@@ -97,9 +106,10 @@ const globalStore = create(
 export const useGlobalStore = () => ({
   categories: globalStore((state) => state.categories),
   setCategories: globalStore((state) => state.setCategories),
-  setSubCategories: globalStore((state) => state.setSubCategories),
-
   subCategories: globalStore((state) => state.subCategories),
+  setSubCategories: globalStore((state) => state.setSubCategories),
+  childrenCategories: globalStore((state) => state.childrenCategories),
+  setChildrenCategories: globalStore((state) => state.setChildrenCategories),
 
   products: globalStore((state) => state.products),
   setProducts: globalStore((state) => state.setProducts),
@@ -107,11 +117,10 @@ export const useGlobalStore = () => ({
   settings: globalStore((state) => state.settings),
   searchVendors: globalStore((state) => state.searchVendors),
 
+  productCategory: globalStore((state) => state.productCategory),
+
   fetchCategories: globalStore((state) => state.fetchCategories),
   fetchProducts: globalStore((state) => state.fetchProducts),
   fetchSettings: globalStore((state) => state.fetchSettings),
   fetchInitialData: globalStore((state) => state.fetchInitialData),
-
-  setChildrenCategories: globalStore((state) => state.setChildrenCategories),
-  childrenCategories: globalStore((state) => state.childrenCategories),
 });

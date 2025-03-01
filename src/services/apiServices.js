@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const api = axios.create({
+const apiService = axios.create({
   baseURL:
     import.meta.env.VITE_APP_ENVIRONMENT === 'development'
       ? import.meta.env.VITE_APP_LOCALHOST_BASE_URL
@@ -21,7 +21,7 @@ const refreshApi = axios.create({
   withCredentials: true,
 });
 
-api.interceptors.request.use(
+apiService.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('accessToken');
     if (token) {
@@ -34,7 +34,7 @@ api.interceptors.request.use(
   }
 );
 
-api.interceptors.response.use(
+apiService.interceptors.response.use(
   (response) => response.data,
   async (error) => {
     const originalRequest = error.config;
@@ -68,5 +68,48 @@ api.interceptors.response.use(
     return Promise.reject(error);
   }
 );
+
+const api = {
+  async get(url, params = {}, setter) {
+    try {
+      const response = await apiService.get(url, { params });
+      if (setter) setter(response.data);
+      return response;
+    } catch (error) {
+      console.error(`API Error: ${url}`, error.response || error.message);
+      throw error.response || error.message;
+    }
+  },
+  async post(url, data = {}, setter) {
+    try {
+      const response = await apiService.post(url, data);
+      if (setter) setter(response.data);
+      return response.data;
+    } catch (error) {
+      console.error(`API Error: ${url}`, error.response || error.message);
+      throw error.response || error.message;
+    }
+  },
+  async put(url, data = {}, setter) {
+    try {
+      const response = await apiService.put(url, data);
+      if (setter) setter(response.data);
+      return response;
+    } catch (error) {
+      console.error(`API Error: ${url}`, error.response || error.message);
+      throw error.response || error.message;
+    }
+  },
+  async delete(url, setter) {
+    try {
+      const response = await apiService.delete(url);
+      if (setter) setter(response.data);
+      return response;
+    } catch (error) {
+      console.error(`API Error: ${url}`, error.response || error.message);
+      throw error.response || error.message;
+    }
+  },
+};
 
 export default api;

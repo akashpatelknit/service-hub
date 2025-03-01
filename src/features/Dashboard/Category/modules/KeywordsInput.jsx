@@ -1,18 +1,20 @@
 import React, { useState } from 'react';
-import { Input, Tag, Space } from 'antd';
+import { Input, Tag, Space, Form } from 'antd';
 
 const KeywordsInput = ({ onChange, keywords, setKeywords }) => {
   const [inputValue, setInputValue] = useState('');
 
   const handleInputChange = (e) => {
-    setInputValue(e.target.value);
+    const formatedValue = e.target.value.replace(/[^a-zA-Z0-9, ]/g, '').split(',');
+    setInputValue(formatedValue);
   };
 
   const handleInputConfirm = () => {
+    console.log(inputValue);
     if (inputValue && !keywords.includes(inputValue)) {
-      const newKeywords = [...keywords, inputValue];
-      setKeywords(newKeywords);
-      onChange?.(newKeywords);
+      const uniqueKeywords = [...new Set([...keywords, ...inputValue])];
+      setKeywords(uniqueKeywords);
+      onChange?.(uniqueKeywords);
     }
     setInputValue('');
   };
@@ -45,15 +47,17 @@ const KeywordsInput = ({ onChange, keywords, setKeywords }) => {
   return (
     <div className="keywords-input-container">
       <Space direction="vertical" style={{ width: '100%' }}>
-        <Input
-          placeholder="Enter keywords (press Enter or comma to add)"
-          value={inputValue}
-          onChange={handleInputChange}
-          onBlur={handleInputConfirm}
-          onKeyPress={handleKeyPress}
-          style={{ width: '100%' }}
-        />
-        <div style={{ marginTop: 8 }}>
+        <Form.Item label="Keywords" className="mb-0">
+          <Input
+            placeholder="Enter keywords (press Enter or comma to add)"
+            value={inputValue}
+            onChange={handleInputChange}
+            onBlur={handleInputConfirm}
+            onKeyPress={handleKeyPress}
+            style={{ width: '100%' }}
+          />
+        </Form.Item>
+        <div style={{ marginTop: 0 }}>
           {keywords.map((keyword, index) => (
             <Tag key={index} closable onClose={() => handleRemoveKeyword(keyword)} style={{ marginBottom: 8 }}>
               {keyword}

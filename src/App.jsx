@@ -7,7 +7,7 @@ import RealTime from './pages/realtime/realtime';
 import Login from './pages/login/login';
 
 import { VendorList, KYCList, VendorProfile, KYCProfile, AddKYC, AddVendorForm } from './pages/Vendor';
-import { Product, AddProduct } from './pages/Product';
+import { Product, AddProduct, EditProduct } from './pages/Product';
 
 import ProtectedRoutes from './helper/ProtectedRoutes';
 import { Category, Subcategory, ChildrenCategory } from './pages/Category';
@@ -78,7 +78,7 @@ const App = () => {
             <Route path="/products" element={<Product />} />
             <Route path="/products/:id" element={<ProductInfo />} />
             <Route path="/products/add" element={<AddProduct />} />
-            <Route path="/product/edit/:id" element={<AddProduct />} />
+            <Route path="/products/edit/:id" element={<EditProduct />} />
             <Route path="/service/add" element={<AddServiceForm />} />
             <Route path="/services" element={<Service />} />
             <Route path="/services/requested" element={<RequestedServiceTable />} />

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Table, Button, Card, Flex, Space, message, Avatar, Tag } from 'antd';
+import { Table, Button, Card, Flex, Space, message, Avatar, Tag, Popover } from 'antd';
 
-import { EyeOutlined, PlusOutlined, RightOutlined } from '@ant-design/icons';
+import { EditOutlined, EyeOutlined, PlusOutlined, RightOutlined } from '@ant-design/icons';
 
 import { useDashboardStore } from '../../../../store/index';
 import {
@@ -17,6 +17,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import DeleteWithConfirmation from '../../../../components/DeleteWithConfirmation';
 import AddSubCategoryModal from './AddSubCategoryModal';
 import AddChildrenCategoryModal from './AddChildrenCategory';
+import { colors } from '../../../../utils/ui/tagColors';
 
 const ChildrenCategory = () => {
   const { categoryId, subcategoryId } = useParams();
@@ -49,37 +50,84 @@ const ChildrenCategory = () => {
       title: 'Name',
       dataIndex: 'name',
       key: 'name',
+      width: 300,
     },
     {
       title: 'Price',
       dataIndex: 'price',
+      key: 'price',
+      width: 200,
+      render: (value) => `₹ ${value}`,
     },
     {
       title: 'Description',
       dataIndex: 'description',
       key: 'description',
+      width: 700,
     },
     {
       title: 'Status',
       dataIndex: 'isActive',
       key: 'description',
+      width: 100,
       render: (value) => <Tag color={value ? 'green' : 'red'}>{value ? 'Active' : 'Inactive'}</Tag>,
     },
     {
+      title: 'Keywords',
+      dataIndex: 'keywords',
+      key: 'description',
+      width: 400,
+      render: (keywords) => {
+        if (!keywords || keywords.length === 0) return '-';
+
+        const visibleKeywords = keywords.slice(0, 3);
+        const hiddenKeywords = keywords.slice(3);
+
+        return (
+          <div>
+            <Flex wrap="wrap" gap={8}>
+              {visibleKeywords.map((keyword, index) => (
+                <Tag key={index} className="w-fit mr-0" color={colors[index % colors.length]}>
+                  {keyword}
+                </Tag>
+              ))}
+            </Flex>
+            {hiddenKeywords.length > 0 && (
+              <Popover
+                content={
+                  <Flex wrap="wrap" gap={8} className="w-[400px]">
+                    {hiddenKeywords.map((keyword, index) => (
+                      <Tag key={index} className="w-fit mr-0" color={colors[(index + 3) % colors.length]}>
+                        {keyword}
+                      </Tag>
+                    ))}
+                  </Flex>
+                }
+                title="More Keywords"
+                placement="left"
+              >
+                <div>
+                  <Tag className=" cursor-pointer mt-2 text-blue-600">See More</Tag>
+                </div>
+              </Popover>
+            )}
+          </div>
+        );
+      },
+    },
+    {
       title: 'Action',
-      width: 200,
+      width: 100,
       render: (_, record) => (
         <Space size="small">
           <Button
-            type="primary"
             size="small"
             onClick={() => {
               setSelectedSubCategory(record);
               setIsSubCategoryModalVisible(true);
             }}
-          >
-            Edit
-          </Button>
+            icon={<EditOutlined />}
+          />
           <DeleteWithConfirmation
             onConfirm={() =>
               deleteSubCategory(record.parentId, record._id).then(() => {
@@ -126,7 +174,7 @@ const ChildrenCategory = () => {
         </Flex>
       }
     >
-      <Table dataSource={childrenCategories} columns={subCategoryColumns} bordered loading={loading} />
+      <Table dataSource={childrenCategories} columns={subCategoryColumns} bordered loading={loading} size="small" />
       <AddChildrenCategoryModal
         visible={isSubCategoryModalVisible}
         setIsModalVisible={setIsSubCategoryModalVisible}

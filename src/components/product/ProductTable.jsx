@@ -1,61 +1,44 @@
-import { Button, Card, message, Select, Space, Table } from 'antd';
-import React, { useEffect, useState } from 'react';
-import { TiPlusOutline } from 'react-icons/ti';
-import dayjs from 'dayjs';
-import {
-  AmountColumn,
-  BrandColumn,
-  ProductCategoryColumn,
-  ProductColumn,
-  ProductIDColumn,
-  ProductImageColumn,
-  StockColumn,
-} from '../../components/common/Columns';
+import { Button, Card, Input, Space, Table } from 'antd';
+import { ProductColumn, ProductImageColumn } from '../../components/common/Columns';
 import DeleteWithConfirmation from '../../components/DeleteWithConfirmation';
 import { useNavigate } from 'react-router-dom';
 import DateRange from '../../components/DateRange';
-import { fetchAllProducts } from './apis';
-import { useProductStore } from './store';
+import { deleteProduct } from './apis';
 
-import { CloudDownloadOutlined, EditOutlined, EyeFilled, EyeOutlined, PlusOutlined } from '@ant-design/icons';
-import { CloudDownload } from 'lucide-react';
+import { CloudDownloadOutlined, EditOutlined, EyeOutlined, PlusOutlined, SearchOutlined } from '@ant-design/icons';
+import useGetOptions from '../../utils/hooks/useGetOption';
+import InputField from '../common/InputField';
+import { useMemo, useState } from 'react';
 
-const ProductTable = () => {
+const ProductTable = ({ dateRange, setDateRange, tableData, handleFetchProducts, loading, setFilterOptions }) => {
   const navigate = useNavigate();
-  const [dateRange, setDateRange] = useState([
-    dayjs(new Date().setHours(0, 0, 0)),
-    dayjs(new Date().setHours(23, 59, 59)),
-  ]);
-  const [tableData, setTableData] = useState([]);
-  const [data, setData] = useState([]);
-  const { products, setProducts, loading, setLoading } = useProductStore();
-
-  useEffect(() => {
-    fetchAllProducts(setProducts, setLoading);
-  }, []);
-
-  const handleDeleteProduct = (id) => {
-    axios
-      .delete(`/product/delete/${id}`)
-      .then((res) => {
-        message.success('Product deleted successfully');
-        fetchAllProducts(setProducts, setLoading);
-      })
-      .catch((err) => {
-        console.error('Error deleting product: ', err);
-      });
-  };
+  const { productCategoryOptions } = useGetOptions();
+  const [searchText, setSearchText] = useState('');
 
   const columns = [
     ProductImageColumn(),
     ProductColumn(),
-    BrandColumn(),
-    AmountColumn(),
-    StockColumn(),
+    {
+      title: 'Brand',
+      dataIndex: 'manufacturer',
+      key: 'manufacturer',
+      render: (manufacturer) => manufacturer?.name,
+    },
+    {
+      title: 'Price',
+      dataIndex: 'price',
+      render: (price) => `₹ ${price}`,
+      sorter: (a, b) => a.price - b.price,
+    },
+    {
+      title: 'Stock',
+      dataIndex: 'stock',
+    },
     {
       title: 'Category',
       dataIndex: 'category',
       key: 'category',
+      render: (category) => category?.name,
     },
     {
       title: 'Total Sold',
@@ -65,9 +48,9 @@ const ProductTable = () => {
     },
     {
       title: 'Rating',
-      dataIndex: 'rating',
-      key: 'rating',
-      sorter: (a, b) => a.rating - b.rating,
+      dataIndex: 'totalRatings',
+      key: 'totalRatings',
+      sorter: (a, b) => a.totalRatings - b.totalRatings,
     },
     {
       title: 'Actions',
@@ -76,12 +59,26 @@ const ProductTable = () => {
         <Space size="small">
           <Button icon={<EyeOutlined />} size="small" onClick={() => navigate(`/products/${record._id}`)} />
           <Button icon={<EditOutlined />} size="small" onClick={() => navigate(`/products/edit/${record._id}`)} />
-          <DeleteWithConfirmation title="product" onConfirm={() => handleDeleteProduct(record?._id)} />
+          <DeleteWithConfirmation
+            title="product"
+            onConfirm={() => deleteProduct(record?._id).then(() => handleFetchProducts())}
+          />
         </Space>
       ),
       width: '10%',
     },
   ];
+
+  const filteredData = useMemo(() => {
+    if (!tableData) return [];
+    if (!searchText) return tableData;
+    return tableData.filter((item) => {
+      return (
+        item?.name.toLowerCase().includes(searchText.toLowerCase()) ||
+        item?.manufacturer?.name.toLowerCase().includes(searchText.toLowerCase())
+      );
+    });
+  }, [tableData, searchText]);
 
   return (
     <div>
@@ -89,8 +86,20 @@ const ProductTable = () => {
         title="Product List"
         extra={
           <Space size="middle">
-            <Select placeholder="Select Category" />
-            <Select placeholder="Select Brand" />
+            <Input
+              placeholder="Search Product by name"
+              style={{ width: 250 }}
+              prefix={<SearchOutlined className="text-[#b2b2b2]" />}
+              onChange={(e) => setSearchText(e.target.value)}
+            />
+            <InputField
+              fieldType="select"
+              name="category"
+              options={productCategoryOptions}
+              className="mb-0 w-[180px]"
+              label=""
+              onChange={(value) => setFilterOptions((prev) => ({ ...prev, category: value }))}
+            />
             <DateRange dateRange={dateRange} setDateRange={setDateRange} />
             <Button icon={<CloudDownloadOutlined />} onClick={() => navigate('/products')}>
               Export
@@ -103,7 +112,7 @@ const ProductTable = () => {
         styles={{ body: { padding: 0 }, header: { padding: 16 } }}
         className="border-[#d9d9d9] overflow-hidden"
       >
-        <Table columns={columns} dataSource={products} size="small" bordered loading={loading} />
+        <Table columns={columns} dataSource={filteredData} size="small" bordered loading={loading} />
       </Card>
     </div>
   );

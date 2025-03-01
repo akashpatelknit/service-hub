@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Table, Button, Card, Flex, Space, message, Avatar, Tag } from 'antd';
 
-import { EyeOutlined, PlusOutlined } from '@ant-design/icons';
+import { EditOutlined, EyeOutlined, PlusOutlined } from '@ant-design/icons';
 
 import AddCategoryModal from './modules/AddCategoryModal';
 import api from '../../../services/apiServices';
@@ -51,28 +51,26 @@ const Category = () => {
     },
     {
       title: 'Sub Categories',
-      dataIndex: 'subcategoriesLength',
+      dataIndex: 'totalSubcategories',
       width: 200,
-      sorter: (a, b) => a.subcategoriesLength - b.subcategoriesLength,
+      sorter: (a, b) => a.totalSubcategories - b.totalSubcategories,
     },
     {
       title: 'Action',
-      width: 200,
+      width: 100,
       render: (_, record) => (
         <Space size="small">
-          <Button size="small" icon={<EyeOutlined />} onClick={() => navigate(`/categories/${record._id}`)}>
-            View
-          </Button>
+          <Button size="small" icon={<EyeOutlined />} onClick={() => navigate(`/categories/${record._id}`)} />
+
           <Button
-            type="primary"
             size="small"
             onClick={() => {
               setSelectedCategory(record);
               setIsModalVisible(true);
             }}
-          >
-            Edit
-          </Button>
+            icon={<EditOutlined />}
+          />
+
           <DeleteWithConfirmation
             onConfirm={() =>
               api.delete(`/category/delete/${record._id}`).then(() => {

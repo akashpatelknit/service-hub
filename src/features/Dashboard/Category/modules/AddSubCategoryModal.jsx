@@ -1,29 +1,22 @@
 import React, { useEffect, useState } from 'react';
-import { Table, Button, Modal, Form, Input, Card, Flex, Divider, Space, message, Select } from 'antd';
+import { Button, Modal, Form, Input, Flex, Divider, message, Select } from 'antd';
 import { useDashboardStore } from '../../../../store/index';
-import {
-  addCategory,
-  addSubCategory,
-  editCategory,
-  editSubCategory,
-  fetchCategories,
-  fetchSubCategories,
-} from '../apis';
+import { addSubCategory, editSubCategory, fetchSubCategories } from '../apis';
 import ImageUploader from '../../../../components/UploadImage';
 import { useGlobalStore } from '../../../../store/store';
 import { useParams } from 'react-router-dom';
+import KeywordsInput from './KeywordsInput';
 
 const { TextArea } = Input;
 
 const AddSubCategoryModal = ({ visible, onCancel, setIsModalVisible, modalType, selectedSubCategory }) => {
   const [form] = Form.useForm();
   const { categoryId } = useParams();
-  const { subCategories, setSubCategories } = useDashboardStore();
+  const { setSubCategories } = useDashboardStore();
   const { categories } = useGlobalStore();
   const [image, setImage] = useState('');
   const [loading, setLoading] = useState(false);
-
-  console.log('categoryId', categoryId, categories);
+  const [keywords, setKeywords] = useState([]);
   const handleOk = () => {
     form
       .validateFields()
@@ -31,14 +24,14 @@ const AddSubCategoryModal = ({ visible, onCancel, setIsModalVisible, modalType, 
         setLoading(true);
         {
           selectedSubCategory?._id
-            ? editSubCategory(selectedSubCategory?._id, { ...values, image })
+            ? editSubCategory(selectedSubCategory?._id, { ...values, image, keywords })
                 .then(() => {
                   fetchSubCategories(categoryId, setSubCategories);
                   message.success('Category updated successfully');
                   setIsModalVisible(false);
                 })
                 .finally(() => setLoading(false))
-            : addSubCategory({ ...values, image, categoryId })
+            : addSubCategory({ ...values, image, categoryId, keywords })
                 .then(() => {
                   fetchSubCategories(categoryId, setSubCategories);
                   message.success('Category added successfully');
@@ -60,9 +53,13 @@ const AddSubCategoryModal = ({ visible, onCancel, setIsModalVisible, modalType, 
         type: selectedSubCategory.type,
       });
       setImage(selectedSubCategory.image);
+      if (selectedSubCategory.keywords) {
+        setKeywords(selectedSubCategory?.keywords);
+      }
     } else {
       form.resetFields();
       setImage('');
+      setKeywords([]);
       form.setFieldValue('categoryId', categoryId);
     }
   }, [selectedSubCategory, visible]);
@@ -92,6 +89,7 @@ const AddSubCategoryModal = ({ visible, onCancel, setIsModalVisible, modalType, 
           name="categoryId"
           label="Category"
           rules={[{ required: true, message: 'Please input the category name!' }]}
+          className="mb-3"
         >
           <Select
             value={categoryId}
@@ -103,15 +101,21 @@ const AddSubCategoryModal = ({ visible, onCancel, setIsModalVisible, modalType, 
             disabled={categoryId}
           />
         </Form.Item>
-        <Form.Item name="name" label="Name" rules={[{ required: true, message: 'Please input the category name!' }]}>
+        <Form.Item
+          name="name"
+          label="Name"
+          rules={[{ required: true, message: 'Please input the category name!' }]}
+          className="mb-3"
+        >
           <Input placeholder="Enter name" />
         </Form.Item>
         <Form.Item
           name="description"
           label="Description"
           rules={[{ required: true, message: 'Please input the description!' }]}
+          className="mb-3"
         >
-          <TextArea placeholder="Enter description." rows={2} />
+          <TextArea autoSize placeholder="Enter description." rows={2} />
         </Form.Item>
         {/* <Form.Item
                     name="type"
@@ -133,7 +137,9 @@ const AddSubCategoryModal = ({ visible, onCancel, setIsModalVisible, modalType, 
                         disabled={selectedSubCategory?._id}
                     />
                 </Form.Item> */}
-        <Flex>
+
+        <KeywordsInput keywords={keywords} setKeywords={setKeywords} />
+        <Flex className="mt-3">
           <ImageUploader imageUrl={image} setImageUrl={setImage} />
         </Flex>
       </Form>

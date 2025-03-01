@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { Table, Button, Card, Flex, Space, message, Avatar, Tag } from 'antd';
+import { Table, Button, Card, Flex, Space, message, Avatar, Tag, Popover } from 'antd';
 
-import { EyeOutlined, PlusOutlined } from '@ant-design/icons';
+import { EditOutlined, EyeOutlined, PlusOutlined } from '@ant-design/icons';
 
 import { useDashboardStore } from '../../../../store/index';
 import { deleteSubCategory, fetchCategories, fetchCategoryById, fetchSubCategories } from '../apis';
 import { useNavigate, useParams } from 'react-router-dom';
 import DeleteWithConfirmation from '../../../../components/DeleteWithConfirmation';
 import AddSubCategoryModal from './AddSubCategoryModal';
+import { colors } from '../../../../utils/ui/tagColors';
 
 const Subcategory = () => {
   const navigate = useNavigate();
@@ -47,27 +48,68 @@ const Subcategory = () => {
       width: 700,
     },
     {
+      title: 'Keywords',
+      dataIndex: 'keywords',
+      key: 'description',
+      width: 400,
+      render: (keywords) => {
+        if (!keywords || keywords.length === 0) return '-';
+
+        const visibleKeywords = keywords.slice(0, 3);
+        const hiddenKeywords = keywords.slice(3);
+
+        return (
+          <div>
+            <Flex wrap="wrap" gap={8}>
+              {visibleKeywords.map((keyword, index) => (
+                <Tag key={index} className="w-fit mr-0" color={colors[index % colors.length]}>
+                  {keyword}
+                </Tag>
+              ))}
+            </Flex>
+            {hiddenKeywords.length > 0 && (
+              <Popover
+                content={
+                  <Flex wrap="wrap" gap={8} className="w-[400px]">
+                    {hiddenKeywords.map((keyword, index) => (
+                      <Tag key={index} className="w-fit mr-0" color={colors[(index + 3) % colors.length]}>
+                        {keyword}
+                      </Tag>
+                    ))}
+                  </Flex>
+                }
+                title="More Keywords"
+                placement="left"
+              >
+                <div>
+                  <Tag className=" cursor-pointer mt-2 text-blue-600">See More</Tag>
+                </div>
+              </Popover>
+            )}
+          </div>
+        );
+      },
+    },
+    {
       title: 'Action',
-      width: 200,
+      width: 100,
       render: (_, record) => (
         <Space size="small">
           <Button
             size="small"
             icon={<EyeOutlined />}
             onClick={() => navigate(`/categories/${categoryId}/${record?._id}`)}
-          >
-            View
-          </Button>
+          />
+
           <Button
-            type="primary"
             size="small"
             onClick={() => {
               setSelectedSubCategory(record);
               setIsSubCategoryModalVisible(true);
             }}
-          >
-            Edit
-          </Button>
+            icon={<EditOutlined />}
+          />
+
           <DeleteWithConfirmation
             onConfirm={() =>
               deleteSubCategory(record.parentId, record._id).then(() => {
@@ -92,9 +134,7 @@ const Subcategory = () => {
         </Flex>
       }
       style={{ borderColor: '#d9d9d9', overflow: 'hidden' }}
-      bodyStyle={{
-        padding: 0,
-      }}
+      styles={{ body: { padding: 0 } }}
       extra={
         <Flex gap={8}>
           <Button
@@ -110,7 +150,7 @@ const Subcategory = () => {
         </Flex>
       }
     >
-      <Table dataSource={subCategories} columns={subCategoryColumns} bordered loading={loading} />
+      <Table dataSource={subCategories} columns={subCategoryColumns} bordered loading={loading} size="small" />
       <AddSubCategoryModal
         visible={isSubCategoryModalVisible}
         setIsModalVisible={setIsSubCategoryModalVisible}

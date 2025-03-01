@@ -1,8 +1,26 @@
-import { Form, Input, Select, DatePicker } from 'antd';
+import { Form, Input, Select, DatePicker, Flex, Upload } from 'antd';
 import ImageUploader from '../UploadImage';
 import PropTypes from 'prop-types';
+import { useState } from 'react';
+import KeywordsInput from '../../features/Dashboard/Category/modules/KeywordsInput';
 
-const InputField = ({ fieldType, label, name, onChange = () => {}, options, required, setImageUrl, imageUrl }) => {
+const InputField = ({
+  fieldType,
+  label,
+  name,
+  onChange = () => {},
+  options,
+  required,
+  setImageUrl,
+  imageUrl,
+  className,
+  fileList,
+  onPreview,
+  setFileList,
+  multiple,
+  keywords,
+  setKeywords,
+}) => {
   switch (fieldType) {
     case 'text':
       return (
@@ -15,7 +33,7 @@ const InputField = ({ fieldType, label, name, onChange = () => {}, options, requ
               message: `Please input ${label}!`,
             },
           ]}
-          style={{ marginBottom: 0 }}
+          className={className}
         >
           <Input onChange={onChange} placeholder={`Enter ${label}`} />
         </Form.Item>
@@ -32,7 +50,7 @@ const InputField = ({ fieldType, label, name, onChange = () => {}, options, requ
               message: `Please input ${label}!`,
             },
           ]}
-          style={{ marginBottom: 0 }}
+          className={className}
         >
           <Input.Password onChange={onChange} placeholder={`Enter ${label}`} />
         </Form.Item>
@@ -49,7 +67,7 @@ const InputField = ({ fieldType, label, name, onChange = () => {}, options, requ
               message: `Please input ${label}!`,
             },
           ]}
-          style={{ marginBottom: 0 }}
+          className={className}
         >
           <Input.TextArea onChange={onChange} placeholder={`Enter ${label}`} />
         </Form.Item>
@@ -66,7 +84,7 @@ const InputField = ({ fieldType, label, name, onChange = () => {}, options, requ
               message: `Please input ${label}!`,
             },
           ]}
-          style={{ marginBottom: 0 }}
+          className={className}
         >
           <Input type="number" onChange={onChange} placeholder={`Enter ${label}`} />
         </Form.Item>
@@ -83,11 +101,19 @@ const InputField = ({ fieldType, label, name, onChange = () => {}, options, requ
               message: `Please select ${label}!`,
             },
           ]}
-          style={{ marginBottom: 0 }}
+          className={className}
         >
-          <Select onChange={onChange} placeholder={`Select ${label}`} options={options} />
+          <Select
+            onChange={onChange}
+            placeholder={`Select ${label} ${name}`}
+            options={options}
+            showSearch
+            filterOption={(input, option) => option.label.toLowerCase().indexOf(input.toLowerCase()) >= 0}
+            allowClear
+          />
         </Form.Item>
       );
+
     case 'image':
       return (
         <Form.Item
@@ -99,13 +125,31 @@ const InputField = ({ fieldType, label, name, onChange = () => {}, options, requ
               message: `Please select ${label}!`,
             },
           ]}
-          style={{ marginBottom: 0 }}
+          className={className}
         >
-          <ImageUploader setImageUrl={setImageUrl} imageUrl={imageUrl} />
+          <Upload
+            action="https://660d2bd96ddfa2943b33731c.mockapi.io/api/upload"
+            listType="picture-card"
+            fileList={fileList}
+            onChange={onChange}
+            onPreview={onPreview}
+            multiple
+          >
+            {fileList.length < 5 && '+ Upload'}
+          </Upload>
         </Form.Item>
       );
+
     case 'date':
-      return <DatePicker onChange={onChange} />;
+      return (
+        <Flex vertical gap={8}>
+          <span>{label}</span>
+          <DatePicker onChange={onChange} style={{ width: '100%' }} />
+        </Flex>
+      );
+
+    case 'keywords':
+      return <KeywordsInput keywords={keywords} setKeywords={setKeywords} />;
     default:
       return null;
   }
