@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Table, Button, Space, Card, Flex, Input } from 'antd';
+import { Table, Button, Space, Card, Flex, Input, Tag, Tooltip } from 'antd';
 import { EditOutlined, EyeOutlined, PlusOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 
@@ -16,26 +16,119 @@ import DateRange from '../../../../../components/DateRange';
 import StatusTag from '../../../../../components/StatusTag';
 import { useVendorStore } from '../../store';
 import { fetchKycs } from '../../apis';
+import { useAllKYCs } from '../../../../../hooks/queries/useKycQueries';
 
-const VendorList = () => {
+const VendorKYCList = () => {
   const navigate = useNavigate();
-  const { loading, setLoading, kycs, setKycs, setSelectedVendorForAddKyc } = useVendorStore();
+  // const { loading, setLoading, kycs, setKycs, setSelectedVendorForAddKyc } = useVendorStore();
 
-  const [data, setData] = useState([]);
-  const [tableData, setTableData] = useState([]);
-  const [search, setSearch] = useState('');
+  const { data, isLoading } = useAllKYCs();
+  const kycs = data?.kycApplications || [];
+
+  console.log('data', data);
+  // const [data, setData] = useState([]);
+  // const [tableData, setTableData] = useState([]);
+  // const [search, setSearch] = useState('');
   const [dateRange, setDateRange] = useState([dayjs().subtract(31, 'day').startOf('day'), dayjs().endOf('day')]);
 
-  useEffect(() => {
-    if (search.length > 0) {
-      const filteredData = data.filter((item) => {
-        return item.firstName.toLowerCase().includes(search.toLowerCase());
-      });
-      setTableData(filteredData);
-    } else {
-      fetchKycs(dateRange[0], dateRange[1], setKycs, setLoading);
-    }
-  }, [search, dateRange]);
+  // useEffect(() => {
+  //   if (search.length > 0) {
+  //     const filteredData = data.filter((item) => {
+  //       return item.firstName.toLowerCase().includes(search.toLowerCase());
+  //     });
+  //     setTableData(filteredData);
+  //   } else {
+  //     fetchKycs(dateRange[0], dateRange[1], setKycs, setLoading);
+  //   }
+  // }, [search, dateRange]);
+
+  const kycColumns = [
+    {
+      title: 'Vendor',
+      key: 'vendor',
+      dataIndex: 'vendor',
+      render: (vendor) => (
+        <div>
+          <div>
+            {vendor?.firstName} {vendor?.lastName}
+          </div>
+          <div style={{ fontSize: 12, color: '#888' }}>{vendor?.email}</div>
+        </div>
+      ),
+    },
+    {
+      title: 'Phone',
+      key: 'phoneNumber',
+      dataIndex: 'phoneNumber',
+    },
+    {
+      title: 'Primary Document',
+      key: 'primaryDocument',
+      dataIndex: ['primaryDocument', 'type'],
+      render: (docType, record) => (
+        <Tooltip title={record.primaryDocument?.number}>
+          <Tag color="blue">{docType?.toUpperCase()}</Tag>
+        </Tooltip>
+      ),
+    },
+    {
+      title: 'KYC Status',
+      key: 'kycStatus',
+      dataIndex: 'kycStatus',
+      render: (status) => {
+        const statusColor = {
+          incomplete: 'default',
+          pending: 'orange',
+          approved: 'green',
+          rejected: 'red',
+          expired: 'volcano',
+          under_review: 'purple',
+        };
+        return <Tag color={statusColor[status]}>{status.replace('_', ' ').toUpperCase()}</Tag>;
+      },
+    },
+    {
+      title: 'Payment Verified',
+      key: 'isKYCPaymentVerified',
+      dataIndex: 'isKYCPaymentVerified',
+      render: (paid) => <Tag color={paid ? 'green' : 'red'}>{paid ? 'Yes' : 'No'}</Tag>,
+    },
+    {
+      title: 'Verified',
+      key: 'isKYCVerified',
+      dataIndex: 'isKYCVerified',
+      render: (verified) => <Tag color={verified ? 'green' : 'orange'}>{verified ? 'Yes' : 'No'}</Tag>,
+    },
+    {
+      title: 'Risk Level',
+      key: 'riskLevel',
+      dataIndex: 'riskLevel',
+      render: (risk) => {
+        const colorMap = {
+          low: 'green',
+          medium: 'orange',
+          high: 'red',
+        };
+        return <Tag color={colorMap[risk]}>{risk.toUpperCase()}</Tag>;
+      },
+    },
+    {
+      title: 'Submitted At',
+      key: 'submittedAt',
+      dataIndex: 'submittedAt',
+      render: (date) => dayjs(date).format('DD MMM YYYY, HH:mm'),
+    },
+    {
+      title: 'Actions',
+      key: 'actions',
+      render: (_, record) => (
+        <div style={{ display: 'flex', gap: 8 }}>
+          <a onClick={() => viewDetails(record)}>View</a>
+          <a onClick={() => reviewKYC(record)}>Review</a>
+        </div>
+      ),
+    },
+  ];
 
   return (
     <Card
@@ -49,34 +142,9 @@ const VendorList = () => {
       styles={{ body: { padding: 0 }, header: { padding: 16 } }}
       style={{ borderColor: '#d9d9d9', overflow: 'hidden' }}
     >
-      <Table
-        columns={[
-          ProfileImageColumn(),
-          DateColumn(),
-          VendorNameColumn(),
-          {
-            ...StatusColumn('KYC Status', 'kycStatus'),
-            render: (kycStatus) => <StatusTag status={kycStatus} />,
-          },
-          AddressColumn(),
-          {
-            title: 'View',
-            dataIndex: 'action',
-            render: (_, record) => (
-              <Space size="small">
-                <Button icon={<EditOutlined />} onClick={() => navigate(`/kyc/edit/${record?._id}`)} />
-                <Button icon={<EyeOutlined />} onClick={() => navigate(`/kyc/${record?._id}`)} />
-              </Space>
-            ),
-          },
-        ]}
-        bordered
-        size="small"
-        loading={loading}
-        dataSource={kycs}
-      />
+      <Table columns={kycColumns} bordered size="small" loading={isLoading} dataSource={kycs} />
     </Card>
   );
 };
 
-export default VendorList;
+export default VendorKYCList;

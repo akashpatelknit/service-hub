@@ -41,6 +41,87 @@ const VendorList = () => {
     return vendors;
   }, [search, vendors]);
 
+  const vendorColumns = [
+    {
+      title: 'Name',
+      key: 'name',
+      render: (record) => (
+        <div>
+          <div>
+            {record.firstName} {record.middleName ? record.middleName + ' ' : ''}
+            {record.lastName}
+          </div>
+          <div style={{ fontSize: 12, color: '#888' }}>{record.email}</div>
+        </div>
+      ),
+    },
+    {
+      title: 'Phone',
+      key: 'phoneNumber',
+      dataIndex: 'phoneNumber',
+    },
+    {
+      title: 'Roles',
+      key: 'roles',
+      dataIndex: 'roles',
+      render: (roles) => (
+        <>
+          {roles?.map((role) => (
+            <Tag key={role} color="blue">
+              {role.toUpperCase()}
+            </Tag>
+          ))}
+        </>
+      ),
+    },
+    {
+      title: 'Blocked',
+      key: 'isBlocked',
+      dataIndex: 'isBlocked',
+      render: (blocked) => <Tag color={blocked ? 'red' : 'green'}>{blocked ? 'Yes' : 'No'}</Tag>,
+    },
+    {
+      title: 'Available',
+      key: 'isAvailable',
+      dataIndex: 'isAvailable',
+      render: (available) => <Tag color={available ? 'green' : 'orange'}>{available ? 'Yes' : 'No'}</Tag>,
+    },
+    {
+      title: 'Referral Code',
+      key: 'referralCode',
+      dataIndex: 'referralCode',
+      render: (code) => code || '—',
+    },
+    {
+      title: 'Referral Reward',
+      key: 'referralReward',
+      dataIndex: 'referralReward',
+      render: (reward) => `₹${reward}`,
+    },
+    {
+      title: 'Document Type',
+      key: 'documentType',
+      dataIndex: 'documentType',
+      render: (doc) => (doc ? <Tag color="geekblue">{doc.toUpperCase()}</Tag> : '—'),
+    },
+    {
+      title: 'Registered At',
+      key: 'createdAt',
+      dataIndex: 'createdAt',
+      render: (date) => dayjs(date).format('DD MMM YYYY'),
+    },
+    {
+      title: 'Actions',
+      key: 'actions',
+      render: (_, record) => (
+        <div style={{ display: 'flex', gap: 8 }}>
+          <a onClick={() => {}}>View</a>
+          <a onClick={() => {}}>Edit</a>
+        </div>
+      ),
+    },
+  ];
+
   return (
     <Card
       title="Vendor List"
@@ -68,64 +149,7 @@ const VendorList = () => {
       styles={{ body: { padding: 0 }, header: { padding: 16 } }}
       style={{ borderColor: '#d9d9d9', overflow: 'hidden' }}
     >
-      <Table
-        columns={[
-          ProfileImageColumn(),
-          DateColumn(),
-          VendorNameColumn(),
-          {
-            title: 'Service',
-            dataIndex: 'services',
-            key: 'service',
-            render: (service) => (
-              <Flex vertical gap={3}>
-                {service?.map((item, index) => (
-                  <Tag color="blue" className="w-fit" key={index}>
-                    {item?.serviceChildrenCategory?.name}
-                  </Tag>
-                ))}
-              </Flex>
-            ),
-          },
-          {
-            ...StatusColumn('Account Status', 'isVerified'),
-            render: (isVerified) => <StatusTag status={isVerified ? 'verified' : 'unverified'} />,
-          },
-          {
-            ...StatusColumn('KYC Status', 'kycStatus'),
-            render: (kycStatus) => <StatusTag status={kycStatus} />,
-          },
-          {
-            title: 'Address',
-            dataIndex: 'addresses',
-            render: (addresses) => (addresses.length > 0 ? formatAddress(addresses[0].address) : 'N/A'),
-          },
-          {
-            title: 'Wallet',
-            dataIndex: 'wallet',
-            key: 'wallet',
-            render: (wallet) => `${wallet ? wallet?.balance?.toFixed(2) : 'N/A'}`,
-          },
-          {
-            title: 'Action',
-            dataIndex: 'action',
-            width: '8%',
-            render: (_, record) => (
-              <Flex gap={8}>
-                <Button size="small" onClick={() => navigate(`/vendor/${record._id}`)} icon={<EyeOutlined />} />
-
-                <Button size="small" onClick={() => navigate(`/vendor/edit/${record?._id}`)} icon={<EditOutlined />} />
-
-                <Button size="small" danger onClick={() => console.log('delete')} icon={<DeleteOutlined />} />
-              </Flex>
-            ),
-          },
-        ]}
-        bordered
-        size="small"
-        dataSource={filteredData}
-        loading={loading}
-      />
+      <Table columns={vendorColumns} bordered size="small" dataSource={filteredData} loading={loading} />
     </Card>
   );
 };

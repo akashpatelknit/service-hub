@@ -13,7 +13,7 @@ import { EditOutlined, EyeOutlined, SearchOutlined } from '@ant-design/icons';
 import { deleteService } from './apis';
 
 const ServiceTable = ({
-  tableData,
+  tableData = [],
   dateRange,
   setDateRange,
   loading,
@@ -117,17 +117,19 @@ const ServiceTable = ({
     },
   ];
 
-  const filteredData = useMemo(() => {
-    return tableData.filter((data) => {
-      const searchValue = `${data.vendor?.firstName} ${data.vendor?.lastName} ${data.vendor?.phoneNumber}`;
-      return (
-        searchValue.toLowerCase().includes(search.toLowerCase()) ||
-        data.serviceCategory?.name.toLowerCase().includes(search.toLowerCase()) ||
-        data.serviceSubCategory?.name.toLowerCase().includes(search.toLowerCase()) ||
-        data.serviceChildrenCategory?.name.toLowerCase().includes(search.toLowerCase())
-      );
-    });
-  }, [search, tableData]);
+  // const filteredData = useMemo(() => {
+  //   return tableData?.filter((data) => {
+  //     const searchValue = `${data.vendor?.firstName} ${data.vendor?.lastName} ${data.vendor?.phoneNumber}`;
+  //     return (
+  //       searchValue.toLowerCase().includes(search.toLowerCase()) ||
+  //       data.serviceCategory?.name.toLowerCase().includes(search.toLowerCase()) ||
+  //       data.serviceSubCategory?.name.toLowerCase().includes(search.toLowerCase()) ||
+  //       data.serviceChildrenCategory?.name.toLowerCase().includes(search.toLowerCase())
+  //     );
+  //   });
+  // }, [search, tableData]);
+
+  const filteredData = [];
 
   return (
     <div>

@@ -46,14 +46,14 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
         },
         {
           key: '4',
-          to: '/vendorlist',
-          label: 'Vendor List',
+          to: '/vendors',
+          label: 'All Vendors',
           icon: <UnorderedListOutlined style={{ fontSize: 16 }} />,
         },
         {
           key: '20',
           to: '/kyc/add',
-          label: 'Add Vendor KYC',
+          label: 'Add KYC',
           icon: <CirclePlus size={16} />,
         },
       ],
@@ -108,14 +108,20 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
       children: [
         {
           key: '16',
+          to: '/services/available',
+          icon: <ShopOutlined style={{ fontSize: 16 }} />,
+          label: 'Available Services',
+        },
+        {
+          key: '140',
           to: '/services/requested',
           icon: <ShopOutlined style={{ fontSize: 16 }} />,
-          label: 'Service Request',
+          label: 'Requested Services',
         },
         {
           key: '17',
           to: '/services',
-          label: 'All Services',
+          label: 'Verified Services',
           icon: <MdMiscellaneousServices style={{ fontSize: 16 }} />,
         },
       ],

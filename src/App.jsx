@@ -30,6 +30,11 @@ import ServiceBookingTable from './features/Dashboard/Orders/modules/ServiceBook
 import { Coupons, CouponForm } from './pages/Coupon';
 import OrderDetail from './features/Dashboard/Orders/modules/OrderDetail';
 import ProductInfo from './components/product/ProductInfo';
+import CreateServiceTemplate from './components/services/CreateServiceTemplate';
+import AvailableService from './features/services/modules/AvailableService';
+import RequestedService from './features/services/modules/RequestedService';
+import RequestedServiceProfile from './components/services/RequestedServiceProfile';
+import { VendorKYCList } from './pages/kyc/Kycs';
 
 const App = () => {
   const { loading } = useDashboardStore();
@@ -53,14 +58,13 @@ const App = () => {
             <Route path="/" element={<HomePage />} />
             <Route path="/kyc/add" element={<AddKYC />} />
             <Route path="/kyc/edit/:id" element={<AddKYC />} />
-            <Route path="/kyc" element={<KYCList />} />
+            <Route path="/kyc" element={<VendorKYCList />} />
             <Route path="/kyc/:id" element={<KYCProfile />} />
-            <Route path="/vendorlist" element={<VendorList />} />
-            <Route path="/vendor/:id" element={<VendorProfile />} />
-            <Route path="/vendor/:id" element={<VendorProfile />} />
-            <Route path="/vendor/add" element={<AddVendorForm formType="vendor" />} />
-            <Route path="/vendor/edit/:id" element={<AddVendorForm formType="vendor" />} />
-            <Route path="/vendor/:1/service/add" element={<AddServiceForm />} />
+            <Route path="/vendors" element={<VendorList />} />
+            <Route path="/vendors/:id" element={<VendorProfile />} />
+            <Route path="/vendors/add" element={<AddVendorForm formType="vendor" />} />
+            <Route path="/vendors/edit/:id" element={<AddVendorForm formType="vendor" />} />
+            <Route path="/vendors/:1/service/add" element={<AddServiceForm />} />
 
             <Route path="/users" element={<UserPage />} />
             <Route path="/users/:id" element={<UserProfile />} />
@@ -79,9 +83,11 @@ const App = () => {
             <Route path="/products/:id" element={<ProductInfo />} />
             <Route path="/products/add" element={<AddProduct />} />
             <Route path="/products/edit/:id" element={<EditProduct />} />
-            <Route path="/service/add" element={<AddServiceForm />} />
+            <Route path="/service/add" element={<CreateServiceTemplate />} />
             <Route path="/services" element={<Service />} />
-            <Route path="/services/requested" element={<RequestedServiceTable />} />
+            <Route path="/services/requested" element={<RequestedService />} />
+            <Route path="/services/requested/:id" element={<RequestedServiceProfile />} />
+            <Route path="/services/available" element={<AvailableService />} />
             <Route path="/services/:id" element={<ServiceCard />} />
             <Route path="/service/edit/:id" element={<AddServiceForm />} />
             <Route path="/settings" element={<Setting />} />

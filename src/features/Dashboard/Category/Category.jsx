@@ -10,19 +10,18 @@ import { useDashboardStore } from '../../../store/index';
 import { deleteSubCategory, fetchCategories } from './apis';
 import AddSubCategoryModal from './modules/AddSubCategoryModal';
 import { useNavigate } from 'react-router-dom';
+import { useCategories } from '../../../hooks/queries/useCategory';
 
 const Category = () => {
   const navigate = useNavigate();
-  const { setCategories, categories } = useDashboardStore();
+  // const { setCategories, categories } = useDashboardStore();
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [isSubCategoryModalVisible, setIsSubCategoryModalVisible] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [selectedSubCategory, setSelectedSubCategory] = useState(null);
-  const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    fetchCategories(setCategories, 'service');
-  }, []);
+  const { data, isLoading: loading } = useCategories({ level: 1, type: 'service' });
+  const categories = data?.categories || [];
 
   const columns = [
     {
@@ -112,7 +111,7 @@ const Category = () => {
         visible={isModalVisible}
         setIsModalVisible={setIsModalVisible}
         onCancel={() => setIsModalVisible(false)}
-        setLoading={setLoading}
+        setLoading={() => {}}
         loading={loading}
         onAdd={(newCategory) => {
           setCategories([...categories, { key: String(categories.length + 1), ...newCategory }]);
@@ -126,7 +125,7 @@ const Category = () => {
         visible={isSubCategoryModalVisible}
         setIsModalVisible={setIsSubCategoryModalVisible}
         onCancel={() => setIsSubCategoryModalVisible(false)}
-        setLoading={setLoading}
+        setLoading={() => {}}
         loading={loading}
         selectedSubCategory={selectedSubCategory}
         modalType={selectedSubCategory ? 'Edit' : 'Add'}

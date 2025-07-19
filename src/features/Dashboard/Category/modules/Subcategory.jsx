@@ -9,6 +9,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import DeleteWithConfirmation from '../../../../components/DeleteWithConfirmation';
 import AddSubCategoryModal from './AddSubCategoryModal';
 import { colors } from '../../../../utils/ui/tagColors';
+import { useCategories } from '../../../../hooks/queries/useCategory';
 
 const Subcategory = () => {
   const navigate = useNavigate();
@@ -19,15 +20,18 @@ const Subcategory = () => {
   const [selectedSubCategory, setSelectedSubCategory] = useState(null);
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    setLoading(true);
-    fetchSubCategories(categoryId, setSubCategories);
-  }, []);
+  const { data } = useCategories({ level: 2, type: 'service', parentCategory: categoryId });
+  const subCategoriesData = data?.categories || [];
 
-  useEffect(() => {
-    setLoading(true);
-    fetchCategoryById(categoryId, setCategory).finally(() => setLoading(false));
-  }, []);
+  // useEffect(() => {
+  //   setLoading(true);
+  //   fetchSubCategories(categoryId, setSubCategories);
+  // }, []);
+
+  // useEffect(() => {
+  //   setLoading(true);
+  //   fetchCategoryById(categoryId, setCategory).finally(() => setLoading(false));
+  // }, []);
 
   const subCategoryColumns = [
     {
@@ -150,7 +154,7 @@ const Subcategory = () => {
         </Flex>
       }
     >
-      <Table dataSource={subCategories} columns={subCategoryColumns} bordered loading={loading} size="small" />
+      <Table dataSource={subCategoriesData} columns={subCategoryColumns} bordered loading={loading} size="small" />
       <AddSubCategoryModal
         visible={isSubCategoryModalVisible}
         setIsModalVisible={setIsSubCategoryModalVisible}

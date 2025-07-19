@@ -7,6 +7,7 @@ import { BrowserRouter } from 'react-router-dom';
 import { ConfigProvider } from 'antd';
 import axios from 'axios';
 import ErrorBoundary from './components/common/ErrorBoundary.jsx';
+import { QueryProvider } from './providers/QueryProvider.jsx';
 
 axios.defaults.baseURL =
   import.meta.env.VITE_APP_ENVIRONMENT === 'development'
@@ -16,41 +17,43 @@ axios.defaults.baseURL =
 createRoot(document.getElementById('root')).render(
   // <StrictMode>
   <BrowserRouter>
-    <ErrorBoundary>
-      <ConfigProvider
-        theme={{
-          token: {
-            fontFamily: 'Roboto',
-            colorPrimary: '#4678EE',
-            borderRadius: 6,
-            colorBorder: '#b2b2b2',
-            components: {
-              Button: {
-                borderRadius: 6,
-              },
-              Input: {
-                borderRadius: 6,
-              },
-              Select: {
-                borderRadius: 6,
-              },
-              InputNumber: {
-                borderRadius: 6,
-              },
-              DatePicker: {
-                borderRadius: 6,
-              },
-              Card: {
-                borderRadius: 8,
-                colorBorder: '#b2b2b2',
+    <QueryProvider>
+      <ErrorBoundary>
+        <ConfigProvider
+          theme={{
+            token: {
+              fontFamily: 'Roboto',
+              colorPrimary: '#4678EE',
+              borderRadius: 6,
+              colorBorder: '#b2b2b2',
+              components: {
+                Button: {
+                  borderRadius: 6,
+                },
+                Input: {
+                  borderRadius: 6,
+                },
+                Select: {
+                  borderRadius: 6,
+                },
+                InputNumber: {
+                  borderRadius: 6,
+                },
+                DatePicker: {
+                  borderRadius: 6,
+                },
+                Card: {
+                  borderRadius: 8,
+                  colorBorder: '#b2b2b2',
+                },
               },
             },
-          },
-        }}
-      >
-        <App />
-      </ConfigProvider>
-    </ErrorBoundary>
+          }}
+        >
+          <App />
+        </ConfigProvider>
+      </ErrorBoundary>
+    </QueryProvider>
   </BrowserRouter>
   // </StrictMode>
 );

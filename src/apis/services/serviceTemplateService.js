@@ -1,0 +1,35 @@
+import { apiClient } from '../client';
+import { ENDPOINTS } from '../endpoints';
+
+export const serviceTemplateService = {
+  createServiceTemplate: async (templateData) => {
+    const response = await apiClient.post(ENDPOINTS.SERVICE_TEMPLATES.CREATE_TEMPLATE, templateData);
+    return response.data;
+  },
+  updateServiceTemplate: async (id, templateData) => {
+    const response = await apiClient.put(ENDPOINTS.SERVICE_TEMPLATES.UPDATE_TEMPLATE(id), templateData);
+    return response.data;
+  },
+  deleteServiceTemplate: async (id) => {
+    const response = await apiClient.delete(ENDPOINTS.SERVICE_TEMPLATES.DELETE_TEMPLATE(id));
+    return response.data;
+  },
+  getAllServiceTemplates: async (params = {}) => {
+    const response = await apiClient.get(ENDPOINTS.SERVICE_TEMPLATES.ALL_TEMPLATES, { params });
+    return response.data;
+  },
+  getServiceTemplateById: async (id) => {
+    const response = await apiClient.get(ENDPOINTS.SERVICE_TEMPLATES.TEMPLATE_BY_ID(id));
+    return response.data;
+  },
+  getServiceRequestByVendor: async (vendorId, params = {}) => {
+    const response = await apiClient.get(ENDPOINTS.SERVICE_TEMPLATES.GET_SERVICE_REQUEST_BY_VENDOR, {
+      params: { ...params, vendorId },
+    });
+    return response.data;
+  },
+  getAllServiceRequest: async (params = {}) => {
+    const response = await apiClient.get(ENDPOINTS.SERVICE_TEMPLATES.GET_ALL_SERVICE_REQUESTS, { params });
+    return response.data;
+  },
+};
