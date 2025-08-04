@@ -3,7 +3,6 @@ import RequestedServiceTable from '../../../components/services/RequestedService
 import { useAllServiceRequests } from '../../../hooks/queries/useServiceTemplate';
 
 const RequestedService = () => {
-  const [tableData, setTableData] = useState([]);
   const { data, isLoading } = useAllServiceRequests();
   const services = data?.requests || [];
 

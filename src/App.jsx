@@ -35,6 +35,8 @@ import AvailableService from './features/services/modules/AvailableService';
 import RequestedService from './features/services/modules/RequestedService';
 import RequestedServiceProfile from './components/services/RequestedServiceProfile';
 import { VendorKYCList } from './pages/kyc/Kycs';
+import ServiceTemplateDetails from './components/services/ServiceTemplateDetails';
+import VendorServicePage from './components/services/VendorServicePage';
 
 const App = () => {
   const { loading } = useDashboardStore();
@@ -85,9 +87,11 @@ const App = () => {
             <Route path="/products/edit/:id" element={<EditProduct />} />
             <Route path="/service/add" element={<CreateServiceTemplate />} />
             <Route path="/services" element={<Service />} />
+            <Route path="/services/:id" element={<VendorServicePage />} />
             <Route path="/services/requested" element={<RequestedService />} />
             <Route path="/services/requested/:id" element={<RequestedServiceProfile />} />
             <Route path="/services/available" element={<AvailableService />} />
+            <Route path="/services/available/:id" element={<ServiceTemplateDetails />} />
             <Route path="/services/:id" element={<ServiceCard />} />
             <Route path="/service/edit/:id" element={<AddServiceForm />} />
             <Route path="/settings" element={<Setting />} />

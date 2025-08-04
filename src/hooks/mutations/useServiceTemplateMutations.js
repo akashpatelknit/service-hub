@@ -7,14 +7,24 @@ export const useCreateServiceTemplate = () => {
   return useMutation({
     mutationFn: serviceTemplateService.createServiceTemplate,
     onSuccess: (newTemplate) => {
-      // Invalidate service templates list
       queryClient.invalidateQueries({ queryKey: ['serviceTemplates'] });
-
-      // Optionally, optimistically update cache
-      // queryClient.setQueryData(queryKeys.serviceTemplates.detail(newTemplate.id), newTemplate);
     },
     onError: (error) => {
       console.error('Failed to create service template:', error);
+    },
+  });
+};
+
+export const useUpdateServiceRequest = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, status }) => serviceTemplateService.updateServiceRequestStatus(id, status),
+    onSuccess: (updatedTemplate) => {
+      queryClient.invalidateQueries({ queryKey: ['serviceTemplate', updatedTemplate._id] });
+    },
+    onError: (error) => {
+      console.error('Failed to update service template:', error);
     },
   });
 };

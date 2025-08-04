@@ -1,15 +1,14 @@
 import { Button, Card, Flex, Space, Table, Tag } from 'antd';
 import React, { useEffect, useState } from 'react';
-import { TiPlusOutline } from 'react-icons/ti';
 import dayjs from 'dayjs';
 import { useNavigate } from 'react-router-dom';
-// import { deleteService, fetchServices, updateServiceStatus } from '../apis';
-import { CornerRightDown } from 'lucide-react';
+import { CornerRightDown, Edit, Eye } from 'lucide-react';
 import { capitalize } from 'lodash';
 import DeleteWithConfirmation from '../DeleteWithConfirmation';
 import DateRange from '../DateRange';
-import { useServiceStore } from '../../features/services/store';
 import { formatAddress } from '../../utils/helpers/formateAddress';
+import { useUpdateServiceRequest } from '../../hooks/mutations/useServiceTemplateMutations';
+import CategoryTagList from '../CategoryTagList';
 
 const RequestedServiceTable = ({ tableData = [] }) => {
   const navigate = useNavigate();
@@ -19,24 +18,11 @@ const RequestedServiceTable = ({ tableData = [] }) => {
     dayjs(new Date().setHours(23, 59, 59)),
   ]);
   const [loading, setLoading] = useState(false);
+  const { mutateAsync } = useUpdateServiceRequest();
 
   const handleFetchServices = () => {
     setLoading(true);
-    // fetchServices('pending', setServices, dateRange[0], dateRange[1]).finally(() => setLoading(false));
   };
-
-  useEffect(() => {
-    // handleFetchServices();
-  }, [dateRange]);
-
-  // const handleUpdateService = async (data) => {
-  //   setLoading(true);
-  //   updateServiceStatus(data)
-  //     .then(() => {
-  //       handleFetchServices();
-  //     })
-  //     .finally(() => setLoading(false));
-  // };
 
   const columns = [
     {
@@ -63,27 +49,7 @@ const RequestedServiceTable = ({ tableData = [] }) => {
       title: 'Category',
       key: 'category',
       width: 250,
-      render: (record) => (
-        <Flex vertical gap={3}>
-          <Flex>
-            <Tag color="blue" className="w-fit">
-              {record.serviceTemplate?.category?.name}
-            </Tag>
-            <CornerRightDown size={18} />
-          </Flex>
-          <Flex>
-            <Tag color="green" className="w-fit">
-              {record.serviceTemplate?.subCategory?.name}
-            </Tag>
-            <CornerRightDown size={18} />
-          </Flex>
-          {record.serviceTemplate?.childCategory?.name && (
-            <Tag color="purple" className="w-fit">
-              {record.serviceTemplate?.childCategory?.name}
-            </Tag>
-          )}
-        </Flex>
-      ),
+      render: (record) => <CategoryTagList record={record?.serviceTemplate} />,
     },
     {
       title: 'Radius (Km)',
@@ -122,24 +88,20 @@ const RequestedServiceTable = ({ tableData = [] }) => {
       key: 'actions',
       render: (_, record) => (
         <Space size="small">
-          <Button size="small" onClick={() => navigate(`/service/view/${record._id}`)}>
-            View
+          <Button size="small" onClick={() => navigate(`/services/requested/${record._id}`)}>
+            <Eye size={16} />
           </Button>
-          <Button type="primary" size="small" onClick={() => navigate(`/service/edit/${record._id}`)}>
-            Edit
+          <Button type="primary" size="small" onClick={() => navigate(`/services/requested/${record._id}`)}>
+            <Edit size={16} />
           </Button>
           <Button
             type="primary"
             size="small"
-            onClick={() =>
-              handleUpdateService({
-                serviceId: record._id,
-                vendorId: record?.vendor?._id,
-                status: 'approved',
-              })
+            onClick={async () =>
+              await mutateAsync({ id: record._id, status: record.status === 'approved' ? 'suspended' : 'approved' })
             }
           >
-            Approve
+            {record.status === 'approved' ? 'Suspend' : 'Approve'}
           </Button>
           <DeleteWithConfirmation
             title="vendor service"
@@ -151,7 +113,9 @@ const RequestedServiceTable = ({ tableData = [] }) => {
     },
   ];
 
-  const services = tableData; // This should be replaced with the actual services data from the store or API
+  const services = tableData;
+
+  console.log('RequestedServiceTable services:', services);
 
   return (
     <div>

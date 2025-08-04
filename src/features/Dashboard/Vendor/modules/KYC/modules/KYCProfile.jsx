@@ -1,83 +1,551 @@
-import { Avatar, Button, Card, Flex, message, Table } from 'antd';
-import TextArea from 'antd/es/input/TextArea';
 import React, { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import StatusTag from '../../../../../../components/StatusTag';
-import dayjs from 'dayjs';
+import {
+  Card,
+  Row,
+  Col,
+  Descriptions,
+  Tag,
+  Button,
+  Image,
+  Timeline,
+  Divider,
+  Space,
+  Modal,
+  Input,
+  Select,
+  message,
+  Tabs,
+  Badge,
+  Typography,
+  Avatar,
+  Alert,
+  Tooltip,
+  Empty,
+  Spin,
+} from 'antd';
+import {
+  UserOutlined,
+  PhoneOutlined,
+  MailOutlined,
+  HomeOutlined,
+  FileTextOutlined,
+  CheckCircleOutlined,
+  CloseCircleOutlined,
+  ExclamationCircleOutlined,
+  EyeOutlined,
+  EditOutlined,
+  DollarOutlined,
+  CalendarOutlined,
+  EnvironmentOutlined,
+} from '@ant-design/icons';
+import { useParams } from 'react-router-dom';
+import { useKYCById } from '../../../../../../hooks/queries/useKycQueries';
+import { useApproveKYC, useRejectKYC } from '../../../../../../hooks/mutations/useKycMutations';
+import Loader from '../../../../../../components/common/Loader';
 
-import Address from '../../../../../../components/common/Address';
-import { useVendorStore } from '../../../store';
-import { fetchKycsById, updateKyc, updateKycStatus } from '../../../apis';
-import ProfileHeader from '../../../../../../components/profile/ProfileHeader';
+const { Text, Title } = Typography;
+const { TextArea } = Input;
+const { Option } = Select;
 
-const KYCProfile = () => {
+const KYCAdminView = () => {
   const params = useParams();
-  const navigate = useNavigate();
+  const [kycData, setKycData] = useState(null);
+  const [modalVisible, setModalVisible] = useState(false);
+  const [actionType, setActionType] = useState('');
+  const [comments, setComments] = useState('');
   const [reason, setReason] = useState('');
-  const { kycProfile, setKycProfile } = useVendorStore();
+  const [formData, setFormData] = useState({
+    status: '',
+    reason: '',
+    comments: '',
+  });
+
+  const { data, isLoading } = useKYCById(params?.id);
+  const { mutateAsync: approveKyc } = useApproveKYC();
+  const { mutateAsync: rejectKyc } = useRejectKYC();
 
   useEffect(() => {
-    fetchKycsById(params?.id, setKycProfile);
-  }, [params?.id]);
+    if (data) {
+      setKycData(data.kyc);
+    }
+  }, [data]);
 
-  const handleApprove = () => {
-    updateKycStatus(params?.id, {
-      kycStatus: 'approved',
-    }).then((res) => {
-      message.success('KYC approved');
-      fetchKycsById(params?.id, setKycProfile);
+  if (isLoading) {
+    return (
+      <div style={{ textAlign: 'center', padding: '50px' }}>
+        <Spin size="large" />
+        <div style={{ marginTop: '16px' }}>Loading KYC data...</div>
+      </div>
+    );
+  }
+
+  // Show error message if no data is available
+  if (!kycData) {
+    return (
+      <div style={{ textAlign: 'center', padding: '50px' }}>
+        <Empty description="No KYC data found" />
+      </div>
+    );
+  }
+
+  const getStatusColor = (status) => {
+    const colors = {
+      incomplete: 'orange',
+      pending: 'blue',
+      approved: 'green',
+      rejected: 'red',
+      expired: 'gray',
+      under_review: 'purple',
+    };
+    return colors[status] || 'default';
+  };
+
+  const getRiskColor = (level) => {
+    const colors = {
+      low: 'green',
+      medium: 'orange',
+      high: 'red',
+    };
+    return colors[level] || 'default';
+  };
+
+  const handleAction = (type) => {
+    setActionType(type);
+    setModalVisible(true);
+  };
+
+  const handleSubmitAction = async () => {
+    if (formData.status === 'approved') {
+      await approveKyc(kycData._id);
+    } else if (formData.status === 'rejected') {
+      await rejectKyc({ id: kycData._id, data: { reason: formData.reason, comments: formData.comments } });
+    }
+    message.success(`KYC ${actionType} successfully!`);
+    setModalVisible(false);
+    setFormData({ status: '', reason: '', comments: '' });
+  };
+
+  const formatDate = (dateString) => {
+    return new Date(dateString).toLocaleDateString('en-IN', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
     });
   };
 
-  const handleReject = () => {
-    updateKycStatus(params?.id, {
-      kycStatus: 'rejected',
-      reason,
-    }).then((res) => {
-      message.success('Kyc rejected');
-      fetchKycsById(params?.id, setKycProfile);
-      setReason('');
-    });
+  const personalInfoItems = [
+    {
+      key: 'name',
+      label: 'Full Name',
+      children: `${kycData?.firstName} ${kycData?.middleName ? kycData?.middleName + ' ' : ''}${kycData?.lastName}`,
+      span: 2,
+    },
+    {
+      key: 'email',
+      label: 'Email',
+      children: (
+        <Space>
+          <MailOutlined />
+          {kycData.email}
+        </Space>
+      ),
+    },
+    {
+      key: 'phone',
+      label: 'Phone Number',
+      children: (
+        <Space>
+          <PhoneOutlined />
+          {kycData.phoneNumber}
+        </Space>
+      ),
+    },
+    {
+      key: 'dob',
+      label: 'Date of Birth',
+      children: (
+        <Space>
+          <CalendarOutlined />
+          {kycData.dob}
+        </Space>
+      ),
+    },
+    {
+      key: 'occupation',
+      label: 'Occupation',
+      children: kycData.occupation,
+    },
+    {
+      key: 'purpose',
+      label: 'Purpose',
+      children: kycData.purpose,
+      span: 3,
+    },
+  ];
+
+  const renderAddresses = () => {
+    if (!kycData || !kycData.addresses || kycData.addresses.length === 0) {
+      return <Empty message="No addresses available" type="info" showIcon />;
+    }
+    return (
+      <Row gutter={[16, 16]}>
+        {kycData.addresses.map((address, index) => (
+          <Col xs={24} lg={12} key={index}>
+            <Card
+              size="small"
+              title={
+                <Space>
+                  <HomeOutlined />
+                  {address.addressType.charAt(0).toUpperCase() + address.addressType.slice(1)} Address
+                </Space>
+              }
+            >
+              <Descriptions column={1} size="small">
+                <Descriptions.Item label="Address">
+                  {address.line1}
+                  {address.line2 && (
+                    <>
+                      <br />
+                      {address.line2}
+                    </>
+                  )}
+                </Descriptions.Item>
+                <Descriptions.Item label="City">{address.city}</Descriptions.Item>
+                <Descriptions.Item label="State">{address.state}</Descriptions.Item>
+                <Descriptions.Item label="Country">{address.country}</Descriptions.Item>
+                <Descriptions.Item label="Pincode">{address.pincode}</Descriptions.Item>
+                {address.landmark && <Descriptions.Item label="Landmark">{address.landmark}</Descriptions.Item>}
+              </Descriptions>
+            </Card>
+          </Col>
+        ))}
+      </Row>
+    );
   };
 
-  return (
-    <Flex vertical gap={16}>
-      <ProfileHeader profile={kycProfile} />
-      <Card style={{ borderColor: '#d9d9d9', overflow: 'hidden' }}>
-        <Flex gap={50} style={{ width: '100%' }}>
-          <div style={{ flex: 1 }}>
-            <img
-              src={kycProfile?.documentImage}
-              style={{
-                width: '100%',
-                height: 300,
-                borderRadius: 10,
-                objectFit: 'cover',
-              }}
+  const renderDocument = (doc, title) => (
+    <Card
+      title={
+        <Space>
+          <FileTextOutlined />
+          {title}
+          {doc.isVerified && <CheckCircleOutlined style={{ color: '#52c41a' }} />}
+        </Space>
+      }
+      extra={<Tag color={doc.isVerified ? 'green' : 'orange'}>{doc.isVerified ? 'Verified' : 'Pending'}</Tag>}
+    >
+      <Descriptions column={1} size="small">
+        <Descriptions.Item label="Type">{doc.type.replace('_', ' ').toUpperCase()}</Descriptions.Item>
+        <Descriptions.Item label="Number">{doc.number}</Descriptions.Item>
+        {doc.verifiedAt && <Descriptions.Item label="Verified At">{formatDate(doc.verifiedAt)}</Descriptions.Item>}
+      </Descriptions>
+
+      <Divider />
+
+      <Row gutter={[16, 16]}>
+        <Col xs={24} md={12}>
+          <Text strong>Front Image:</Text>
+          <div style={{ marginTop: 8 }}>
+            <Image
+              width="100%"
+              height={150}
+              src={doc.frontImage}
+              style={{ objectFit: 'cover' }}
+              placeholder={<div style={{ height: 150, background: '#f0f0f0' }} />}
             />
           </div>
-          <Flex vertical justify="flex-start" style={{ flex: 1 }}>
-            <Flex vertical gap={8}>
-              <span style={{ fontWeight: 500, fontSize: 16 }}>Reason for Rejection</span>
-              <TextArea
-                rows={6}
-                placeholder="Enter the reason for rejection here..."
-                onChange={(e) => setReason(e.target.value)}
+        </Col>
+        {doc.backImage && (
+          <Col xs={24} md={12}>
+            <Text strong>Back Image:</Text>
+            <div style={{ marginTop: 8 }}>
+              <Image
+                width="100%"
+                height={150}
+                src={doc.backImage}
+                style={{ objectFit: 'cover' }}
+                placeholder={<div style={{ height: 150, background: '#f0f0f0' }} />}
               />
-            </Flex>
-            <Flex style={{ width: '100%', marginTop: 30 }} gap={16}>
-              <Button type="primary" size="large" style={{ width: '100%' }} onClick={handleApprove}>
-                Approve
-              </Button>
-              <Button type="primary" danger size="large" style={{ width: '100%' }} onClick={handleReject}>
-                Reject
-              </Button>
-            </Flex>
-          </Flex>
-        </Flex>
+            </div>
+          </Col>
+        )}
+      </Row>
+    </Card>
+  );
+
+  const renderVerificationHistory = () => (
+    <Timeline>
+      {kycData.verificationHistory.map((item, index) => (
+        <Timeline.Item
+          key={index}
+          color={getStatusColor(item.status)}
+          dot={
+            item.status === 'approved' ? (
+              <CheckCircleOutlined />
+            ) : item.status === 'rejected' ? (
+              <CloseCircleOutlined />
+            ) : (
+              <ExclamationCircleOutlined />
+            )
+          }
+        >
+          <div>
+            <Space>
+              <Tag color={getStatusColor(item.status)}>{item.status.toUpperCase()}</Tag>
+              <Text type="secondary">{formatDate(item.reviewedAt)}</Text>
+            </Space>
+            <div style={{ marginTop: 4 }}>
+              <Text strong>Reason:</Text> {item.reason}
+            </div>
+            {item.comments && (
+              <div style={{ marginTop: 4 }}>
+                <Text strong>Comments:</Text> {item.comments}
+              </div>
+            )}
+          </div>
+        </Timeline.Item>
+      ))}
+    </Timeline>
+  );
+
+  const tabItems = [
+    {
+      key: '1',
+      label: 'Personal Information',
+      children: (
+        <Card>
+          <Descriptions title="Personal Details" bordered column={{ xs: 1, sm: 2, lg: 3 }} items={personalInfoItems} />
+        </Card>
+      ),
+    },
+    {
+      key: '2',
+      label: 'Addresses',
+      children: <Card title="Address Information">{renderAddresses()}</Card>,
+    },
+    {
+      key: '3',
+      label: 'Documents',
+      children: (
+        <div>
+          <Row gutter={[16, 16]}>
+            <Col xs={24} xl={12}>
+              {renderDocument(kycData.primaryDocument, 'Primary Document')}
+            </Col>
+            {kycData.secondaryDocument && (
+              <Col xs={24} xl={12}>
+                {renderDocument(kycData.secondaryDocument, 'Secondary Document')}
+              </Col>
+            )}
+          </Row>
+
+          <Divider />
+
+          <Card title="Selfie Verification">
+            <Row justify="center">
+              <Col>
+                <Image
+                  width={200}
+                  height={200}
+                  src={kycData.selfieImage}
+                  style={{ borderRadius: '50%', objectFit: 'cover' }}
+                />
+              </Col>
+            </Row>
+          </Card>
+        </div>
+      ),
+    },
+    {
+      key: '4',
+      label: 'Verification History',
+      children: <Card title="KYC Status Timeline">{renderVerificationHistory()}</Card>,
+    },
+  ];
+
+  return (
+    <div style={{ margin: '0 auto' }}>
+      {/* Header */}
+      <Card style={{ marginBottom: 24 }}>
+        <Row justify="space-between" align="middle">
+          <Col>
+            <Space size="large">
+              <Avatar size={64} icon={<UserOutlined />} />
+              <div>
+                <Title level={3} style={{ margin: 0 }}>
+                  {`${kycData.firstName} ${kycData.lastName}`}
+                </Title>
+                <Text type="secondary">{kycData.email}</Text>
+                <div style={{ marginTop: 8 }}>
+                  <Space>
+                    <Tag
+                      color={getStatusColor(kycData.kycStatus)}
+                      icon={
+                        kycData.kycStatus === 'approved' ? (
+                          <CheckCircleOutlined />
+                        ) : kycData.kycStatus === 'rejected' ? (
+                          <CloseCircleOutlined />
+                        ) : (
+                          <ExclamationCircleOutlined />
+                        )
+                      }
+                    >
+                      {kycData.kycStatus.toUpperCase()}
+                    </Tag>
+                    <Tag color={getRiskColor(kycData.riskLevel)}>
+                      Risk: {kycData.riskLevel.toUpperCase()} ({kycData.riskScore})
+                    </Tag>
+                  </Space>
+                </div>
+              </div>
+            </Space>
+          </Col>
+          <Col>
+            <Space>
+              {kycData.kycStatus === 'pending' || kycData.kycStatus === 'under_review' ? (
+                <>
+                  <Button type="primary" icon={<CheckCircleOutlined />} onClick={() => handleAction('approve')}>
+                    Approve
+                  </Button>
+                  <Button danger icon={<CloseCircleOutlined />} onClick={() => handleAction('reject')}>
+                    Reject
+                  </Button>
+                </>
+              ) : (
+                <Button icon={<EditOutlined />} onClick={() => handleAction('update')}>
+                  Update Status
+                </Button>
+              )}
+              <Button icon={<EyeOutlined />}>View Full Profile</Button>
+            </Space>
+          </Col>
+        </Row>
       </Card>
-    </Flex>
+
+      {/* Summary Cards */}
+      <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
+        <Col xs={24} sm={12} lg={6}>
+          <Card>
+            <div style={{ textAlign: 'center' }}>
+              <CheckCircleOutlined style={{ fontSize: 24, color: '#52c41a' }} />
+              <div style={{ marginTop: 8 }}>
+                <Text strong>KYC Status</Text>
+                <div>
+                  <Tag color={getStatusColor(kycData.kycStatus)}>{kycData.kycStatus.toUpperCase()}</Tag>
+                </div>
+              </div>
+            </div>
+          </Card>
+        </Col>
+        <Col xs={24} sm={12} lg={6}>
+          <Card>
+            <div style={{ textAlign: 'center' }}>
+              <DollarOutlined style={{ fontSize: 24, color: '#1890ff' }} />
+              <div style={{ marginTop: 8 }}>
+                <Text strong>Payment</Text>
+                <div>
+                  <Tag color={kycData.isKYCPaymentVerified ? 'green' : 'red'}>₹{kycData.kycAmount}</Tag>
+                </div>
+              </div>
+            </div>
+          </Card>
+        </Col>
+        <Col xs={24} sm={12} lg={6}>
+          <Card>
+            <div style={{ textAlign: 'center' }}>
+              <CalendarOutlined style={{ fontSize: 24, color: '#722ed1' }} />
+              <div style={{ marginTop: 8 }}>
+                <Text strong>Submitted</Text>
+                <div>
+                  <Text type="secondary">{new Date(kycData.submittedAt).toLocaleDateString()}</Text>
+                </div>
+              </div>
+            </div>
+          </Card>
+        </Col>
+        <Col xs={24} sm={12} lg={6}>
+          <Card>
+            <div style={{ textAlign: 'center' }}>
+              <ExclamationCircleOutlined
+                style={{
+                  fontSize: 24,
+                  color:
+                    getRiskColor(kycData.riskLevel) === 'green'
+                      ? '#52c41a'
+                      : getRiskColor(kycData.riskLevel) === 'orange'
+                        ? '#fa8c16'
+                        : '#f5222d',
+                }}
+              />
+              <div style={{ marginTop: 8 }}>
+                <Text strong>Risk Level</Text>
+                <div>
+                  <Tag color={getRiskColor(kycData.riskLevel)}>{kycData.riskLevel.toUpperCase()}</Tag>
+                </div>
+              </div>
+            </div>
+          </Card>
+        </Col>
+      </Row>
+
+      {/* Main Content */}
+      <Card>
+        <Tabs defaultActiveKey="1" items={tabItems} />
+      </Card>
+
+      {/* Action Modal */}
+      <Modal
+        title={`${actionType.charAt(0).toUpperCase() + actionType.slice(1)} KYC`}
+        open={modalVisible}
+        onOk={handleSubmitAction}
+        onCancel={() => setModalVisible(false)}
+        width={500}
+        styles={{
+          body: { padding: '24px 32px' },
+          header: { padding: '16px 24px', fontSize: '18px', fontWeight: 'bold' },
+          footer: { display: 'flex', justifyContent: 'flex-end', padding: '24px 32px' },
+        }}
+      >
+        <Space direction="vertical" style={{ width: '100%' }}>
+          <div>
+            <Text strong>Status:</Text>
+            <Select
+              style={{ width: '100%', marginTop: 4 }}
+              placeholder="Select new status"
+              value={formData.status}
+              onChange={(value) => setFormData({ ...formData, status: value })}
+            >
+              <Option value="approved">Approved</Option>
+              <Option value="rejected">Rejected</Option>
+              <Option value="under_review">Under Review</Option>
+              <Option value="pending">Pending</Option>
+            </Select>
+          </div>
+          <div>
+            <Text strong>Reason:</Text>
+            <Input
+              style={{ marginTop: 4 }}
+              placeholder="Enter reason for this action"
+              value={formData.reason}
+              onChange={(e) => setFormData({ ...formData, reason: e.target.value })}
+            />
+          </div>
+          <div>
+            <Text strong>Comments:</Text>
+            <TextArea
+              style={{ marginTop: 4 }}
+              rows={4}
+              placeholder="Add any additional comments..."
+              value={formData.comments}
+              onChange={(e) => setFormData({ ...formData, comments: e.target.value })}
+            />
+          </div>
+        </Space>
+      </Modal>
+    </div>
   );
 };
 
-export default KYCProfile;
+export default KYCAdminView;

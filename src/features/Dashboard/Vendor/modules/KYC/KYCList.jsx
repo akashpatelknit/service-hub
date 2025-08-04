@@ -123,8 +123,7 @@ const VendorKYCList = () => {
       key: 'actions',
       render: (_, record) => (
         <div style={{ display: 'flex', gap: 8 }}>
-          <a onClick={() => viewDetails(record)}>View</a>
-          <a onClick={() => reviewKYC(record)}>Review</a>
+          <Button onClick={() => navigate(`/kyc/${record?._id}`)} shape="square" size="small" icon={<EyeOutlined />} />
         </div>
       ),
     },

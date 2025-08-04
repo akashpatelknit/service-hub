@@ -1,8 +1,7 @@
 import { Button, Card, Flex, Input, Space, Table, Tag } from 'antd';
-import React, { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { TiPlusOutline } from 'react-icons/ti';
 import { useNavigate } from 'react-router-dom';
-import { CornerRightDown } from 'lucide-react';
 import { capitalize } from 'lodash';
 
 import DateRange from '../DateRange';
@@ -10,7 +9,8 @@ import DeleteWithConfirmation from '../DeleteWithConfirmation';
 import { formatAddress } from '../../utils/helpers/formateAddress';
 
 import { EditOutlined, EyeOutlined, SearchOutlined } from '@ant-design/icons';
-import { deleteService } from './apis';
+
+import { useDeleteVendorService } from '../../hooks/mutations/useServiceMutations';
 
 const ServiceTable = ({
   tableData = [],
@@ -23,8 +23,15 @@ const ServiceTable = ({
 }) => {
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
+  const deleteService = useDeleteVendorService();
 
   const columns = [
+    {
+      title: 'Service',
+      key: 'serviceTemplate',
+      dataIndex: 'serviceTemplate',
+      render: (value) => <div>{value?.title}</div>,
+    },
     {
       title: 'Vendor',
       key: 'vendor',
@@ -39,44 +46,15 @@ const ServiceTable = ({
       ),
     },
     {
-      title: 'Category',
-      key: 'category',
-      width: 300,
-      render: (_, record) => (
-        <Flex vertical gap={3}>
-          <Flex>
-            <Tag color="blue" className="w-fit">
-              {record.serviceCategory?.name}
-            </Tag>
-            <CornerRightDown size={18} />
-          </Flex>
-          <Flex>
-            <Tag color="green" className="w-fit">
-              {record.serviceSubCategory?.name}
-            </Tag>
-            <CornerRightDown size={18} />
-          </Flex>
-          <Tag color="purple" className="w-fit">
-            {record.serviceChildrenCategory?.name}
-          </Tag>
-        </Flex>
-      ),
-    },
-    {
       title: 'Radius',
-      dataIndex: 'radius',
+      dataIndex: 'serviceRadius',
       render: (value) => `${value} km`,
     },
     {
       title: 'Price',
       key: 'price',
-      dataIndex: 'price',
-      render: (value) => `₹ ${value}`,
-    },
-    {
-      title: 'Rating',
-      key: 'rating',
-      dataIndex: 'averageRating',
+      dataIndex: 'pricing',
+      render: (value) => `₹ ${value.basePrice}`,
     },
     {
       title: 'Available',
@@ -104,31 +82,15 @@ const ServiceTable = ({
       render: (_, record) => (
         <Flex gap={8}>
           <Button size="small" onClick={() => navigate(`/services/${record._id}`)} icon={<EyeOutlined />} />
-
           <Button size="small" onClick={() => navigate(`/service/edit/${record._id}`)} icon={<EditOutlined />} />
-
-          <DeleteWithConfirmation
-            title="product"
-            onConfirm={() => deleteService(record.vendor?._id, record._id).then(() => handleFetchServices())}
-          />
+          <DeleteWithConfirmation title="product" onConfirm={() => deleteService.mutate(record?._id)} />
         </Flex>
       ),
       width: '10%',
     },
   ];
 
-  // const filteredData = useMemo(() => {
-  //   return tableData?.filter((data) => {
-  //     const searchValue = `${data.vendor?.firstName} ${data.vendor?.lastName} ${data.vendor?.phoneNumber}`;
-  //     return (
-  //       searchValue.toLowerCase().includes(search.toLowerCase()) ||
-  //       data.serviceCategory?.name.toLowerCase().includes(search.toLowerCase()) ||
-  //       data.serviceSubCategory?.name.toLowerCase().includes(search.toLowerCase()) ||
-  //       data.serviceChildrenCategory?.name.toLowerCase().includes(search.toLowerCase())
-  //     );
-  //   });
-  // }, [search, tableData]);
-
+  console.log('tableData', tableData);
   const filteredData = [];
 
   return (
@@ -156,7 +118,7 @@ const ServiceTable = ({
       >
         <Table
           columns={columns}
-          dataSource={filteredData}
+          dataSource={tableData}
           bordered
           loading={loading}
           pagination={

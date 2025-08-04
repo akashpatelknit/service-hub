@@ -25,11 +25,7 @@ export const useUpdateCategory = (categoryId) => {
   return useMutation({
     mutationFn: (categoryData) => categoryService.updateCategory(categoryId, categoryData),
     onSuccess: (updatedCategory) => {
-      // Invalidate users list
       queryClient.invalidateQueries({ queryKey: ['categories'] });
-
-      // Optimistically update cache
-      // queryClient.setQueryData(queryKeys.users.detail(updatedCategory.id), updatedCategory);
     },
     onError: (error) => {
       console.error('Failed to update user:', error);

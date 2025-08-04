@@ -11,6 +11,7 @@ import { formatAddress } from '../../utils/helpers/formateAddress';
 
 import { EditOutlined, EyeOutlined, SearchOutlined } from '@ant-design/icons';
 import { deleteService } from './apis';
+import CategoryTagList from '../CategoryTagList';
 
 const AvailableServiceTable = ({
   tableData = [],
@@ -33,27 +34,7 @@ const AvailableServiceTable = ({
     {
       title: 'Category',
       key: 'category',
-      render: (_, record) => (
-        <Flex vertical gap={3}>
-          <Flex>
-            <Tag color="blue" className="w-fit">
-              {record.category?.name}
-            </Tag>
-            <CornerRightDown size={18} />
-          </Flex>
-          <Flex>
-            <Tag color="green" className="w-fit">
-              {record.subCategory?.name}
-            </Tag>
-            {record.childCategory && <CornerRightDown size={18} />}
-          </Flex>
-          {record.childCategory && (
-            <Tag color="purple" className="w-fit">
-              {record.childCategory?.name}
-            </Tag>
-          )}
-        </Flex>
-      ),
+      render: (_, record) => <CategoryTagList record={record} />,
     },
     {
       title: 'Base Price',
@@ -108,7 +89,7 @@ const AvailableServiceTable = ({
       key: 'actions',
       render: (_, record) => (
         <Flex gap={8}>
-          <Button size="small" onClick={() => navigate(`/services/${record._id}`)} icon={<EyeOutlined />} />
+          <Button size="small" onClick={() => navigate(`/services/available/${record._id}`)} icon={<EyeOutlined />} />
           <Button size="small" onClick={() => navigate(`/service/edit/${record._id}`)} icon={<EditOutlined />} />
           <DeleteWithConfirmation
             title="service template"
@@ -137,7 +118,7 @@ const AvailableServiceTable = ({
             <DateRange dateRange={dateRange} setDateRange={setDateRange} />
             {isAddServiceAcess && (
               <Button type="primary" icon={<TiPlusOutline />} onClick={() => navigate('/service/add')}>
-                Add Service
+                Add Service Template
               </Button>
             )}
           </Space>

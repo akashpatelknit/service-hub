@@ -6,9 +6,10 @@ export const useSubmitKYC = () => useMutation({ mutationFn: kycService.submitKYC
 export const useApproveKYC = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: kycService.approveKYC,
+    mutationFn: (id) => kycService.approveKYC(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['kycs'] });
+      queryClient.invalidateQueries({ queryKey: ['kyc', id] });
     },
   });
 };
@@ -16,9 +17,10 @@ export const useApproveKYC = () => {
 export const useRejectKYC = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: kycService.rejectKYC,
+    mutationFn: ({ id, data }) => kycService.rejectKYC(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['kycs'] });
+      queryClient.invalidateQueries({ queryKey: ['kyc', id] });
     },
   });
 };

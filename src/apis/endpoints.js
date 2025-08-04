@@ -19,13 +19,19 @@ export const ENDPOINTS = {
   },
 
   SERVICE_TEMPLATES: {
-    ALL_TEMPLATES: '/services',
+    ALL_TEMPLATES: '/service-templates',
     TEMPLATE_BY_ID: (id) => `/service-templates/${id}`,
-    CREATE_TEMPLATE: '/services',
+    CREATE_TEMPLATE: '/service-templates',
     UPDATE_TEMPLATE: (id) => `/service-templates/${id}`,
     DELETE_TEMPLATE: (id) => `/service-templates/${id}`,
+
+    // Service Requests
+    ALL_SERVICES: '/services',
+    GET_SERVICE_BY_ID: (id) => `/services/${id}`,
     GET_ALL_SERVICE_REQUESTS: '/services/request',
+    GET_SERVICE_REQUEST_BY_ID: (id) => `/services/request/${id}`,
     GET_SERVICE_REQUEST_BY_VENDOR: (vendorId) => `/services/request/${vendorId}`,
+    UPDATE_SERVICE_REQUEST_STATUS: (requestId) => `/services/request/${requestId}`,
   },
 
   KYC: {
@@ -41,5 +47,18 @@ export const ENDPOINTS = {
     UPDATE_PAYMENT_STATUS: (id) => `/vendor-kyc/${id}/payment`,
     DELETE_KYC: (id) => `/vendor-kyc/${id}`,
     BULK_UPDATE_KYC_STATUS: '/vendor-kyc/bulk-update',
+  },
+
+  VENDOR_SERVICES: {
+    ALL_VENDOR_SERVICES: '/services',
+    VENDOR_SERVICE_BY_ID: (id) => `/services/${id}`,
+    SERVICES_BY_VENDOR: (vendorId) => `/services/vendor/${vendorId}`,
+    VENDOR_STATISTICS: (vendorId) => `/services/vendor/${vendorId}/statistics`,
+    UPDATE_VENDOR_SERVICE: (id) => `/services/${id}`,
+    DELETE_VENDOR_SERVICE: (id) => `/services/${id}`,
+    RESTORE_VENDOR_SERVICE: (id) => `/services/${id}/restore`,
+    UPDATE_SERVICE_STATUS: (id) => `/services/${id}/status`,
+    TOGGLE_AVAILABILITY: (id) => `/services/${id}/availability`,
+    UPDATE_PRICING: (id) => `/services/${id}/pricing`,
   },
 };

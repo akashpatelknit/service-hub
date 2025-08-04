@@ -26,8 +26,9 @@ export const kycService = {
     const response = await apiClient.patch(ENDPOINTS.KYC.APPROVE_KYC(id));
     return response.data;
   },
-  rejectKYC: async (id) => {
-    const response = await apiClient.patch(ENDPOINTS.KYC.REJECT_KYC(id));
+  rejectKYC: async (id, data) => {
+    console.log('Rejecting KYC with ID:', id, 'and data:', data);
+    const response = await apiClient.patch(ENDPOINTS.KYC.REJECT_KYC(id), data);
     return response.data;
   },
   markForReview: async (id) => {
