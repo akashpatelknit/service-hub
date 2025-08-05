@@ -5,7 +5,21 @@ export const useCreateServiceTemplate = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: serviceTemplateService.createServiceTemplate,
+    mutationFn: ({ formData }) => serviceTemplateService.createServiceTemplate(formData),
+    onSuccess: (newTemplate) => {
+      queryClient.invalidateQueries({ queryKey: ['serviceTemplates'] });
+    },
+    onError: (error) => {
+      console.error('Failed to create service template:', error);
+    },
+  });
+};
+
+export const useUpdateServiceTemplate = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, serviceData }) => serviceTemplateService.updateServiceTemplate(id, serviceData),
     onSuccess: (newTemplate) => {
       queryClient.invalidateQueries({ queryKey: ['serviceTemplates'] });
     },
@@ -25,6 +39,20 @@ export const useUpdateServiceRequest = () => {
     },
     onError: (error) => {
       console.error('Failed to update service template:', error);
+    },
+  });
+};
+
+export const useDeleteServiceRequest = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id) => serviceTemplateService.deleteServiceRequest(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['serviceTemplates'] });
+    },
+    onError: (error) => {
+      console.error('Failed to delete service request:', error);
     },
   });
 };

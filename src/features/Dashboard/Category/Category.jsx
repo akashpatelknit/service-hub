@@ -1,33 +1,31 @@
-import React, { useEffect, useState } from 'react';
-import { Table, Button, Card, Flex, Space, message, Avatar, Tag } from 'antd';
+import { useEffect, useState } from 'react';
+import { capitalize } from 'lodash';
+import { useNavigate } from 'react-router-dom';
 
 import { EditOutlined, EyeOutlined, PlusOutlined } from '@ant-design/icons';
+import { Table, Button, Card, Flex, Space, Avatar, Tag, Switch, message } from 'antd';
 
 import AddCategoryModal from './modules/AddCategoryModal';
-import api from '../../../services/apiServices';
 import DeleteWithConfirmation from '../../../components/DeleteWithConfirmation';
-import { useDashboardStore } from '../../../store/index';
-import { deleteSubCategory, fetchCategories } from './apis';
-import AddSubCategoryModal from './modules/AddSubCategoryModal';
-import { useNavigate } from 'react-router-dom';
+
 import { useCategories } from '../../../hooks/queries/useCategory';
+import { useDeleteCategory, useUpdateCategory } from '../../../hooks/mutations/useCategoryMutation';
 
 const Category = () => {
   const navigate = useNavigate();
-  // const { setCategories, categories } = useDashboardStore();
   const [isModalVisible, setIsModalVisible] = useState(false);
-  const [isSubCategoryModalVisible, setIsSubCategoryModalVisible] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState(null);
-  const [selectedSubCategory, setSelectedSubCategory] = useState(null);
 
   const { data, isLoading: loading } = useCategories({ level: 1, type: 'service' });
+  const { mutateAsync: editCategory, isPending: isUpdating, reset } = useUpdateCategory(selectedCategory?._id);
+  const { mutateAsync: deleteCategory } = useDeleteCategory();
   const categories = data?.categories || [];
 
   const columns = [
     {
+      title: 'Icon',
       dataIndex: `image`,
-      width: 80,
-      render: (value) => <Avatar src={value} size={35} />,
+      render: (value) => <Avatar src={value} shape="square" size={35} />,
     },
     {
       title: 'Name',
@@ -46,13 +44,24 @@ const Category = () => {
       dataIndex: 'type',
       key: 'description',
       width: 200,
-      render: (value) => <Tag color={value === 'service' ? 'blue' : 'green'}>{value}</Tag>,
+      render: (value) => <Tag color={value === 'service' ? 'blue' : 'green'}>{capitalize(value)}</Tag>,
     },
     {
-      title: 'Sub Categories',
-      dataIndex: 'totalSubcategories',
-      width: 200,
-      sorter: (a, b) => a.totalSubcategories - b.totalSubcategories,
+      title: 'Status',
+      dataIndex: 'isActive',
+      key: 'isActive',
+      width: 100,
+      render: (value, record) => (
+        <Switch
+          defaultChecked={value}
+          disabled={isUpdating}
+          onChange={(checked) =>
+            editCategory({ categoryData: { isActive: checked }, categoryId: record._id }).then(() =>
+              message.success('Status updated successfully')
+            )
+          }
+        />
+      ),
     },
     {
       title: 'Action',
@@ -60,7 +69,6 @@ const Category = () => {
       render: (_, record) => (
         <Space size="small">
           <Button size="small" icon={<EyeOutlined />} onClick={() => navigate(`/categories/${record._id}`)} />
-
           <Button
             size="small"
             onClick={() => {
@@ -69,15 +77,7 @@ const Category = () => {
             }}
             icon={<EditOutlined />}
           />
-
-          <DeleteWithConfirmation
-            onConfirm={() =>
-              api.delete(`/category/delete/${record._id}`).then(() => {
-                fetchCategories(setCategories);
-                message.success('Category deleted successfully');
-              })
-            }
-          />
+          <DeleteWithConfirmation onConfirm={() => deleteCategory(record._id)} />
         </Space>
       ),
     },
@@ -104,31 +104,18 @@ const Category = () => {
           </Flex>
         }
       >
-        <Table dataSource={categories} columns={columns} bordered loading={loading} />
+        <Table dataSource={categories} columns={columns} bordered loading={loading} size="small" />
       </Card>
 
       <AddCategoryModal
         visible={isModalVisible}
         setIsModalVisible={setIsModalVisible}
-        onCancel={() => setIsModalVisible(false)}
-        setLoading={() => {}}
-        loading={loading}
-        onAdd={(newCategory) => {
-          setCategories([...categories, { key: String(categories.length + 1), ...newCategory }]);
+        onCancel={() => {
           setIsModalVisible(false);
+          setSelectedCategory(null);
+          reset();
         }}
         selectedCategory={selectedCategory}
-        modalType={selectedCategory ? 'Edit' : 'Add'}
-      />
-
-      <AddSubCategoryModal
-        visible={isSubCategoryModalVisible}
-        setIsModalVisible={setIsSubCategoryModalVisible}
-        onCancel={() => setIsSubCategoryModalVisible(false)}
-        setLoading={() => {}}
-        loading={loading}
-        selectedSubCategory={selectedSubCategory}
-        modalType={selectedSubCategory ? 'Edit' : 'Add'}
       />
     </div>
   );

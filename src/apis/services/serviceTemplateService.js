@@ -54,4 +54,8 @@ export const serviceTemplateService = {
     });
     return response.data;
   },
+  deleteServiceRequest: async (id) => {
+    const response = await apiClient.delete(ENDPOINTS.SERVICE_TEMPLATES.DELETE_SERVICE_REQUEST(id));
+    return response.data;
+  },
 };

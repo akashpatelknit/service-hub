@@ -26,6 +26,7 @@ createRoot(document.getElementById('root')).render(
               colorPrimary: '#4678EE',
               borderRadius: 6,
               colorBorder: '#b2b2b2',
+              fontSize: 14,
               components: {
                 Button: {
                   borderRadius: 6,

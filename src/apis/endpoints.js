@@ -32,6 +32,7 @@ export const ENDPOINTS = {
     GET_SERVICE_REQUEST_BY_ID: (id) => `/services/request/${id}`,
     GET_SERVICE_REQUEST_BY_VENDOR: (vendorId) => `/services/request/${vendorId}`,
     UPDATE_SERVICE_REQUEST_STATUS: (requestId) => `/services/request/${requestId}`,
+    DELETE_SERVICE_REQUEST: (id) => `/services/request/${id}`,
   },
 
   KYC: {

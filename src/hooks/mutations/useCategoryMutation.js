@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { categoryService } from '../../apis/services/categoryService';
+import { message } from 'antd';
 
 export const useCreateCategory = (value) => {
   const queryClient = useQueryClient();
@@ -7,11 +8,7 @@ export const useCreateCategory = (value) => {
   return useMutation({
     mutationFn: categoryService.createCategory,
     onSuccess: (newUser) => {
-      // Invalidate users list
       queryClient.invalidateQueries({ queryKey: ['categories'] });
-
-      // Optimistically update cache
-      // queryClient.setQueryData(queryKeys.users.detail(newUser.id), newUser);
     },
     onError: (error) => {
       console.error('Failed to create user:', error);
@@ -19,11 +16,11 @@ export const useCreateCategory = (value) => {
   });
 };
 
-export const useUpdateCategory = (categoryId) => {
+export const useUpdateCategory = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (categoryData) => categoryService.updateCategory(categoryId, categoryData),
+    mutationFn: ({ categoryData, categoryId }) => categoryService.updateCategory(categoryId, categoryData),
     onSuccess: (updatedCategory) => {
       queryClient.invalidateQueries({ queryKey: ['categories'] });
     },
@@ -33,17 +30,13 @@ export const useUpdateCategory = (categoryId) => {
   });
 };
 
-export const useDeleteCategory = (id) => {
+export const useDeleteCategory = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: () => categoryService.deleteCategory(id),
+    mutationFn: (id) => categoryService.deleteCategory(id),
     onSuccess: () => {
-      // Invalidate users list
       queryClient.invalidateQueries({ queryKey: ['categories'] });
-
-      // Optionally, remove the deleted category from the cache
-      // queryClient.removeQueries({ queryKey: ['category', id] });
     },
     onError: (error) => {
       console.error('Failed to delete user:', error);

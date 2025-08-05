@@ -33,7 +33,7 @@ export const useUpdateVendorService = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: vendorServiceService.updateVendorService,
+    mutationFn: ({ serviceData, id }) => vendorServiceService.updateVendorService({ id, serviceData }),
     onSuccess: (updatedService) => {
       const serviceId = updatedService.data?._id;
 
@@ -64,7 +64,7 @@ export const useDeleteVendorService = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: vendorServiceService.deleteVendorService,
+    mutationFn: (id) => vendorServiceService.deleteVendorService(id),
     onSuccess: (_, serviceId) => {
       // Remove from all related caches
       queryClient.invalidateQueries({ queryKey: ['vendorServices'] });

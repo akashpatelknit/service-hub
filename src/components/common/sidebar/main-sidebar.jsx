@@ -50,12 +50,12 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
           label: 'All Vendors',
           icon: <UnorderedListOutlined style={{ fontSize: 16 }} />,
         },
-        {
-          key: '20',
-          to: '/kyc/add',
-          label: 'Add KYC',
-          icon: <CirclePlus size={16} />,
-        },
+        // {
+        //   key: '20',
+        //   to: '/kyc/add',
+        //   label: 'Add KYC',
+        //   icon: <CirclePlus size={16} />,
+        // },
       ],
     },
     {

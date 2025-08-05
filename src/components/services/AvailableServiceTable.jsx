@@ -1,4 +1,4 @@
-import { Button, Card, Flex, Input, Space, Table, Tag } from 'antd';
+import { Button, Card, Flex, Input, message, Space, Switch, Table, Tag } from 'antd';
 import React, { useMemo, useState } from 'react';
 import { TiPlusOutline } from 'react-icons/ti';
 import { useNavigate } from 'react-router-dom';
@@ -12,6 +12,7 @@ import { formatAddress } from '../../utils/helpers/formateAddress';
 import { EditOutlined, EyeOutlined, SearchOutlined } from '@ant-design/icons';
 import { deleteService } from './apis';
 import CategoryTagList from '../CategoryTagList';
+import { useUpdateServiceTemplate } from '../../hooks/mutations/useServiceTemplateMutations';
 
 const AvailableServiceTable = ({
   tableData = [],
@@ -24,6 +25,7 @@ const AvailableServiceTable = ({
 }) => {
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
+  const { mutateAsync: updateService, isPending: isUpdating } = useUpdateServiceTemplate();
 
   const columns = [
     {
@@ -76,7 +78,17 @@ const AvailableServiceTable = ({
       title: 'Active',
       key: 'isActive',
       dataIndex: 'isActive',
-      render: (value) => <Tag color={value ? 'green' : 'red'}>{value ? 'Yes' : 'No'}</Tag>,
+      render: (value, record) => (
+        <Switch
+          defaultChecked={value}
+          disabled={isUpdating}
+          onChange={(checked) =>
+            updateService({ serviceData: { isActive: checked }, id: record._id }).then(() =>
+              message.success('Status updated successfully')
+            )
+          }
+        />
+      ),
     },
     {
       title: 'Created At',
@@ -90,7 +102,11 @@ const AvailableServiceTable = ({
       render: (_, record) => (
         <Flex gap={8}>
           <Button size="small" onClick={() => navigate(`/services/available/${record._id}`)} icon={<EyeOutlined />} />
-          <Button size="small" onClick={() => navigate(`/service/edit/${record._id}`)} icon={<EditOutlined />} />
+          <Button
+            size="small"
+            onClick={() => navigate(`/service-template/edit?id=${record._id}`)}
+            icon={<EditOutlined />}
+          />
           <DeleteWithConfirmation
             title="service template"
             onConfirm={() => deleteService(record._id).then(() => handleFetchServices())}
@@ -117,7 +133,7 @@ const AvailableServiceTable = ({
             />
             <DateRange dateRange={dateRange} setDateRange={setDateRange} />
             {isAddServiceAcess && (
-              <Button type="primary" icon={<TiPlusOutline />} onClick={() => navigate('/service/add')}>
+              <Button type="primary" icon={<TiPlusOutline />} onClick={() => navigate('/service-template/add')}>
                 Add Service Template
               </Button>
             )}
@@ -140,6 +156,7 @@ const AvailableServiceTable = ({
                 }
               : false
           }
+          size="small"
         />
       </Card>
     </div>

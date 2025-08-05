@@ -1,4 +1,4 @@
-import { Button, Card, Flex, Space, Table, Tag } from 'antd';
+import { Button, Card, Flex, message, Space, Table, Tag } from 'antd';
 import React, { useEffect, useState } from 'react';
 import dayjs from 'dayjs';
 import { useNavigate } from 'react-router-dom';
@@ -7,7 +7,7 @@ import { capitalize } from 'lodash';
 import DeleteWithConfirmation from '../DeleteWithConfirmation';
 import DateRange from '../DateRange';
 import { formatAddress } from '../../utils/helpers/formateAddress';
-import { useUpdateServiceRequest } from '../../hooks/mutations/useServiceTemplateMutations';
+import { useDeleteServiceRequest, useUpdateServiceRequest } from '../../hooks/mutations/useServiceTemplateMutations';
 import CategoryTagList from '../CategoryTagList';
 
 const RequestedServiceTable = ({ tableData = [] }) => {
@@ -19,6 +19,7 @@ const RequestedServiceTable = ({ tableData = [] }) => {
   ]);
   const [loading, setLoading] = useState(false);
   const { mutateAsync } = useUpdateServiceRequest();
+  const { mutateAsync: deleteService } = useDeleteServiceRequest();
 
   const handleFetchServices = () => {
     setLoading(true);
@@ -91,9 +92,9 @@ const RequestedServiceTable = ({ tableData = [] }) => {
           <Button size="small" onClick={() => navigate(`/services/requested/${record._id}`)}>
             <Eye size={16} />
           </Button>
-          <Button type="primary" size="small" onClick={() => navigate(`/services/requested/${record._id}`)}>
+          {/* <Button type="primary" size="small" onClick={() => navigate(`/services/requested/${record._id}`)}>
             <Edit size={16} />
-          </Button>
+          </Button> */}
           <Button
             type="primary"
             size="small"
@@ -103,10 +104,12 @@ const RequestedServiceTable = ({ tableData = [] }) => {
           >
             {record.status === 'approved' ? 'Suspend' : 'Approve'}
           </Button>
-          <DeleteWithConfirmation
+          {/* <DeleteWithConfirmation
             title="vendor service"
-            onConfirm={() => deleteService(record.vendor?._id, record._id).then(() => handleFetchServices())}
-          />
+            onConfirm={() =>
+              deleteService(record._id).then(() => message.success('Service request deleted successfully'))
+            }
+          /> */}
         </Space>
       ),
       width: '10%',

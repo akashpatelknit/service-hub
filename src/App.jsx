@@ -85,7 +85,8 @@ const App = () => {
             <Route path="/products/:id" element={<ProductInfo />} />
             <Route path="/products/add" element={<AddProduct />} />
             <Route path="/products/edit/:id" element={<EditProduct />} />
-            <Route path="/service/add" element={<CreateServiceTemplate />} />
+            <Route path="/service-template/add" element={<CreateServiceTemplate type="add" />} />
+            <Route path="/service-template/edit" element={<CreateServiceTemplate type="edit" />} />
             <Route path="/services" element={<Service />} />
             <Route path="/services/:id" element={<VendorServicePage />} />
             <Route path="/services/requested" element={<RequestedService />} />

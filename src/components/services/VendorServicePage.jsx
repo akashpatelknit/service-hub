@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Card,
   Row,
@@ -59,12 +59,7 @@ export default function VendorServicePage() {
   const { data, isLoading } = useGetVendorServiceById(serviceId);
   const [isEditing, setIsEditing] = useState(false);
   const [activeTab, setActiveTab] = useState('overview');
-  const [modalVisible, setModalVisible] = useState(false);
-  const [form] = Form.useForm();
 
-  console.log('Service Data:', data);
-
-  // Mock data based on the schema
   const [serviceData, setServiceData] = useState({
     _id: '507f1f77bcf86cd799439011',
     serviceTemplate: {
@@ -175,6 +170,14 @@ export default function VendorServicePage() {
     updatedAt: new Date('2024-01-20'),
   });
 
+  useEffect(() => {
+    if (data) {
+      setServiceData(data);
+    }
+  }, [data]);
+
+  // Mock data based on the schema
+
   const getStatusColor = (status) => {
     const colors = {
       pending: 'orange',
@@ -206,11 +209,11 @@ export default function VendorServicePage() {
       key: 'isAvailable',
       render: (available) => <Tag color={available ? 'green' : 'red'}>{available ? 'Available' : 'Closed'}</Tag>,
     },
-    {
-      title: 'Hours',
-      key: 'hours',
-      render: (_, record) => (record.isAvailable ? `${record.start} - ${record.end}` : 'Closed'),
-    },
+    // {
+    //   title: 'Hours',
+    //   key: 'hours',
+    //   render: (_, record) => (record.isAvailable ? `${record.start} - ${record.end}` : 'Closed'),
+    // },
   ];
 
   const workingHoursData = Object.entries(serviceData.availability.workingHours).map(([day, hours]) => ({
@@ -276,7 +279,7 @@ export default function VendorServicePage() {
                 >
                   {isEditing ? 'Save Changes' : 'Edit Service'}
                 </Button>
-                <Button icon={<Eye className="w-4 h-4" />}>Preview</Button>
+                {/* <Button icon={<Eye className="w-4 h-4" />}>Preview</Button> */}
               </Space>
             </Col>
           </Row>
@@ -308,7 +311,7 @@ export default function VendorServicePage() {
                         </div>
                         <div className="flex items-center space-x-2">
                           <Phone className="w-4 h-4 text-gray-500" />
-                          <Text>{serviceData.vendor.phone}</Text>
+                          <Text>{serviceData.vendor.phoneNumber}</Text>
                         </div>
                         <div className="flex items-center space-x-2">
                           <MapPin className="w-4 h-4 text-gray-500" />
@@ -606,11 +609,13 @@ export default function VendorServicePage() {
                         showCount
                       />
                     </div>
-                    <div className="mt-4">
-                      <Text type="secondary">Created: {serviceData.createdAt.toLocaleDateString()}</Text>
+                    {/* <div className="mt-4">
+                      <Text type="secondary">
+                        Created: {serviceData?.createdAt ? serviceData?.createdAt.toLocaleDateString() : ''}
+                      </Text>
                       <br />
                       <Text type="secondary">Last Updated: {serviceData.updatedAt.toLocaleDateString()}</Text>
-                    </div>
+                    </div> */}
                   </Card>
                 </Col>
               </Row>

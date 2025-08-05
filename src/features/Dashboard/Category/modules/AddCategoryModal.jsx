@@ -1,8 +1,8 @@
 import { useEffect, useState, useCallback, useMemo } from 'react';
 import { Button, Modal, Form, Input, Flex, Divider, message, Select, Switch } from 'antd';
 import { PlusOutlined, EditOutlined } from '@ant-design/icons';
-import ImageUploader from '../../../../components/UploadImage';
 import { useCreateCategory, useUpdateCategory } from '../../../../hooks/mutations/useCategoryMutation';
+import { AvatarUpload } from '../../../../components/AntdImageUploader';
 
 const { TextArea } = Input;
 
@@ -25,22 +25,38 @@ const FORM_VALIDATION_RULES = {
   type: [{ required: true, message: 'Please select a category type' }],
 };
 
-const AddCategoryModal = ({ visible, onCancel, setIsModalVisible, modalType, selectedCategory }) => {
+const AddCategoryModal = ({ visible, onCancel, setIsModalVisible, selectedCategory }) => {
   const [form] = Form.useForm();
   const [image, setImage] = useState('');
 
   const { mutateAsync: createCategory, isPending: isCreating } = useCreateCategory();
-  const { mutateAsync: editCategory, isPending: isUpdating } = useUpdateCategory(selectedCategory?._id);
+  const { mutateAsync: editCategory, isPending: isUpdating } = useUpdateCategory();
 
   const isLoading = isCreating || isUpdating;
   const isEditMode = Boolean(selectedCategory?._id);
 
-  // Memoized modal configuration
+  console.log('selectedCategory', selectedCategory, isEditMode); // Debugging line
+
+  useEffect(() => {
+    if (isEditMode && selectedCategory) {
+      form.setFieldsValue({
+        name: selectedCategory.name || '',
+        description: selectedCategory.description || '',
+        type: selectedCategory.type || '',
+        isActive: selectedCategory.isActive ?? true,
+      });
+      setImage(selectedCategory.image || '');
+    } else {
+      form.resetFields();
+      setImage('');
+    }
+  }, [selectedCategory, isEditMode, form, visible]);
+
   const modalConfig = useMemo(
     () => ({
-      title: isEditMode ? 'Edit Category' : 'Add Category',
+      title: isEditMode ? 'Update Category' : 'Add Category',
       icon: isEditMode ? <EditOutlined /> : <PlusOutlined />,
-      submitText: isEditMode ? 'Update Category' : 'Create Category',
+      submitText: isEditMode ? 'Update' : 'Create',
       successMessage: isEditMode ? 'Category updated successfully' : 'Category created successfully',
       errorMessage: isEditMode ? 'Failed to update category' : 'Failed to create category',
     }),
@@ -52,13 +68,14 @@ const AddCategoryModal = ({ visible, onCancel, setIsModalVisible, modalType, sel
       const values = await form.validateFields();
       const categoryData = { ...values, image };
 
+      console.log('Submitting category data:', categoryData);
+
       if (isEditMode) {
-        await editCategory(categoryData);
+        await editCategory({ categoryData, categoryId: selectedCategory._id });
+        handleCancel();
       } else {
         await createCategory(categoryData);
       }
-
-      message.success(modalConfig.successMessage);
       setIsModalVisible(false);
       form.resetFields();
       setImage('');
@@ -77,23 +94,12 @@ const AddCategoryModal = ({ visible, onCancel, setIsModalVisible, modalType, sel
     form.resetFields();
     setImage('');
     onCancel();
+    console.log('Modal cancelled');
   }, [form, onCancel]);
 
-  // Reset form when selectedCategory changes
-  useEffect(() => {
-    if (isEditMode && selectedCategory) {
-      form.setFieldsValue({
-        name: selectedCategory.name || '',
-        description: selectedCategory.description || '',
-        type: selectedCategory.type || '',
-        isActive: selectedCategory.isActive ?? true,
-      });
-      setImage(selectedCategory.image || '');
-    } else {
-      form.resetFields();
-      setImage('');
-    }
-  }, [selectedCategory, isEditMode, form]);
+  const handleAvatarUpload = (url) => {
+    setImage(url);
+  };
 
   const modalFooter = useMemo(
     () => [
@@ -113,13 +119,13 @@ const AddCategoryModal = ({ visible, onCancel, setIsModalVisible, modalType, sel
     <Modal
       title={
         <Flex align="center" gap={8} className="px-5 font-medium">
-          {modalConfig.icon}
           {modalConfig.title}
         </Flex>
       }
       open={visible}
       onOk={handleSubmit}
       onCancel={handleCancel}
+      onClose={handleCancel}
       width={480}
       centered
       maskClosable={false}
@@ -130,21 +136,15 @@ const AddCategoryModal = ({ visible, onCancel, setIsModalVisible, modalType, sel
 
       <Form form={form} layout="vertical" name="categoryForm" className="p-4" requiredMark={false} preserve={false}>
         <Form.Item name="name" label="Category Name" rules={FORM_VALIDATION_RULES.name}>
-          <Input placeholder="Enter category name" maxLength={50} showCount size="large" />
+          <Input placeholder="Enter category name" maxLength={50} showCount />
         </Form.Item>
 
         <Form.Item name="description" label="Description" rules={FORM_VALIDATION_RULES.description}>
-          <TextArea placeholder="Enter category description" rows={3} maxLength={200} showCount size="large" />
+          <TextArea placeholder="Enter category description" rows={3} maxLength={200} showCount />
         </Form.Item>
 
         <Form.Item name="type" label="Category Type" rules={FORM_VALIDATION_RULES.type}>
-          <Select
-            placeholder="Select category type"
-            options={CATEGORY_TYPES}
-            size="large"
-            showSearch
-            optionFilterProp="label"
-          />
+          <Select placeholder="Select category type" options={CATEGORY_TYPES} showSearch optionFilterProp="label" />
         </Form.Item>
 
         <Form.Item
@@ -157,12 +157,7 @@ const AddCategoryModal = ({ visible, onCancel, setIsModalVisible, modalType, sel
         </Form.Item>
 
         <Form.Item label="Category Image">
-          <ImageUploader
-            imageUrl={image}
-            setImageUrl={setImage}
-            maxSize={5} // 5MB limit
-            acceptTypes={['image/jpeg', 'image/png', 'image/webp']}
-          />
+          <AvatarUpload onUploadSuccess={handleAvatarUpload} />
         </Form.Item>
       </Form>
 

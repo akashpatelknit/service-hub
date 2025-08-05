@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Form,
   Input,
@@ -29,8 +29,10 @@ import {
   ClockCircleOutlined,
   QuestionCircleOutlined,
 } from '@ant-design/icons';
-import { useCreateServiceTemplate } from '../../hooks/mutations/useServiceTemplateMutations';
+import { useCreateServiceTemplate, useUpdateServiceTemplate } from '../../hooks/mutations/useServiceTemplateMutations';
 import { useCategories } from '../../hooks/queries/useCategory';
+import { useLocation } from 'react-router-dom';
+import { useServiceTemplateById } from '../../hooks/queries/useServiceTemplate';
 
 const { TextArea } = Input;
 const { Option } = Select;
@@ -38,72 +40,68 @@ const { Panel } = Collapse;
 const { Title, Text } = Typography;
 
 const CreateServiceTemplate = () => {
+  const location = useLocation();
+  const params = new URLSearchParams(location.search);
+  const id = params.get('id');
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
   const [imageList, setImageList] = useState([]);
   const [features, setFeatures] = useState([]);
   const [supportedBrands, setSupportedBrands] = useState([]);
   const [commonFaqs, setCommonFaqs] = useState([]);
+  const [selectedCategory, setSelectedCategory] = useState(null);
 
   const { mutateAsync: createService } = useCreateServiceTemplate();
+  const { mutateAsync: updateService } = useUpdateServiceTemplate();
+
   const { data: categoryData = {}, isLoading: isCategoryLoading } = useCategories({ level: 1, type: 'service' });
   const categories = categoryData.categories || [];
 
-  const { data: subCategoryData = {}, isLoading: isSubCategoryLoading } = useCategories({ level: 2, type: 'service' });
+  const { data: subCategoryData = {}, isLoading: isSubCategoryLoading } = useCategories({
+    level: 2,
+    type: 'service',
+    parentCategory: selectedCategory,
+  });
   const subCategories = subCategoryData.categories || [];
 
-  // Mock data for dropdowns
-  const mockCategories = [
-    {
-      id: '1',
-      name: 'Home Services',
-      children: [
-        {
-          id: '1a',
-          name: 'Cleaning',
-          children: [
-            { id: '1a1', name: 'Deep Cleaning' },
-            { id: '1a2', name: 'Regular Cleaning' },
-          ],
-        },
-        {
-          id: '1b',
-          name: 'Repairs',
-          children: [
-            { id: '1b1', name: 'Plumbing' },
-            { id: '1b2', name: 'Electrical' },
-          ],
-        },
-      ],
-    },
-    {
-      id: '2',
-      name: 'Beauty Services',
-      children: [
-        {
-          id: '2a',
-          name: 'Hair',
-          children: [
-            { id: '2a1', name: 'Haircut' },
-            { id: '2a2', name: 'Hair Styling' },
-          ],
-        },
-        {
-          id: '2b',
-          name: 'Skincare',
-          children: [
-            { id: '2b1', name: 'Facial' },
-            { id: '2b2', name: 'Massage' },
-          ],
-        },
-      ],
-    },
-  ];
+  const { data } = useServiceTemplateById(id);
 
-  const mockUsers = [
-    { id: 'user1', name: 'John Admin' },
-    { id: 'user2', name: 'Jane Manager' },
-  ];
+  const isEditMode = Boolean(id && data);
+
+  useEffect(() => {
+    if (data) {
+      form.setFieldsValue({
+        title: data.title,
+        slug: data.slug,
+        description: data.description,
+        shortDescription: data.shortDescription,
+        category: data.category?._id,
+        subCategory: data.subCategory?._id,
+        childCategory: data.childCategory?._id,
+        images: data.images || [],
+        features: data.features || [],
+        supportedBrands: data.supportedBrands || [],
+        commonFaqs: data.commonFaqs || [],
+        pricingGuidelines: data.pricingGuidelines || {},
+        createdBy: data.createdBy,
+        updatedBy: data.updatedBy,
+        defaultIncluded: data.defaultIncluded || [],
+        defaultExcluded: data.defaultExcluded || [],
+      });
+      setImageList(data.images || []);
+      setFeatures(data.features || []);
+      setSupportedBrands(data.supportedBrands || []);
+      setCommonFaqs(data.commonFaqs || []);
+      console.log('Form data set from existing service template:', data);
+    } else {
+      form.resetFields();
+      setImageList([]);
+      setFeatures([]);
+      setSupportedBrands([]);
+      setCommonFaqs([]);
+      console.log('Form reset for new service template');
+    }
+  }, [data, form]);
 
   // Generate slug from title
   const generateSlug = (title) => {
@@ -196,17 +194,15 @@ const CreateServiceTemplate = () => {
         updatedBy: values.createdBy,
       };
 
-      // Here you would normally send the data to your API
-      console.log('Service Template Data:', formData);
-      await createService(formData);
-      message.success('Service template created successfully!');
-
-      // Reset form
-      // form.resetFields();
-      // setImageList([]);
-      // setFeatures([]);
-      // setSupportedBrands([]);
-      // setCommonFaqs([]);
+      if (isEditMode) {
+        // Update existing service template
+        await updateService({ id, serviceData: formData });
+        message.success('Service template updated successfully');
+      } else {
+        // Create new service template
+        await createService({ formData });
+        message.success('Service template created successfully');
+      }
     } catch (error) {
       message.error('Failed to create service template. Please try again.');
     } finally {
@@ -218,7 +214,7 @@ const CreateServiceTemplate = () => {
     <div style={{ width: '100%', margin: '0 auto' }}>
       <Card title="Create Service Template">
         <Form form={form} layout="vertical" onFinish={handleSubmit}>
-          <Collapse defaultActiveKey={['1']} size="large">
+          <Collapse defaultActiveKey={['1', '2', '7']} size="large">
             {/* Basic Information */}
             <Panel header="Basic Information" key="1" extra={<InfoCircleOutlined />}>
               <Row gutter={16}>
@@ -270,7 +266,7 @@ const CreateServiceTemplate = () => {
                     name="category"
                     rules={[{ required: true, message: 'Category is required' }]}
                   >
-                    <Select placeholder="Select category">
+                    <Select placeholder="Select category" onChange={(value) => setSelectedCategory(value)}>
                       {!isCategoryLoading &&
                         categories.map((cat) => (
                           <Option key={cat._id} value={cat._id}>
@@ -296,7 +292,7 @@ const CreateServiceTemplate = () => {
                     </Select>
                   </Form.Item>
                 </Col>
-                <Col span={8}>
+                {/* <Col span={8}>
                   <Form.Item label="Child Category (Optional)" name="childCategory">
                     <Select placeholder="Select child category">
                       {mockCategories
@@ -308,7 +304,7 @@ const CreateServiceTemplate = () => {
                         ))}
                     </Select>
                   </Form.Item>
-                </Col>
+                </Col> */}
               </Row>
             </Panel>
 
@@ -698,7 +694,7 @@ const CreateServiceTemplate = () => {
                 Reset
               </Button>
               <Button type="primary" size="large" htmlType="submit" loading={loading} style={{ minWidth: '120px' }}>
-                Create Service Template
+                {isEditMode ? 'Update Service Template' : 'Create Service Template'}
               </Button>
             </Space>
           </div>

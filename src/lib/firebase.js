@@ -1,6 +1,7 @@
 import { initializeApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
 import { getMessaging, isSupported } from 'firebase/messaging';
+import { getStorage } from 'firebase/storage';
 
 // Demo Firebase configuration - Replace with your actual Firebase project config
 const firebaseConfig = {
@@ -20,5 +21,6 @@ export const auth = getAuth(app);
 
 // Initialize Firebase Cloud Messaging and get a reference to the service
 export const messaging = isSupported() ? getMessaging(app) : null;
+export const storage = getStorage(app);
 
 export default app;

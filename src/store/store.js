@@ -33,37 +33,37 @@ const globalStore = create(
 
       fetchInitialData: async () => {
         try {
-          const [
-            categoriesResponse,
-            subCategoriesResponse,
-            childCategoriesResponse,
-            settingResponse,
-            searchVendorResponse,
-            productCategoriesResponse,
-          ] = await Promise.all([
-            api.get('/categories?type=service'),
-            api.get('/subCategories'),
-            api.get('/childrenCategory'),
-            api.get('/admin/settings'),
-            api.get(`/vendor/search`),
-            api.get('/categories?type=product'),
-          ]);
-          set({
-            categories: categoriesResponse.data,
-            subCategories: subCategoriesResponse.data,
-            childrenCategories: childCategoriesResponse.data,
-            settings: settingResponse.data,
-            searchVendors: searchVendorResponse.data?.map((item) => ({
-              value: item?._id,
-              label: item?.name,
-            })),
-            productCategory: productCategoriesResponse
-              ? productCategoriesResponse.data.map((category) => ({
-                  value: category._id,
-                  label: category.name,
-                }))
-              : [],
-          });
+          // const [
+          //   categoriesResponse,
+          //   subCategoriesResponse,
+          //   childCategoriesResponse,
+          //   settingResponse,
+          //   searchVendorResponse,
+          //   productCategoriesResponse,
+          // ] = await Promise.all([
+          //   api.get('/categories?type=service'),
+          //   api.get('/subCategories'),
+          //   api.get('/childrenCategory'),
+          //   api.get('/admin/settings'),
+          //   api.get(`/vendor/search`),
+          //   api.get('/categories?type=product'),
+          // ]);
+          // set({
+          //   categories: categoriesResponse.data,
+          //   subCategories: subCategoriesResponse.data,
+          //   childrenCategories: childCategoriesResponse.data,
+          //   settings: settingResponse.data,
+          //   searchVendors: searchVendorResponse.data?.map((item) => ({
+          //     value: item?._id,
+          //     label: item?.name,
+          //   })),
+          //   productCategory: productCategoriesResponse
+          //     ? productCategoriesResponse.data.map((category) => ({
+          //         value: category._id,
+          //         label: category.name,
+          //       }))
+          //     : [],
+          // });
         } catch (error) {
           console.error('Initial data fetch failed:', error);
         }

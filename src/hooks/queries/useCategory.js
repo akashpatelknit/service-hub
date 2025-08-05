@@ -16,7 +16,5 @@ export const useCategoryById = (id) => {
     queryKey: ['category', id],
     queryFn: () => categoryService.getCategoryById(id),
     enabled: !!id,
-    // staleTime: 1000 * 60 * 5, // 5 minutes
-    // cacheTime: 1000 * 60 * 10, // 10 minutes
   });
 };

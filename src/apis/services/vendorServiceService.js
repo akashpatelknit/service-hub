@@ -1,5 +1,5 @@
-import { apiClient } from "../client";
-import { ENDPOINTS } from "../endpoints";
+import { apiClient } from '../client';
+import { ENDPOINTS } from '../endpoints';
 
 export const vendorServiceService = {
   // Get all vendor services with filters
@@ -33,7 +33,7 @@ export const vendorServiceService = {
   },
 
   // Update vendor service
-  updateVendorService: async ({ id, ...serviceData }) => {
+  updateVendorService: async ({ id, serviceData }) => {
     const response = await apiClient.put(ENDPOINTS.VENDOR_SERVICES.UPDATE_VENDOR_SERVICE(id), serviceData);
     return response.data;
   },

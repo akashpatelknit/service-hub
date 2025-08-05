@@ -1,4 +1,4 @@
-import { Button, Card, Flex, Input, Space, Table, Tag } from 'antd';
+import { Button, Card, Flex, Input, message, Space, Switch, Table, Tag } from 'antd';
 import { useState } from 'react';
 import { TiPlusOutline } from 'react-icons/ti';
 import { useNavigate } from 'react-router-dom';
@@ -10,7 +10,7 @@ import { formatAddress } from '../../utils/helpers/formateAddress';
 
 import { EditOutlined, EyeOutlined, SearchOutlined } from '@ant-design/icons';
 
-import { useDeleteVendorService } from '../../hooks/mutations/useServiceMutations';
+import { useDeleteVendorService, useUpdateVendorService } from '../../hooks/mutations/useServiceMutations';
 
 const ServiceTable = ({
   tableData = [],
@@ -19,11 +19,12 @@ const ServiceTable = ({
   loading,
   isAddServiceAcess = true,
   title = 'Service List',
-  handleFetchServices,
 }) => {
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
-  const deleteService = useDeleteVendorService();
+  const { mutateAsync: deleteService } = useDeleteVendorService();
+
+  const { mutateAsync: updateService, isPending: isUpdating } = useUpdateVendorService();
 
   const columns = [
     {
@@ -75,15 +76,49 @@ const ServiceTable = ({
       width: 250,
       render: (value) => formatAddress(value),
     },
-
+    {
+      title: 'Active',
+      key: 'isActive',
+      dataIndex: 'isActive',
+      render: (value, record) => (
+        <Switch
+          defaultChecked={value}
+          disabled={isUpdating}
+          onChange={(checked) =>
+            updateService({ serviceData: { isActive: checked }, id: record._id }).then(() =>
+              message.success('Status updated successfully')
+            )
+          }
+        />
+      ),
+    },
+    {
+      title: 'Blocked',
+      key: 'isBlocked',
+      dataIndex: 'isBlocked',
+      render: (value, record) => (
+        <Switch
+          defaultChecked={value}
+          disabled={isUpdating}
+          onChange={(checked) =>
+            updateService({ serviceData: { isBlocked: checked }, id: record._id }).then(() =>
+              message.success('Status updated successfully')
+            )
+          }
+        />
+      ),
+    },
     {
       title: 'Actions',
       key: 'actions',
       render: (_, record) => (
         <Flex gap={8}>
           <Button size="small" onClick={() => navigate(`/services/${record._id}`)} icon={<EyeOutlined />} />
-          <Button size="small" onClick={() => navigate(`/service/edit/${record._id}`)} icon={<EditOutlined />} />
-          <DeleteWithConfirmation title="product" onConfirm={() => deleteService.mutate(record?._id)} />
+          {/* <Button size="small" onClick={() => navigate(`/service/edit/${record._id}`)} icon={<EditOutlined />} /> */}
+          <DeleteWithConfirmation
+            title="product"
+            onConfirm={() => deleteService(record?._id).then(() => message.success('Service deleted successfully'))}
+          />
         </Flex>
       ),
       width: '10%',
