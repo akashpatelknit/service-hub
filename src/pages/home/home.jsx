@@ -1,66 +1,56 @@
-import { Button, Card, Flex, Table, DatePicker } from 'antd';
-import Stats from '../../components/home-c/stats';
-import AreaChart from '../../components/charts/AreaChart';
-import { BiCloudDownload } from 'react-icons/bi';
-import CustomerEngagement from '../../components/charts/CustomerEngagement';
+import { Button, DatePicker, Typography, Space, Alert } from 'antd';
+import { BiRefresh } from 'react-icons/bi';
+import { MdOutlineHome } from 'react-icons/md';
+
+import ServicePerformanceCard from '../../components/ServicePerformanceCard';
+import KeyPerformanceIndicators from './modules/KeyPerformanceIndicators';
+import LiveBookingOperations from './modules/LiveBookingOperations';
 
 const { RangePicker } = DatePicker;
+const { Title, Text } = Typography;
 
-export const HomePage = () => {
+const HomePage = () => {
   return (
-    <div className="w-full flex flex-col gap-4 ">
-      <Stats />
-      <Flex gap={16}>
-        <Card
-          title={<span className="text-[#252C58] text-[16px] font-semibold">Customer Engagement</span>}
-          style={{ width: '40%', borderColor: '#d9d9d9' }}
-          styles={{ body: { padding: 0 }, header: { padding: 16 } }}
-        >
-          <CustomerEngagement />
-        </Card>
-        <Card
-          title={<span className="text-[#252C58] text-[16px] font-semibold">Daily Order Details</span>}
-          extra={
-            <Flex align="center" gap={5}>
-              <RangePicker />
-              <Button icon={<BiCloudDownload />}>View All</Button>
-            </Flex>
-          }
-          styles={{ body: { padding: 0 }, header: { padding: 16 } }}
-          style={{ width: '60%', borderColor: '#d9d9d9', overflow: 'hidden' }}
-        >
-          <Table
-            columns={[
-              {
-                title: 'Date & Time',
-                dataIndex: 'dateTime',
-              },
-              {
-                title: 'Product ID',
-                dataIndex: 'productId',
-              },
-              {
-                title: 'Customer Name',
-                dataIndex: 'customerName',
-              },
-              {
-                title: 'Status',
-                dataIndex: 'status',
-              },
-            ]}
-            dataSource={Array(6).fill({
-              dateTime: '2021-06-01 12:00:00',
-              productId: '123',
-              customerName: 'John Doe',
-              status: 'Delivered',
-            })}
-            bordered
-            size="small"
-            pagination={false}
-          />
-        </Card>
-      </Flex>
-      <AreaChart />
+    <div className="w-full flex flex-col gap-4 min-h-screen">
+      {/* Header Section */}
+      <div className="flex justify-between items-start mb-4">
+        <div>
+          <Title level={2} className="!mb-1 !text-[#1976D2] flex items-center gap-3">
+            <MdOutlineHome size={32} />
+            Homekrew
+          </Title>
+          <div className="flex items-center gap-4 mt-2">
+            <div className="flex items-center gap-2">
+              <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+              <Text className="text-sm text-gray-600">System Status: Online</Text>
+            </div>
+            <Text className="text-sm text-gray-500">Last updated: {new Date().toLocaleTimeString()}</Text>
+          </div>
+        </div>
+        <Space size="large">
+          <Button icon={<BiRefresh />} className="flex items-center">
+            Refresh Data
+          </Button>
+          <RangePicker className="w-[250px]" />
+        </Space>
+      </div>
+
+      {/* System Alerts */}
+      <Alert
+        message="Platform Performance Update"
+        description="All systems operating normally. 156 active bookings being processed across Bangalore."
+        type="success"
+        showIcon
+        closable
+        className="mb-4"
+      />
+
+      <KeyPerformanceIndicators />
+
+      <ServicePerformanceCard />
+      <LiveBookingOperations />
     </div>
   );
 };
+
+export default HomePage;

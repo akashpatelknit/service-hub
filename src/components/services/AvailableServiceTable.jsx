@@ -1,4 +1,4 @@
-import { Button, Card, Flex, Input, message, Space, Switch, Table, Tag } from 'antd';
+import { Button, Card, Flex, Input, message, Space, Switch, Table, Tag, Tooltip, Typography } from 'antd';
 import React, { useMemo, useState } from 'react';
 import { TiPlusOutline } from 'react-icons/ti';
 import { useNavigate } from 'react-router-dom';
@@ -9,10 +9,12 @@ import DateRange from '../DateRange';
 import DeleteWithConfirmation from '../DeleteWithConfirmation';
 import { formatAddress } from '../../utils/helpers/formateAddress';
 
-import { EditOutlined, EyeOutlined, SearchOutlined } from '@ant-design/icons';
+import { EditOutlined, EyeOutlined, SearchOutlined, TagsOutlined } from '@ant-design/icons';
 import { deleteService } from './apis';
 import CategoryTagList from '../CategoryTagList';
 import { useUpdateServiceTemplate } from '../../hooks/mutations/useServiceTemplateMutations';
+
+const { Text } = Typography;
 
 const AvailableServiceTable = ({
   tableData = [],
@@ -44,12 +46,6 @@ const AvailableServiceTable = ({
       render: (record) => `₹ ${record.pricingGuidelines?.basePrice || 0}`,
     },
     {
-      title: 'Price Type',
-      key: 'priceType',
-      dataIndex: ['pricingGuidelines', 'priceType'],
-      render: (value) => <Tag>{value}</Tag>,
-    },
-    {
       title: 'Duration',
       key: 'estimatedDuration',
       render: (record) => {
@@ -58,21 +54,63 @@ const AvailableServiceTable = ({
       },
     },
     {
-      title: 'Brands',
-      key: 'supportedBrands',
-      render: (record) =>
-        record.supportedBrands?.length > 0
-          ? record.supportedBrands.map((brand, index) => (
-              <Tag key={index} color={brand.isActive ? 'green' : 'red'}>
-                {brand.name}
-              </Tag>
-            ))
-          : '—',
+      title: 'Supported Brands',
+      key: 'brands',
+      width: 200,
+      render: (_, record) => (
+        <div className="space-y-1">
+          {record.supportedBrands?.length > 0 ? (
+            <div className="flex flex-wrap gap-1">
+              {record.supportedBrands.slice(0, 2).map((brand, index) => (
+                <Tag key={index} color={brand.isActive ? 'green' : 'red'} size="small">
+                  {brand.name}
+                </Tag>
+              ))}
+              {record.supportedBrands.length > 2 && (
+                <Tooltip
+                  title={record.supportedBrands
+                    .slice(2)
+                    .map((b) => b.name)
+                    .join(', ')}
+                >
+                  <Tag size="small" color="default">
+                    +{record.supportedBrands.length - 2} more
+                  </Tag>
+                </Tooltip>
+              )}
+            </div>
+          ) : (
+            <span className="text-gray-400 text-sm">No brands</span>
+          )}
+        </div>
+      ),
     },
     {
       title: 'Tags',
       key: 'tags',
-      render: (record) => (record.tags?.length > 0 ? record.tags.map((tag, i) => <Tag key={i}>{tag}</Tag>) : '—'),
+      width: 150,
+      render: (_, record) => (
+        <div className="space-y-1">
+          {record.tags?.length > 0 ? (
+            <div className="flex flex-wrap gap-1">
+              {record.tags.slice(0, 2).map((tag, i) => (
+                <Tag key={i} color="purple" size="small" icon={<TagsOutlined />}>
+                  {tag}
+                </Tag>
+              ))}
+              {record.tags.length > 2 && (
+                <Tooltip title={record.tags.slice(2).join(', ')}>
+                  <Tag size="small" color="default">
+                    +{record.tags.length - 2}
+                  </Tag>
+                </Tooltip>
+              )}
+            </div>
+          ) : (
+            <span className="text-gray-400 text-sm">No tags</span>
+          )}
+        </div>
+      ),
     },
     {
       title: 'Active',

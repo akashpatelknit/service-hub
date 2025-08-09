@@ -16,7 +16,7 @@ const BaseLayout = () => {
   return (
     <div className="flex h-screen overflow-hidden">
       {/* Sidebar */}
-      <div className={`transition-all duration-300 ease-in-out ${collapsed ? 'w-[80px]' : 'w-[226px]'}`}>
+      <div className={`transition-all duration-300 ease-in-out ${collapsed ? 'w-[80px]' : 'w-[256px]'}`}>
         <Sidebar collapsed={collapsed} setCollapsed={setCollapsed} />
       </div>
 
@@ -27,11 +27,11 @@ const BaseLayout = () => {
 
         {/* Scrollable Content Area */}
         <div className="flex-1 p-5 mt-[70px] overflow-auto">
-          {showBackButton && (
+          {/* {showBackButton && (
             <Button onClick={() => navigate(-1)} icon={<LeftOutlined />} className="mb-4">
               Back
             </Button>
-          )}
+          )} */}
           <Outlet />
         </div>
       </div>
