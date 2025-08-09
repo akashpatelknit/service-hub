@@ -8,7 +8,7 @@ import DateRange from '../DateRange';
 import DeleteWithConfirmation from '../DeleteWithConfirmation';
 import { formatAddress } from '../../utils/helpers/formateAddress';
 
-import { EditOutlined, EyeOutlined, SearchOutlined } from '@ant-design/icons';
+import { EyeOutlined, SearchOutlined } from '@ant-design/icons';
 
 import { useDeleteVendorService, useUpdateVendorService } from '../../hooks/mutations/useServiceMutations';
 

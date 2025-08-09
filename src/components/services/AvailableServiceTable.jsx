@@ -107,10 +107,7 @@ const AvailableServiceTable = ({
             onClick={() => navigate(`/service-template/edit?id=${record._id}`)}
             icon={<EditOutlined />}
           />
-          <DeleteWithConfirmation
-            title="service template"
-            onConfirm={() => deleteService(record._id).then(() => handleFetchServices())}
-          />
+          {/* <DeleteWithConfirmation title="service template" onConfirm={() => deleteService(record._id)} /> */}
         </Flex>
       ),
       width: '10%',

@@ -29,6 +29,20 @@ export const useUpdateServiceTemplate = () => {
   });
 };
 
+export const useDeleteServiceTemplate = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id) => serviceTemplateService.deleteServiceTemplate(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['serviceTemplates'] });
+    },
+    onError: (error) => {
+      console.error('Failed to delete service template:', error);
+    },
+  });
+};
+
 export const useUpdateServiceRequest = () => {
   const queryClient = useQueryClient();
 
