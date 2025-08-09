@@ -39,6 +39,8 @@ import {
   UnlockOutlined,
 } from '@ant-design/icons';
 import { Navigate, useNavigate } from 'react-router-dom';
+import { useAllWallets } from '../../hooks/queries/useWallet';
+import { isArray } from 'lodash';
 
 const { Text } = Typography;
 const { Option } = Select;
@@ -50,80 +52,12 @@ const WalletTable = ({ tableData = [], loading = false, walletType = 'all', titl
   const [currencyFilter, setCurrencyFilter] = useState('all');
   const [userTypeFilter, setUserTypeFilter] = useState('all');
 
-  // Mock data for demonstration
-  const mockData = [
-    {
-      _id: '1',
-      userId: {
-        _id: 'user1',
-        firstName: 'John',
-        lastName: 'Doe',
-        email: 'john@example.com',
-        phoneNumber: '+1234567890',
-      },
-      userType: 'User',
-      balance: 1500.5,
-      frozenBalance: 100.0,
-      currency: 'INR',
-      status: 'active',
-      settings: { dailyLimit: 10000, monthlyLimit: 100000 },
-      spending: {
-        daily: { amount: 500, date: '2025-08-10' },
-        monthly: { amount: 5000, month: 7, year: 2025 },
-      },
-      recentTransactions: ['tx1', 'tx2', 'tx3'],
-      createdAt: '2025-01-15T10:00:00Z',
-      updatedAt: '2025-08-10T15:30:00Z',
-    },
-    {
-      _id: '2',
-      userId: {
-        _id: 'vendor1',
-        firstName: 'Alice',
-        lastName: 'Smith',
-        email: 'alice@vendor.com',
-        phoneNumber: '+1234567891',
-      },
-      userType: 'Vendor',
-      balance: 25000.75,
-      frozenBalance: 2000.0,
-      currency: 'INR',
-      status: 'active',
-      settings: { dailyLimit: 100000, monthlyLimit: 1000000 },
-      spending: {
-        daily: { amount: 15000, date: '2025-08-10' },
-        monthly: { amount: 150000, month: 7, year: 2025 },
-      },
-      recentTransactions: ['tx4', 'tx5'],
-      createdAt: '2025-01-10T08:00:00Z',
-      updatedAt: '2025-08-10T12:15:00Z',
-    },
-    {
-      _id: '3',
-      userId: {
-        _id: 'admin1',
-        firstName: 'Super',
-        lastName: 'Admin',
-        email: 'admin@platform.com',
-        phoneNumber: '+1234567892',
-      },
-      userType: 'Admin',
-      balance: 100000.0,
-      frozenBalance: 0,
-      currency: 'INR',
-      status: 'active',
-      settings: { dailyLimit: 1000000, monthlyLimit: 10000000 },
-      spending: {
-        daily: { amount: 0, date: '2025-08-10' },
-        monthly: { amount: 0, month: 7, year: 2025 },
-      },
-      recentTransactions: [],
-      createdAt: '2025-01-01T00:00:00Z',
-      updatedAt: '2025-08-10T10:00:00Z',
-    },
-  ];
+  const { data: walletData, isLoading } = useAllWallets({ userType: walletType });
 
-  const data = tableData.length > 0 ? tableData : mockData;
+  console.log(walletData);
+
+  const data = isArray(walletData) ? walletData : [];
+  console.log('wallet data', data);
 
   // Status configurations
   const statusConfig = {

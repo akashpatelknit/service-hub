@@ -62,4 +62,14 @@ export const ENDPOINTS = {
     TOGGLE_AVAILABILITY: (id) => `/services/${id}/availability`,
     UPDATE_PRICING: (id) => `/services/${id}/pricing`,
   },
+
+  WALLETS: {
+    CREATE_WALLET: '/wallets',
+    MY_WALLET: '/my-wallet',
+    WALLET_BY_ID: (id) => `/wallets/${id}`,
+    ADD_MONEY: (id) => `/wallets/${id}/add-money`,
+    DEDUCT_MONEY: (id) => `/wallets/${id}/deduct-money`,
+    ALL_WALLETS: '/wallets/all',
+    WALLET_STATS: '/wallets/stats',
+  },
 };
