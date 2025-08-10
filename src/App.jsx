@@ -16,7 +16,7 @@ import Loader from './components/common/Loader';
 import { Notification } from './pages/Notification';
 import RouteChangeHandler from './lib/RouteChangeHandler';
 import { Service, AddServiceForm, RequestedServiceTable, ServiceCard } from './pages/Service';
-import { UserPage } from './pages/User';
+import { UserDetailsPage, UserPage, UsersTable } from './pages/User';
 import UserProfile from './features/users/components/UserProfile';
 import { useDashboardStore } from './store/index';
 import { useGlobalStore } from './store/store';
@@ -69,8 +69,9 @@ const App = () => {
             <Route path="/vendors/add" element={<AddVendorForm formType="vendor" />} />
             <Route path="/vendors/edit/:id" element={<AddVendorForm formType="vendor" />} />
             <Route path="/vendors/:1/service/add" element={<AddServiceForm />} />
-            <Route path="/users" element={<UserPage />} />
-            <Route path="/users/:id" element={<UserProfile />} />
+            {/* User Related Routes - USER MANAGEMENT  */}
+            <Route path="/users" element={<UsersTable />} />
+            <Route path="/users/:id" element={<UserDetailsPage />} />
             <Route path="/notification" element={<Notification />} />
             <Route path="/orders" element={<Order />} />
             <Route path="/order/:id" element={<OrderDetail />} />

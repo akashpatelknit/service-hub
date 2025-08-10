@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import {
   Button,
   Card,
@@ -13,11 +13,9 @@ import {
   Space,
   Badge,
   Progress,
-  Statistic,
-  Row,
-  Col,
   Steps,
 } from 'antd';
+
 import {
   SearchOutlined,
   EyeOutlined,
@@ -34,24 +32,18 @@ import {
   StarOutlined,
   ReloadOutlined,
   ExportOutlined,
-  PhoneOutlined,
-  MailOutlined,
-  SafetyOutlined,
-  FileTextOutlined,
   DollarOutlined,
 } from '@ant-design/icons';
+
 import { useNavigate } from 'react-router-dom';
+import { useAllBankAccounts } from '../../hooks/queries/useBankAccounts';
+import { isArray } from 'lodash';
 
 const { Text } = Typography;
 const { Option } = Select;
 const { Step } = Steps;
 
-const BankAccountTable = ({
-  tableData = [],
-  loading = false,
-  accountType = 'all',
-  title = 'Bank Account Management',
-}) => {
+const BankAccountTable = ({ accountType = 'all', title = 'Bank Account Management' }) => {
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [verificationFilter, setVerificationFilter] = useState('all');
@@ -59,122 +51,9 @@ const BankAccountTable = ({
   const [userTypeFilter, setUserTypeFilter] = useState('all');
   const [bankFilter, setBankFilter] = useState('all');
 
-  // Mock data for demonstration
-  const mockData = [
-    {
-      _id: '1',
-      userId: {
-        _id: 'user1',
-        firstName: 'John',
-        lastName: 'Doe',
-        email: 'john@example.com',
-        phoneNumber: '+1234567890',
-      },
-      userType: 'User',
-      accountHolderName: 'John Doe',
-      accountNumber: '1234567890123456',
-      maskedAccountNumber: 'XXXX3456',
-      ifscCode: 'HDFC0001234',
-      bankName: 'HDFC Bank',
-      branchName: 'Main Branch',
-      accountType: 'savings',
-      isActive: true,
-      isPrimary: true,
-      isVerified: true,
-      verification: {
-        status: 'verified',
-        method: 'penny_drop',
-        verifiedAt: '2025-08-05T10:00:00Z',
-        pennyDrop: { status: 'success', attempts: 1 },
-      },
-      usage: {
-        totalTransfers: 25,
-        totalAmount: 150000,
-        lastUsedAt: '2025-08-10T15:30:00Z',
-        failedTransfers: 1,
-      },
-      limits: {
-        dailyLimit: 50000,
-        monthlyLimit: 1000000,
-      },
-      createdAt: '2025-01-15T10:00:00Z',
-    },
-    {
-      _id: '2',
-      userId: {
-        _id: 'vendor1',
-        firstName: 'Alice',
-        lastName: 'Smith',
-        email: 'alice@vendor.com',
-        phoneNumber: '+1234567891',
-      },
-      userType: 'Vendor',
-      accountHolderName: 'Alice Smith',
-      accountNumber: '9876543210987654',
-      maskedAccountNumber: 'XXXX7654',
-      ifscCode: 'ICIC0002345',
-      bankName: 'ICICI Bank',
-      branchName: 'Business Branch',
-      accountType: 'current',
-      isActive: true,
-      isPrimary: false,
-      isVerified: false,
-      verification: {
-        status: 'pending',
-        method: 'penny_drop',
-        pennyDrop: { status: 'pending', attempts: 0 },
-      },
-      usage: {
-        totalTransfers: 0,
-        totalAmount: 0,
-        failedTransfers: 0,
-      },
-      limits: {
-        dailyLimit: 100000,
-        monthlyLimit: 2000000,
-      },
-      createdAt: '2025-08-08T14:20:00Z',
-    },
-    {
-      _id: '3',
-      userId: {
-        _id: 'user2',
-        firstName: 'Bob',
-        lastName: 'Wilson',
-        email: 'bob@example.com',
-        phoneNumber: '+1234567892',
-      },
-      userType: 'User',
-      accountHolderName: 'Bob Wilson',
-      accountNumber: '5555666677778888',
-      maskedAccountNumber: 'XXXX8888',
-      ifscCode: 'SBIN0003456',
-      bankName: 'State Bank of India',
-      branchName: 'Central Branch',
-      accountType: 'savings',
-      isActive: false,
-      isPrimary: false,
-      isVerified: false,
-      verification: {
-        status: 'rejected',
-        method: 'bank_statement',
-        rejectionReason: 'Invalid bank statement',
-      },
-      usage: {
-        totalTransfers: 5,
-        totalAmount: 25000,
-        lastUsedAt: '2025-07-15T10:00:00Z',
-        failedTransfers: 2,
-      },
-      limits: {
-        dailyLimit: 50000,
-        monthlyLimit: 1000000,
-      },
-      createdAt: '2025-07-10T09:00:00Z',
-    },
-  ];
+  const { data: bankAccounts, isLoading } = useAllBankAccounts({ status: accountType });
 
-  const data = tableData.length > 0 ? tableData : mockData;
+  const data = isArray(bankAccounts) ? bankAccounts : [];
 
   // Status configurations
   const verificationStatusConfig = {
@@ -620,8 +499,8 @@ const BankAccountTable = ({
           columns={columns}
           dataSource={filteredData}
           rowKey="_id"
-          loading={loading}
-          scroll={{ x: 1400 }}
+          loading={isLoading}
+          scroll={{ x: 1200 }}
           pagination={{
             total: filteredData.length,
             pageSize: 10,

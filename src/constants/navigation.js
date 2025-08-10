@@ -192,18 +192,18 @@ export const navigationItems = [
         to: '/users',
         icon: 'TeamOutlined',
       },
-      {
-        key: 'active-users',
-        label: 'Active Users',
-        to: '/users/active',
-        icon: 'CheckCircleOutlined',
-      },
-      {
-        key: 'user-support',
-        label: 'Support Tickets',
-        to: '/users/support',
-        icon: 'MessageOutlined',
-      },
+      // {
+      //   key: 'active-users',
+      //   label: 'Active Users',
+      //   to: '/users/active',
+      //   icon: 'CheckCircleOutlined',
+      // },
+      // {
+      //   key: 'user-support',
+      //   label: 'Support Tickets',
+      //   to: '/users/support',
+      //   icon: 'MessageOutlined',
+      // },
     ],
   },
 

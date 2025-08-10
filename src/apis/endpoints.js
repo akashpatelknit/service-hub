@@ -1,5 +1,5 @@
 export const ENDPOINTS = {
-  USERS: '/users',
+  USERS: '/user/all',
   USER_BY_ID: (id) => `/users/${id}`,
   PRODUCTS: '/products',
   PRODUCT_BY_ID: (id) => `/products/${id}`,
@@ -71,5 +71,10 @@ export const ENDPOINTS = {
     DEDUCT_MONEY: (id) => `/wallets/${id}/deduct-money`,
     ALL_WALLETS: '/wallets/all',
     WALLET_STATS: '/wallets/stats',
+  },
+
+  BANK_ACCOUNTS: {
+    ALL_BANK_ACCOUNTS: '/bank-account/all',
+    BANK_ACCOUNT_STATS: '/bank-account/stats',
   },
 };

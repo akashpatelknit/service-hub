@@ -3,9 +3,9 @@ import { ENDPOINTS } from '../endpoints';
 
 export const userService = {
   // Get all users
-  getUsers: async (params = {}) => {
+  getAllUsers: async (params = {}) => {
     const response = await apiClient.get(ENDPOINTS.USERS, { params });
-    return response.data;
+    return response.data.users;
   },
 
   // Get user by ID
