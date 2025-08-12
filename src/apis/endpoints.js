@@ -1,12 +1,15 @@
 export const ENDPOINTS = {
-  USERS: '/user/all',
-  USER_BY_ID: (id) => `/users/${id}`,
-  PRODUCTS: '/products',
-  PRODUCT_BY_ID: (id) => `/products/${id}`,
-  AUTH: {
-    LOGIN: '/auth/login',
-    REGISTER: '/auth/register',
-    REFRESH: '/auth/refresh',
+  USERS: {
+    ALL_USERS: '/user/all',
+    USER_STATS: '/users/stats',
+    CURRENT_USER_PROFILE: '/users/profile',
+    USER_BY_ID: (id) => `/users/${id}`,
+    USER_PUBLIC_PROFILE: (id) => `/users/${id}/public`,
+    AUTH: {
+      LOGIN: '/auth/login',
+      REGISTER: '/auth/register',
+      REFRESH: '/auth/refresh',
+    },
   },
 
   CATEGORIES: {

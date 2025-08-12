@@ -31,7 +31,7 @@ import {
 } from '@ant-design/icons';
 import { useCreateServiceTemplate, useUpdateServiceTemplate } from '../../hooks/mutations/useServiceTemplateMutations';
 import { useCategories } from '../../hooks/queries/useCategory';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useServiceTemplateById } from '../../hooks/queries/useServiceTemplate';
 
 const { TextArea } = Input;
@@ -40,6 +40,7 @@ const { Panel } = Collapse;
 const { Title, Text } = Typography;
 
 const CreateServiceTemplate = () => {
+  const navigate = useNavigate();
   const location = useLocation();
   const params = new URLSearchParams(location.search);
   const id = params.get('id');
@@ -212,7 +213,14 @@ const CreateServiceTemplate = () => {
 
   return (
     <div style={{ width: '100%', margin: '0 auto' }}>
-      <Card title="Create Service Template">
+      <Card
+        title={
+          <div className="space-x-4">
+            <Button onClick={() => navigate(-1)}>Back</Button>
+            <span>{isEditMode ? 'Edit Service Template' : 'Create Service Template'}</span>
+          </div>
+        }
+      >
         <Form form={form} layout="vertical" onFinish={handleSubmit}>
           <Collapse defaultActiveKey={['1', '2', '7']} size="large">
             {/* Basic Information */}

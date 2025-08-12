@@ -1,5 +1,6 @@
 import { Popconfirm, Button } from 'antd';
 import { DeleteOutlined, StopOutlined } from '@ant-design/icons';
+import { capitalize } from 'lodash';
 
 const DeleteWithConfirmation = ({ title = '', onConfirm, disabled = false, children, type = 'delete' }) => {
   const icon = {
@@ -8,7 +9,7 @@ const DeleteWithConfirmation = ({ title = '', onConfirm, disabled = false, child
   };
   return (
     <Popconfirm
-      title={`${type} ${title?.toLowerCase()}.`}
+      title={`${capitalize(type)} ${title?.toLowerCase()}.`}
       description={`Are you sure to ${type?.toLowerCase()} ${title?.toLowerCase()}?`}
       onConfirm={onConfirm}
       okText="Yes"

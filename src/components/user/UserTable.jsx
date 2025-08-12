@@ -27,6 +27,8 @@ const UsersTable = () => {
 
   const tableData = isArray(usersData) ? usersData : [];
 
+  console.log('table data', tableData, usersData);
+
   // Event handlers
   const handlers = {
     onUserClick: (user) => {

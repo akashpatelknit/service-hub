@@ -1,20 +1,45 @@
-import { Button, Card, Flex, Input, message, Space, Switch, Table, Tag, Tooltip, Typography } from 'antd';
-import React, { useMemo, useState } from 'react';
+import {
+  Avatar,
+  Badge,
+  Breadcrumb,
+  Button,
+  Card,
+  Col,
+  Flex,
+  Input,
+  message,
+  Row,
+  Space,
+  Statistic,
+  Switch,
+  Table,
+  Tag,
+  Tooltip,
+  Typography,
+} from 'antd';
+import { useState } from 'react';
 import { TiPlusOutline } from 'react-icons/ti';
 import { useNavigate } from 'react-router-dom';
-import { CornerRightDown } from 'lucide-react';
-import { capitalize } from 'lodash';
 
 import DateRange from '../DateRange';
-import DeleteWithConfirmation from '../DeleteWithConfirmation';
-import { formatAddress } from '../../utils/helpers/formateAddress';
 
-import { EditOutlined, EyeOutlined, SearchOutlined, TagsOutlined } from '@ant-design/icons';
-import { deleteService } from './apis';
+import {
+  ArrowLeftOutlined,
+  EditOutlined,
+  ExportOutlined,
+  EyeOutlined,
+  PlusOutlined,
+  RightOutlined,
+  SearchOutlined,
+  SettingOutlined,
+  TagsOutlined,
+  HomeOutlined,
+  AppstoreOutlined,
+} from '@ant-design/icons';
 import CategoryTagList from '../CategoryTagList';
 import { useUpdateServiceTemplate } from '../../hooks/mutations/useServiceTemplateMutations';
 
-const { Text } = Typography;
+const { Title, Text } = Typography;
 
 const AvailableServiceTable = ({
   tableData = [],
@@ -22,12 +47,21 @@ const AvailableServiceTable = ({
   setDateRange,
   loading,
   isAddServiceAcess = true,
-  title = 'Service List',
-  handleFetchServices,
+  title = 'Available Services',
+  subcategoryId,
+  categoryId,
 }) => {
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const { mutateAsync: updateService, isPending: isUpdating } = useUpdateServiceTemplate();
+
+  const category = {
+    name: 'Test',
+  };
+
+  const subCategory = {
+    name: 'Test Subcategory',
+  };
 
   const columns = [
     {
@@ -155,7 +189,116 @@ const AvailableServiceTable = ({
   const filteredData = tableData;
 
   return (
-    <div>
+    <div className="space-y-4">
+      {categoryId && subcategoryId && (
+        <div>
+          <Breadcrumb className="mb-4">
+            <Breadcrumb.Item>
+              <HomeOutlined />
+            </Breadcrumb.Item>
+            <Breadcrumb.Item>
+              <span className="cursor-pointer text-blue-600 hover:underline" onClick={() => navigate('/categories')}>
+                Categories
+              </span>
+            </Breadcrumb.Item>
+            <Breadcrumb.Item>
+              <span
+                className="cursor-pointer text-blue-600 hover:underline"
+                // onClick={() => navigate(`/categories/${categoryId}`)}
+              >
+                {category?.name || 'Category'}
+              </span>
+            </Breadcrumb.Item>
+            <Breadcrumb.Item>{subCategory?.name || 'Subcategory'}</Breadcrumb.Item>
+            <Breadcrumb.Item>Service Templates</Breadcrumb.Item>
+          </Breadcrumb>
+        </div>
+      )}
+      {/* Header Section */}
+      <div className="flex justify-between items-start">
+        <div>
+          <div className="flex items-center gap-3 mb-2">
+            {categoryId && subcategoryId && (
+              <Button
+                icon={<ArrowLeftOutlined />}
+                onClick={() => navigate(`/categories/${categoryId}`)}
+                className="flex items-center"
+              >
+                Back to Subcategories
+              </Button>
+            )}
+          </div>
+          <Title level={2} className="!mb-1 !text-[#1976D2] flex items-center gap-3">
+            <SettingOutlined style={{ fontSize: '28px' }} />
+            Service Templates
+          </Title>
+          {categoryId && subcategoryId && (
+            <div className="flex items-center gap-2">
+              <Text className="text-gray-600">Available services in</Text>
+              <Tag color="blue" className="px-2 py-1">
+                {category?.name || 'Loading...'}
+              </Tag>
+              <RightOutlined className="text-gray-400" />
+              <Tag color="orange" className="px-2 py-1">
+                {subCategory?.name || 'Loading...'}
+              </Tag>
+            </div>
+          )}
+        </div>
+        <Space>
+          <Button icon={<ExportOutlined />} className="flex items-center">
+            Export Templates
+          </Button>
+          <Button
+            type="primary"
+            icon={<PlusOutlined />}
+            size="large"
+            onClick={() => navigate('/service-template/add')}
+            className="flex items-center"
+          >
+            Add Service Template
+          </Button>
+        </Space>
+      </div>
+
+      <Row gutter={[16, 16]}>
+        <Col xs={24} sm={12} lg={6}>
+          <Card className="hover:shadow-lg transition-shadow duration-300" style={{ borderRadius: '8px' }}>
+            <Statistic
+              title="Total Service Templates"
+              value={112893}
+              prefix={<SettingOutlined className="text-blue-600" />}
+              valueStyle={{ color: '#1976D2' }}
+            />
+          </Card>
+        </Col>
+        <Col xs={24} sm={12} lg={6}>
+          <Card className="hover:shadow-lg transition-shadow duration-300" style={{ borderRadius: '8px' }}>
+            <Statistic
+              title="Active Templates"
+              value={112893}
+              prefix={<Badge status="success" />}
+              valueStyle={{ color: '#52c41a' }}
+            />
+          </Card>
+        </Col>
+        <Col xs={24} sm={12} lg={6}>
+          <Card className="hover:shadow-lg transition-shadow duration-300" style={{ borderRadius: '8px' }}>
+            <Statistic
+              title="Inactive Templates"
+              value={112893}
+              prefix={<Badge status="error" />}
+              valueStyle={{ color: '#ff4d4f' }}
+            />
+          </Card>
+        </Col>
+        <Col xs={24} sm={12} lg={6}>
+          <Card className="hover:shadow-lg transition-shadow duration-300" style={{ borderRadius: '8px' }}>
+            <Statistic title="Average Price" value={112893} prefix="₹" valueStyle={{ color: '#faad14' }} />
+          </Card>
+        </Col>
+      </Row>
+
       <Card
         title={title}
         extra={
@@ -167,11 +310,11 @@ const AvailableServiceTable = ({
               prefix={<SearchOutlined className="text-[#b2b2b2]" />}
             />
             <DateRange dateRange={dateRange} setDateRange={setDateRange} />
-            {isAddServiceAcess && (
+            {/* {isAddServiceAcess && (
               <Button type="primary" icon={<TiPlusOutline />} onClick={() => navigate('/service-template/add')}>
                 Add Service Template
               </Button>
-            )}
+            )} */}
           </Space>
         }
         styles={{ body: { padding: 0 }, header: { padding: 16 } }}

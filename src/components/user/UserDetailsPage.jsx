@@ -61,146 +61,26 @@ import {
   MdOutlineCancel,
   MdOutlinePendingActions,
 } from 'react-icons/md';
+import { useParams } from 'react-router-dom';
+import { useUserById } from '../../hooks/queries/useUserQueries';
 
 const { Title, Text, Paragraph } = Typography;
 const { TabPane } = Tabs;
 
 const UserDetailsPage = ({ userId, onBack }) => {
+  const params = useParams();
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [editModalVisible, setEditModalVisible] = useState(false);
   const [activeTab, setActiveTab] = useState('overview');
 
-  // Mock detailed user data
-  const mockUserDetails = {
-    _id: '1',
-    firebaseUID: 'firebase_uid_1',
-    firstName: 'Priya',
-    lastName: 'Sharma',
-    middleName: 'Devi',
-    userName: 'priya.sharma',
-    email: 'priya.sharma@gmail.com',
-    phoneNumber: '+91 98765 43210',
-    dob: '1992-05-15',
-    avatar: 'https://i.pravatar.cc/120?img=1',
-    roles: ['user', 'premium'],
-    isVerified: true,
-    isEmailVerified: true,
-    isMobileVerified: true,
-    referralCode: 'PRIYA2024',
-    referralReward: 500,
-    referredBy: null,
-    referredUsers: ['user2', 'user3'],
-    totalBookings: 12,
-    totalSpent: 15450,
-    lastActive: '2024-08-09T14:30:00Z',
-    joinedDate: '2024-01-15T10:00:00Z',
-    membershipType: 'Premium',
-    membershipExpiryDate: '2024-12-15',
-    walletBalance: 750,
-    addresses: [
-      {
-        _id: 'addr1',
-        street: '123 Green Park Society',
-        area: 'Koramangala',
-        city: 'Bangalore',
-        state: 'Karnataka',
-        pincode: '560034',
-        isDefault: true,
-        isCurrent: true,
-        type: 'Home',
-      },
-      {
-        _id: 'addr2',
-        street: '456 Tech Park',
-        area: 'Electronic City',
-        city: 'Bangalore',
-        state: 'Karnataka',
-        pincode: '560100',
-        isDefault: false,
-        isCurrent: false,
-        type: 'Work',
-      },
-    ],
-    bookings: [
-      {
-        _id: 'booking1',
-        serviceType: 'cleaning',
-        serviceName: 'Deep House Cleaning',
-        date: '2024-08-05',
-        time: '10:00 AM',
-        amount: 899,
-        status: 'completed',
-        vendorName: 'Rajesh Kumar',
-        vendorRating: 4.8,
-        userRating: 5,
-        duration: '2 hours',
-      },
-      {
-        _id: 'booking2',
-        serviceType: 'plumbing',
-        serviceName: 'Kitchen Sink Repair',
-        date: '2024-07-28',
-        time: '2:00 PM',
-        amount: 650,
-        status: 'completed',
-        vendorName: 'Suresh Singh',
-        vendorRating: 4.6,
-        userRating: 4,
-        duration: '1.5 hours',
-      },
-      {
-        _id: 'booking3',
-        serviceType: 'electrical',
-        serviceName: 'Fan Installation',
-        date: '2024-07-20',
-        time: '11:00 AM',
-        amount: 450,
-        status: 'completed',
-        vendorName: 'Vikram Mehta',
-        vendorRating: 4.9,
-        userRating: 5,
-        duration: '1 hour',
-      },
-    ],
-    fcmTokens: [
-      {
-        token: 'fcm_token_android_1',
-        deviceId: 'device_android_1',
-        platform: 'android',
-        deviceName: 'Samsung Galaxy S21',
-        isActive: true,
-        createdAt: '2024-01-15T10:00:00Z',
-        lastUsed: '2024-08-09T14:25:00Z',
-      },
-    ],
-    loginHistory: [
-      { date: '2024-08-09T14:30:00Z', device: 'Mobile App', location: 'Bangalore' },
-      { date: '2024-08-08T09:15:00Z', device: 'Mobile App', location: 'Bangalore' },
-      { date: '2024-08-07T18:45:00Z', device: 'Web Browser', location: 'Bangalore' },
-    ],
-    supportTickets: [
-      {
-        _id: 'ticket1',
-        subject: 'Payment not processed',
-        status: 'resolved',
-        priority: 'medium',
-        createdAt: '2024-07-25T10:30:00Z',
-        resolvedAt: '2024-07-25T14:20:00Z',
-      },
-    ],
-  };
+  const { data: userInfo, isLoading } = useUserById(params?.id);
 
   useEffect(() => {
-    // Simulate API call
-    setLoading(true);
-    setTimeout(() => {
-      setUser(mockUserDetails);
-      setLoading(false);
-    }, 1000);
-  }, [userId]);
+    setUser(userInfo);
+  }, [userInfo]);
 
-  if (loading || !user) {
+  if (isLoading || !user) {
     return <div>Loading...</div>;
   }
 

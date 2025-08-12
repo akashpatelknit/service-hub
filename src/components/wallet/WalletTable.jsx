@@ -54,10 +54,7 @@ const WalletTable = ({ tableData = [], loading = false, walletType = 'all', titl
 
   const { data: walletData, isLoading } = useAllWallets({ userType: walletType });
 
-  console.log(walletData);
-
   const data = isArray(walletData) ? walletData : [];
-  console.log('wallet data', data);
 
   // Status configurations
   const statusConfig = {
@@ -406,7 +403,7 @@ const WalletTable = ({ tableData = [], loading = false, walletType = 'all', titl
         columns={columns}
         dataSource={filteredData}
         rowKey="_id"
-        loading={loading}
+        loading={isLoading}
         scroll={{ x: 1200 }}
         pagination={{
           total: filteredData.length,

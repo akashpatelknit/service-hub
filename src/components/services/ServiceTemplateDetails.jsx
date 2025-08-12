@@ -548,7 +548,7 @@ const ServiceTemplateDetails = () => {
   );
 
   return (
-    <div className="max-w-7xl mx-auto bg-gray-50 min-h-screen">
+    <div className="w-full mx-auto min-h-screen">
       {renderBasicInfo()}
       <Tabs defaultActiveKey="1" className="mb-6">
         <TabPane tab="Features & Details" key="1">

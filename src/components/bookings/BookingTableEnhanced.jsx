@@ -46,7 +46,7 @@ const EnhancedBookingTable = ({
   dateRange,
   setDateRange,
   title = 'Booking Management',
-  currentView = 'all', // 'all', 'active', 'ongoing', 'completed', 'cancelled'
+  currentView = 'all',
 }) => {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');

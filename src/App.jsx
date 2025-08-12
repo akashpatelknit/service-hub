@@ -1,12 +1,11 @@
 import { BrowserRouter as Router, Routes, Route, useNavigate } from 'react-router-dom';
 import HomePage from './pages/home/home';
 import BaseLayout from './components/layout/base-layout';
-import Devices from './pages/devices/Orders';
 import Reports from './pages/reports/report';
 import RealTime from './pages/realtime/realtime';
 import Login from './pages/login/login';
 
-import { VendorList, KYCList, VendorProfile, KYCProfile, AddKYC, AddVendorForm } from './pages/Vendor';
+import { VendorList, VendorProfile, KYCProfile, AddKYC, AddVendorForm } from './pages/Vendor';
 import { Product, AddProduct, EditProduct } from './pages/Product';
 
 import ProtectedRoutes from './helper/ProtectedRoutes';
@@ -17,14 +16,12 @@ import { Notification } from './pages/Notification';
 import RouteChangeHandler from './lib/RouteChangeHandler';
 import { Service, AddServiceForm, RequestedServiceTable, ServiceCard } from './pages/Service';
 import { UserDetailsPage, UserPage, UsersTable } from './pages/User';
-import UserProfile from './features/users/components/UserProfile';
 import { useDashboardStore } from './store/index';
 import { useGlobalStore } from './store/store';
 import { useEffect } from 'react';
 import { Setting } from './pages/Setting';
 import Transactions from './pages/Transactions';
 import Order from './pages/Order';
-import SingleOrderDetails from './features/Dashboard/Orders/modules/SingleOrderDetails';
 import ServiceBookingTable from './features/Dashboard/Orders/modules/ServiceBooking';
 
 import { Coupons, CouponForm } from './pages/Coupon';
@@ -39,6 +36,7 @@ import ServiceTemplateDetails from './components/services/ServiceTemplateDetails
 import VendorServicePage from './components/services/VendorServicePage';
 import { WalletDetails, WalletTable } from './pages/Wallet';
 import { BankAccountDetails, BankAccountTable } from './pages/BankAccount';
+import BankAccountDetails1 from './pages/Test';
 
 const App = () => {
   const { loading } = useDashboardStore();
@@ -60,6 +58,7 @@ const App = () => {
         <Route element={<ProtectedRoutes />}>
           <Route element={<BaseLayout />}>
             <Route path="/" element={<HomePage />} />
+            <Route path="/test" element={<BankAccountDetails1 />} />
             <Route path="/kyc/add" element={<AddKYC />} />
             <Route path="/kyc/edit/:id" element={<AddKYC />} />
             <Route path="/kyc" element={<VendorKYCList />} />
@@ -69,13 +68,13 @@ const App = () => {
             <Route path="/vendors/add" element={<AddVendorForm formType="vendor" />} />
             <Route path="/vendors/edit/:id" element={<AddVendorForm formType="vendor" />} />
             <Route path="/vendors/:1/service/add" element={<AddServiceForm />} />
-            {/* User Related Routes - USER MANAGEMENT  */}
+            {/* // User Related Routes - USER MANAGEMENT  */}
             <Route path="/users" element={<UsersTable />} />
             <Route path="/users/:id" element={<UserDetailsPage />} />
             <Route path="/notification" element={<Notification />} />
             <Route path="/orders" element={<Order />} />
             <Route path="/order/:id" element={<OrderDetail />} />
-            {/* Service Booking */}
+            {/* // Service Booking */}
             <Route path="/servicebookings" element={<ServiceBookingTable bookingType="all" />} />
             <Route path="/bookings/active" element={<ServiceBookingTable bookingType="active" />} />,
             <Route path="/bookings/ongoing" element={<ServiceBookingTable bookingType="ongoing" />} />,
@@ -83,14 +82,17 @@ const App = () => {
             <Route path="/bookings/cancelled" element={<ServiceBookingTable bookingType="cancelled" />} />,
             <Route path="/reports" element={<Reports />} />
             <Route path="/real-time-monitoring" element={<RealTime />} />
+            {/* // Category Routes - CATEGOTY MANAGEMENT  */}
             <Route path="/categories" element={<Category />} />
             <Route path="/categories/:categoryId" element={<Subcategory />} />
-            <Route path="/categories/:categoryId/:subcategoryId" element={<ChildrenCategory />} />
+            <Route path="/categories/:categoryId/:subcategoryId" element={<AvailableService />} />
             <Route path="/categories" element={<Category />} />
+            {/* // Product  Routes - PRODUCT MANAGEMENT  */}
             <Route path="/products" element={<Product />} />
             <Route path="/products/:id" element={<ProductInfo />} />
             <Route path="/products/add" element={<AddProduct />} />
             <Route path="/products/edit/:id" element={<EditProduct />} />
+            {/* // Service Templates  Routes - SERVICE TEMPLATES MANAGEMENT  */}
             <Route path="/service-template" element={<AvailableService />} />
             <Route path="/service-template/add" element={<CreateServiceTemplate type="add" />} />
             <Route path="/service-template/edit" element={<CreateServiceTemplate type="edit" />} />
@@ -98,7 +100,7 @@ const App = () => {
             <Route path="/services/requested" element={<RequestedService />} />
             <Route path="/services/requested/:id" element={<RequestedServiceProfile />} />
             <Route path="/services/available/:id" element={<ServiceTemplateDetails />} />
-            <Route path="/services/:id" element={<ServiceCard />} />
+            {/* // <Route path="/services/:id" element={<ServiceCard />} /> */}
             <Route path="/services/:id" element={<VendorServicePage />} />
             <Route path="/service/edit/:id" element={<AddServiceForm />} />
             <Route path="/settings" element={<Setting />} />
