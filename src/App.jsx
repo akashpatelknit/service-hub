@@ -11,14 +11,11 @@ import { Product, AddProduct, EditProduct } from './pages/Product';
 import ProtectedRoutes from './helper/ProtectedRoutes';
 import { Category, Subcategory, ChildrenCategory } from './pages/Category';
 
-import Loader from './components/common/Loader';
 import { Notification } from './pages/Notification';
 import RouteChangeHandler from './lib/RouteChangeHandler';
 import { Service, AddServiceForm, RequestedServiceTable, ServiceCard } from './pages/Service';
 import { UserDetailsPage, UserPage, UsersTable } from './pages/User';
-import { useDashboardStore } from './store/index';
-import { useGlobalStore } from './store/store';
-import { useEffect } from 'react';
+
 import { Setting } from './pages/Setting';
 import Transactions from './pages/Transactions';
 import Order from './pages/Order';
@@ -36,35 +33,26 @@ import ServiceTemplateDetails from './components/services/ServiceTemplateDetails
 import VendorServicePage from './components/services/VendorServicePage';
 import { WalletDetails, WalletTable } from './pages/Wallet';
 import { BankAccountDetails, BankAccountTable } from './pages/BankAccount';
-import BankAccountDetails1 from './pages/Test';
+import { AuthProvider } from './context/AuthContext';
 
 const App = () => {
-  const { loading } = useDashboardStore();
-  const { fetchInitialData } = useGlobalStore();
-
-  useEffect(() => {
-    fetchInitialData();
-  }, []);
-
-  if (loading) {
-    return <Loader />;
-  }
-
   return (
-    <>
-      <RouteChangeHandler />
+    <AuthProvider>
+      {/* <RouteChangeHandler /> */}
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route element={<ProtectedRoutes />}>
           <Route element={<BaseLayout />}>
             <Route path="/" element={<HomePage />} />
-            <Route path="/test" element={<BankAccountDetails1 />} />
+            {/* <Route path="/test" element={<BankAccountDetails1 />} /> */}
+            {/* // Vendor Kyc Related Routes - KYC MANAGEMENT  */}
+            <Route path="/kyc" element={<VendorKYCList />} />
             <Route path="/kyc/add" element={<AddKYC />} />
             <Route path="/kyc/edit/:id" element={<AddKYC />} />
-            <Route path="/kyc" element={<VendorKYCList />} />
             <Route path="/kyc/:id" element={<KYCProfile />} />
+            {/* // Vendor Related Routes - VENDOR MANAGEMENT  */}
             <Route path="/vendors" element={<VendorList />} />
-            <Route path="/vendors/:id" element={<VendorProfile />} />
+            <Route path="/vendor/:id" element={<VendorProfile />} />
             <Route path="/vendors/add" element={<AddVendorForm formType="vendor" />} />
             <Route path="/vendors/edit/:id" element={<AddVendorForm formType="vendor" />} />
             <Route path="/vendors/:1/service/add" element={<AddServiceForm />} />
@@ -127,7 +115,7 @@ const App = () => {
           </Route>
         </Route>
       </Routes>
-    </>
+    </AuthProvider>
   );
 };
 

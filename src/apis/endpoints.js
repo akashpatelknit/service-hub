@@ -12,6 +12,12 @@ export const ENDPOINTS = {
     },
   },
 
+  VENDORS: {
+    UPDATE_VENDOR: (id) => `/vendor/${id}`,
+    ALL_VENDORS: '/vendors',
+    VENDOR_BY_ID: (id) => `/vendor/${id}`,
+  },
+
   CATEGORIES: {
     ALL_CATEGORIES: '/categories',
     CATEGORY_BY_ID: (id) => `/categories/${id}`,
@@ -67,13 +73,13 @@ export const ENDPOINTS = {
   },
 
   WALLETS: {
-    CREATE_WALLET: '/wallets',
+    CREATE_WALLET: '/wallet',
     MY_WALLET: '/my-wallet',
-    WALLET_BY_ID: (id) => `/wallets/${id}`,
-    ADD_MONEY: (id) => `/wallets/${id}/add-money`,
-    DEDUCT_MONEY: (id) => `/wallets/${id}/deduct-money`,
-    ALL_WALLETS: '/wallets/all',
-    WALLET_STATS: '/wallets/stats',
+    WALLET_BY_ID: (id) => `/wallet/${id}`,
+    ADD_MONEY: (id) => `/wallet/${id}/add-money`,
+    DEDUCT_MONEY: (id) => `/wallet/${id}/deduct-money`,
+    ALL_WALLETS: '/wallet/all',
+    WALLET_STATS: '/wallet/stats',
   },
 
   BANK_ACCOUNTS: {

@@ -1,43 +1,26 @@
 import React, { useState } from 'react';
 import { Eye, EyeOff, Shield, Users, Calendar, TrendingUp } from 'lucide-react';
 import { apiClient } from '../../apis/client';
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 
 const AdminLogin = () => {
   const navigate = useNavigate();
-  const [loading, setLoading] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
+  const { login, isAuthenticated, error, loading } = useAuth();
+  const location = useLocation();
+
+  const from = location.state?.from?.pathname || '/';
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setLoading(true);
-    await apiClient
-      .post(
-        '/admin-auth/login',
-        { email, password },
-        {
-          withCredentials: true,
-        }
-      )
-      .then((res) => {
-        const data = res.data;
-        if (data.user) {
-          console.log(data.user);
-          localStorage.removeItem('accessToken');
-          localStorage.setItem('accessToken', data.accessToken);
-          navigate('/');
-        }
-      })
-      .catch((err) => {
-        console.error(err);
-      })
-      .finally(() => {
-        setLoading(false);
-      });
+    const result = await login(email, password);
   };
+
+  if (isAuthenticated) return <Navigate to={from} replace />;
 
   return (
     <div className="min-h-screen w-full flex">

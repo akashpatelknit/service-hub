@@ -12,7 +12,7 @@ export const kycService = {
   },
   getAllKYCs: async (params = {}) => {
     const response = await apiClient.get(ENDPOINTS.KYC.GET_ALL_KYCS, { params });
-    return response.data;
+    return response.data.kycApplications;
   },
   getPendingKYCs: async () => {
     const response = await apiClient.get(ENDPOINTS.KYC.GET_PENDING_KYCS);

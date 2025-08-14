@@ -9,6 +9,8 @@ import {
   BellOutlined,
   SearchOutlined,
 } from '@ant-design/icons';
+import { useAuth } from '../../../context/AuthContext';
+import { useNavigate } from 'react-router-dom';
 
 // Mock NotificationDrawer component for demo
 const NotificationDrawer = () => (
@@ -25,13 +27,14 @@ const NotificationDrawer = () => (
 );
 
 const Header = ({ collapsed, setCollapsed }) => {
-  const navigate = (path) => {
-    console.log(`Navigating to: ${path}`);
-  };
+  const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
   const [data, setData] = useState([]);
   const [searchFocused, setSearchFocused] = useState(false);
+  const { logout, userProfile } = useAuth();
+
+  console.log('user', userProfile);
 
   // Mock data for demo
   const mockVendors = [
@@ -79,15 +82,8 @@ const Header = ({ collapsed, setCollapsed }) => {
     }
   };
 
-  const handleLogout = () => {
-    setLoading(true);
-    // Mock logout - replace with actual implementation
-    setTimeout(() => {
-      localStorage.removeItem('accessToken');
-      navigate('/login');
-      message.success('Logout Successfully');
-      setLoading(false);
-    }, 1000);
+  const handleLogout = async () => {
+    await logout();
   };
 
   const userMenuItems = [
@@ -257,7 +253,7 @@ const Header = ({ collapsed, setCollapsed }) => {
           >
             <div className="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-gray-50 cursor-pointer transition-all duration-200 hover:shadow-sm">
               <div className="hidden md:flex flex-col items-end">
-                <span className="font-semibold text-gray-800 text-sm">MineSafe360</span>
+                <span className="font-semibold text-gray-800 text-sm">{userProfile?.fullName}</span>
                 <span className="text-xs text-gray-500">Administrator</span>
               </div>
               <Avatar

@@ -27,12 +27,12 @@ export const navigationItems = [
         to: '/vendors',
         icon: 'TeamOutlined',
       },
-      {
-        key: 'vendor-verification',
-        label: 'Verification',
-        to: '/vendors/verification',
-        icon: 'CheckCircleOutlined',
-      },
+      // {
+      //   key: 'vendor-verification',
+      //   label: 'Verification',
+      //   to: '/vendors/verification',
+      //   icon: 'CheckCircleOutlined',
+      // },
     ],
   },
 
