@@ -34,6 +34,7 @@ import VendorServicePage from './components/services/VendorServicePage';
 import { WalletDetails, WalletTable } from './pages/Wallet';
 import { BankAccountDetails, BankAccountTable } from './pages/BankAccount';
 import { AuthProvider } from './context/AuthContext';
+import Chat from './pages/Chat';
 
 const App = () => {
   return (
@@ -112,6 +113,8 @@ const App = () => {
             <Route path="/bank-accounts/rejected" element={<BankAccountTable accountType="rejected" />} />,
             <Route path="/bank-accounts/primary" element={<BankAccountTable accountType="primary" />} />,
             <Route path="/bank-accounts/:id" element={<BankAccountDetails />} />,
+            {/* Chat Management   CHAT  MANAGEMENT*/}
+            <Route path="/chats" element={<Chat />} />,
           </Route>
         </Route>
       </Routes>

@@ -18,6 +18,10 @@ const AdminLogin = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     const result = await login(email, password);
+
+    if (result.success) {
+      navigate('/');
+    }
   };
 
   if (isAuthenticated) return <Navigate to={from} replace />;

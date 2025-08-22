@@ -63,7 +63,7 @@ const VendorProfile = () => {
     dayjs(new Date().setHours(23, 59, 59)),
   ]);
 
-  const { data } = useVendorById(params.id);
+  const { data, isLoading } = useVendorById(params.id);
   const { serviceData } = useGetServicesByVendor(params.id);
 
   const vendorProfile = data;
@@ -121,6 +121,10 @@ const VendorProfile = () => {
 
   const verificationStatus = getVerificationStatus();
   const verificationProgress = getVerificationProgress();
+
+  if (isLoading) {
+    return 'Loading...';
+  }
 
   return (
     <div className="w-full space-y-4 min-h-screen">

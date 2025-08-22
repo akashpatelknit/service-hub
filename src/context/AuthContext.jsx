@@ -1,7 +1,5 @@
 // contexts/AuthContext.js
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { signInWithEmailAndPassword, signOut, onAuthStateChanged, getIdToken } from 'firebase/auth';
-import { auth } from '../lib/firebase';
 import apiClient from '../apis/client';
 
 const AuthContext = createContext({});
@@ -20,17 +18,15 @@ export const AuthProvider = ({ children }) => {
     }
   }, [error]);
 
-  // Single function to get user profile and validate system user
-  const getUserProfileAndValidate = async (firebaseUser) => {
+  // Get user profile from token
+  const getUserProfile = async (token) => {
     try {
-      // Get Firebase token first
-      const token = await getIdToken(firebaseUser);
-
-      // Set token in localStorage for the API call
+      // Set token in localStorage and apiClient headers
       localStorage.setItem('accessToken', token);
+      apiClient.defaults.headers.common['Authorization'] = `Bearer ${token}`;
 
-      // Make API call to get user profile (this also validates if user exists)
-      const response = await apiClient.get(`/admin-auth/current-user/${firebaseUser.uid}`);
+      // Make API call to get current user profile
+      const response = await apiClient.get('/admin-auth/current-user');
 
       if (!response || !response.data) {
         throw new Error('User not found in system. Please contact administrator.');
@@ -40,16 +36,19 @@ export const AuthProvider = ({ children }) => {
 
       // Check if user is blocked
       if (userData.isBlocked) {
-        throw new Error('You are blocked. Please contact administrator.');
+        throw new Error('Your account has been blocked. Please contact administrator.');
       }
 
       return userData;
     } catch (error) {
       // Remove token if there's an error
       localStorage.removeItem('accessToken');
+      delete apiClient.defaults.headers.common['Authorization'];
 
       if (error.response?.status === 404) {
         throw new Error('User not found in system. Please contact administrator.');
+      } else if (error.response?.status === 401) {
+        throw new Error('Session expired. Please login again.');
       }
 
       console.error('Error fetching user profile:', error);
@@ -58,35 +57,49 @@ export const AuthProvider = ({ children }) => {
   };
 
   // Login function
-  const login = async (email, password) => {
+  const login = async (email, password, username) => {
     try {
       setLoading(true);
       setError(null);
 
-      // Sign in with Firebase
-      const userCredential = await signInWithEmailAndPassword(auth, email, password);
-      const firebaseUser = userCredential.user;
+      // Make login API call
+      const response = await apiClient.post('/admin-auth/login', {
+        email,
+        password,
+        username,
+      });
 
-      // Get user profile and validate in one call
-      const systemUser = await getUserProfileAndValidate(firebaseUser);
-
-      setUser(firebaseUser);
-      setUserProfile(systemUser);
-      return { success: true, user: firebaseUser };
-    } catch (error) {
-      console.error('Login error:', error);
-      setError(error.message);
-      setUser(null);
-      setUserProfile(null);
-
-      // Sign out from Firebase if there was an error
-      try {
-        await signOut(auth);
-      } catch (signOutError) {
-        console.error('Error signing out:', signOutError);
+      if (!response.data || !response.success) {
+        throw new Error(response.data?.message || 'Login failed');
       }
 
-      return { success: false, error: error.message };
+      const { user: userData, tokens } = response.data;
+
+      // Set tokens in localStorage
+      localStorage.setItem('accessToken', tokens.accessToken);
+      localStorage.setItem('refreshToken', tokens.refreshToken);
+
+      // Set authorization header for future requests
+      apiClient.defaults.headers.common['Authorization'] = `Bearer ${tokens.accessToken}`;
+
+      const profile = await getUserProfile(tokens.accessToken);
+
+      setUser(profile);
+      setUserProfile(profile);
+
+      return { success: true, user: userData };
+    } catch (error) {
+      console.error('Login error:', error);
+      const errorMessage = error.response?.data?.message || error.message || 'Login failed';
+      setError(errorMessage);
+      setUser(null);
+      setUserProfile(null);
+      // Clear any stored tokens
+      localStorage.removeItem('accessToken');
+      localStorage.removeItem('refreshToken');
+      delete apiClient.defaults.headers.common['Authorization'];
+
+      return { success: false, error: errorMessage };
     } finally {
       setLoading(false);
     }
@@ -96,14 +109,25 @@ export const AuthProvider = ({ children }) => {
   const logout = async () => {
     try {
       setLoading(true);
-      await signOut(auth);
+
+      // Optional: Make logout API call to invalidate tokens on server
+      try {
+        await apiClient.post('/admin-auth/logout');
+      } catch (logoutError) {
+        // Continue with local logout even if server logout fails
+        console.warn('Server logout failed:', logoutError);
+      }
+
+      // Clear local state and storage
       setUser(null);
       setUserProfile(null);
       setError(null);
 
       // Clear tokens
       localStorage.removeItem('accessToken');
+      localStorage.removeItem('refreshToken');
       sessionStorage.removeItem('accessToken');
+      delete apiClient.defaults.headers.common['Authorization'];
     } catch (error) {
       console.error('Logout error:', error);
       setError('Failed to logout. Please try again.');
@@ -112,59 +136,94 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  // Get current user token (for API calls)
-  const getToken = async () => {
-    if (user) {
-      try {
-        return await getIdToken(user, true); // Force refresh
-      } catch (error) {
-        console.error('Error getting token:', error);
-        return null;
-      }
-    }
-    return null;
+  // Get current access token
+  const getToken = () => {
+    return localStorage.getItem('accessToken');
   };
 
-  // Refresh Firebase token and update localStorage
+  // Refresh token function
   const refreshToken = async () => {
     try {
-      const token = await getToken();
-      if (token) {
-        localStorage.setItem('accessToken', token);
-        return token;
+      const refreshTokenValue = localStorage.getItem('refreshToken');
+
+      if (!refreshTokenValue) {
+        throw new Error('No refresh token available');
       }
-      return null;
+
+      const response = await apiClient.post('/admin-auth/refresh-token', {
+        refreshToken: refreshTokenValue,
+      });
+
+      if (!response.data || !response.data.success) {
+        throw new Error('Token refresh failed');
+      }
+
+      const { accessToken, refreshToken: newRefreshToken } = response.data.tokens;
+
+      // Update tokens in localStorage
+      localStorage.setItem('accessToken', accessToken);
+      if (newRefreshToken) {
+        localStorage.setItem('refreshToken', newRefreshToken);
+      }
+
+      // Update authorization header
+      apiClient.defaults.headers.common['Authorization'] = `Bearer ${accessToken}`;
+
+      return accessToken;
     } catch (error) {
-      console.error('Error refreshing Firebase token:', error);
-      return null;
+      console.error('Error refreshing token:', error);
+
+      // If refresh fails, logout user
+      await logout();
+      throw new Error('Session expired. Please login again.');
     }
   };
 
-  // API request helper using your existing API service
-  const apiRequest = async (endpoint, method = 'GET', data = null) => {
+  // API request helper with automatic token refresh
+  const apiRequest = async (endpoint, method = 'GET', data = null, retryCount = 0) => {
     try {
-      // Ensure we have a fresh token
-      await refreshToken();
+      const token = getToken();
+      if (token) {
+        apiClient.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+      }
 
+      let response;
       switch (method.toUpperCase()) {
         case 'GET':
-          return await apiClient.get(endpoint);
+          response = await apiClient.get(endpoint);
+          break;
         case 'POST':
-          return await apiClient.post(endpoint, data);
+          response = await apiClient.post(endpoint, data);
+          break;
         case 'PUT':
-          return await apiClient.put(endpoint, data);
+          response = await apiClient.put(endpoint, data);
+          break;
         case 'DELETE':
-          return await apiClient.delete(endpoint);
+          response = await apiClient.delete(endpoint);
+          break;
+        case 'PATCH':
+          response = await apiClient.patch(endpoint, data);
+          break;
         default:
           throw new Error(`Unsupported method: ${method}`);
       }
-    } catch (error) {
-      console.error('API request error:', error);
 
-      // Handle authentication errors
-      if (error.response?.status === 401) {
-        await logout();
-        throw new Error('Session expired. Please login again.');
+      return response;
+    } catch (error) {
+      // Handle authentication errors with token refresh
+      if (error.response?.status === 401 && retryCount === 0) {
+        try {
+          await refreshToken();
+          // Retry the request once with new token
+          return await apiRequest(endpoint, method, data, 1);
+        } catch (refreshError) {
+          throw refreshError;
+        }
+      }
+
+      // Handle other errors
+      if (error.response?.status === 403) {
+        throw new Error('Access denied. You do not have permission to perform this action.');
       }
 
       throw error;
@@ -173,60 +232,69 @@ export const AuthProvider = ({ children }) => {
 
   // Check authentication state on app load
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+    const checkAuthState = async () => {
       try {
         setLoading(true);
+        const token = getToken();
 
-        if (firebaseUser) {
+        if (token) {
           try {
-            const profile = await getUserProfileAndValidate(firebaseUser);
-            setUser(firebaseUser);
+            const profile = await getUserProfile(token);
+            setUser(profile);
             setUserProfile(profile);
           } catch (error) {
             console.error('Auth validation error:', error);
             setError(error.message);
             setUser(null);
             setUserProfile(null);
-            await signOut(auth);
+
+            // Clear invalid tokens
+            localStorage.removeItem('accessToken');
+            localStorage.removeItem('refreshToken');
+            delete apiClient.defaults.headers.common['Authorization'];
           }
         } else {
-          // User is signed out
+          // No token found
           setUser(null);
           setUserProfile(null);
-          localStorage.removeItem('accessToken');
-          sessionStorage.removeItem('accessToken');
         }
       } catch (error) {
-        console.error('Auth state change error:', error);
+        console.error('Auth state check error:', error);
         setError('Authentication error occurred.');
         setUser(null);
         setUserProfile(null);
       } finally {
         setLoading(false);
       }
-    });
+    };
 
-    return unsubscribe;
+    checkAuthState();
   }, []);
-
-  // Check if user has specific permission
-  const hasPermission = (permission) => {
-    return userProfile?.permissions?.includes(permission) || false;
-  };
 
   // Check if user has specific role
   const hasRole = (role) => {
-    return userProfile?.role === role;
+    if (!userProfile?.roles || !Array.isArray(userProfile.roles)) {
+      return false;
+    }
+    return userProfile.roles.includes(role);
   };
 
-  // Check if user is admin (admin or root_admin)
+  // Check if user is admin
   const isAdmin = () => {
-    return ['admin', 'root_admin'].includes(userProfile?.role);
+    return hasRole('admin');
   };
 
-  // Check if user is root admin
-  const isRootAdmin = () => {
-    return userProfile?.role === 'root_admin';
+  // Check if user is vendor
+  const isVendor = () => {
+    return hasRole('vendor');
+  };
+
+  // Check if user has any of the specified roles
+  const hasAnyRole = (roles) => {
+    if (!Array.isArray(roles)) {
+      return false;
+    }
+    return roles.some((role) => hasRole(role));
   };
 
   const contextValue = {
@@ -245,15 +313,17 @@ export const AuthProvider = ({ children }) => {
     refreshToken,
     apiRequest,
 
-    // Permission checks
-    hasPermission,
+    // Role checks
     hasRole,
+    hasAnyRole,
     isAdmin,
-    isRootAdmin,
+    isVendor,
 
     // Computed values
     isAuthenticated: !!user && !!userProfile,
-    userName: userProfile?.profile?.firstName || userProfile?.email || 'User',
+    userName: userProfile?.fullName || userProfile?.username || 'User',
+    userEmail: userProfile?.email || '',
+    userRoles: userProfile?.roles || [],
   };
 
   return <AuthContext.Provider value={contextValue}>{children}</AuthContext.Provider>;
