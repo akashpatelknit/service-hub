@@ -17,7 +17,7 @@ const HomePage = () => {
         <div>
           <Title level={2} className="!mb-1 !text-[#1976D2] flex items-center gap-3">
             <MdOutlineHome size={32} />
-            Homekrew
+            Overview
           </Title>
           <div className="flex items-center gap-4 mt-2">
             <div className="flex items-center gap-2">
