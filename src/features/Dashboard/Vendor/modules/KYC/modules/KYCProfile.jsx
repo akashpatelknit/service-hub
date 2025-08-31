@@ -111,8 +111,6 @@ const KYCAdminView = () => {
     setModalVisible(true);
   };
 
-  console.log('formDa', formData);
-
   const handleSubmitAction = async () => {
     try {
       if (formData.status === 'approved') {
@@ -199,41 +197,40 @@ const KYCAdminView = () => {
   ];
 
   const renderAddresses = () => {
-    if (!kycData || !kycData.addresses || kycData.addresses.length === 0) {
+    const address = kycData?.address;
+    if (!kycData || !address) {
       return <Empty message="No addresses available" type="info" showIcon />;
     }
     return (
       <Row gutter={[16, 16]}>
-        {kycData.addresses.map((address, index) => (
-          <Col xs={24} lg={12} key={index}>
-            <Card
-              size="small"
-              title={
-                <Space>
-                  <HomeOutlined />
-                  {address.addressType.charAt(0).toUpperCase() + address.addressType.slice(1)} Address
-                </Space>
-              }
-            >
-              <Descriptions column={1} size="small">
-                <Descriptions.Item label="Address">
-                  {address.line1}
-                  {address.line2 && (
-                    <>
-                      <br />
-                      {address.line2}
-                    </>
-                  )}
-                </Descriptions.Item>
-                <Descriptions.Item label="City">{address.city}</Descriptions.Item>
-                <Descriptions.Item label="State">{address.state}</Descriptions.Item>
-                <Descriptions.Item label="Country">{address.country}</Descriptions.Item>
-                <Descriptions.Item label="Pincode">{address.pincode}</Descriptions.Item>
-                {address.landmark && <Descriptions.Item label="Landmark">{address.landmark}</Descriptions.Item>}
-              </Descriptions>
-            </Card>
-          </Col>
-        ))}
+        <Col xs={24} lg={12}>
+          <Card
+            size="small"
+            title={
+              <Space>
+                <HomeOutlined />
+                {address.addressType.charAt(0).toUpperCase() + address.addressType.slice(1)} Address
+              </Space>
+            }
+          >
+            <Descriptions column={1} size="small">
+              <Descriptions.Item label="Address">
+                {address.line1}
+                {address.line2 && (
+                  <>
+                    <br />
+                    {address.line2}
+                  </>
+                )}
+              </Descriptions.Item>
+              <Descriptions.Item label="City">{address.city}</Descriptions.Item>
+              <Descriptions.Item label="State">{address.state}</Descriptions.Item>
+              <Descriptions.Item label="Country">{address.country}</Descriptions.Item>
+              <Descriptions.Item label="Pincode">{address.postalCode}</Descriptions.Item>
+              {address.landmark && <Descriptions.Item label="Landmark">{address.landmark}</Descriptions.Item>}
+            </Descriptions>
+          </Card>
+        </Col>
       </Row>
     );
   };
