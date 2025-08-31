@@ -36,12 +36,11 @@ import {
   EditOutlined,
   DollarOutlined,
   CalendarOutlined,
-  EnvironmentOutlined,
+  ArrowLeftOutlined,
 } from '@ant-design/icons';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useKYCById } from '../../../../../../hooks/queries/useKycQueries';
-import { useApproveKYC, useRejectKYC } from '../../../../../../hooks/mutations/useKycMutations';
-import Loader from '../../../../../../components/common/Loader';
+import { useApproveKYC, useRejectKYC, useVerifyDocument } from '@/hooks/mutations/useKycMutations';
 
 const { Text, Title } = Typography;
 const { TextArea } = Input;
@@ -49,11 +48,10 @@ const { Option } = Select;
 
 const KYCAdminView = () => {
   const params = useParams();
+  const navigate = useNavigate();
   const [kycData, setKycData] = useState(null);
   const [modalVisible, setModalVisible] = useState(false);
   const [actionType, setActionType] = useState('');
-  const [comments, setComments] = useState('');
-  const [reason, setReason] = useState('');
   const [formData, setFormData] = useState({
     status: '',
     reason: '',
@@ -61,8 +59,7 @@ const KYCAdminView = () => {
   });
 
   const { data, isLoading } = useKYCById(params?.id);
-  const { mutateAsync: approveKyc } = useApproveKYC();
-  const { mutateAsync: rejectKyc } = useRejectKYC();
+  const approveKycMutation = useApproveKYC();
 
   useEffect(() => {
     if (data) {
@@ -114,15 +111,31 @@ const KYCAdminView = () => {
     setModalVisible(true);
   };
 
+  console.log('formDa', formData);
+
   const handleSubmitAction = async () => {
-    if (formData.status === 'approved') {
-      await approveKyc(kycData._id);
-    } else if (formData.status === 'rejected') {
-      await rejectKyc({ id: kycData._id, data: { reason: formData.reason, comments: formData.comments } });
+    try {
+      if (formData.status === 'approved') {
+        const result = await approveKycMutation.mutateAsync({
+          kycId: kycData?._id,
+          action: 'approve',
+        });
+        console.log('result', result);
+      } else if (formData.status === 'rejected') {
+        const result = await approveKycMutation.mutateAsync({
+          kycId: kycData?._id,
+          action: 'reject',
+          reason: formData.reason,
+          comments: formData.comments,
+        });
+      }
+      message.success(`KYC ${actionType} successfully!`);
+      setModalVisible(false);
+      setFormData({ status: '', reason: '', comments: '' });
+    } catch (error) {
+      console.log(error);
+      message.error(error?.response?.data?.message);
     }
-    message.success(`KYC ${actionType} successfully!`);
-    setModalVisible(false);
-    setFormData({ status: '', reason: '', comments: '' });
   };
 
   const formatDate = (dateString) => {
@@ -368,7 +381,10 @@ const KYCAdminView = () => {
   return (
     <div style={{ margin: '0 auto' }}>
       {/* Header */}
-      <Card style={{ marginBottom: 24 }}>
+      <Button icon={<ArrowLeftOutlined />} onClick={() => navigate(-1)} className="flex items-center">
+        Go Back
+      </Button>
+      <Card style={{ marginBottom: 24, marginTop: 24 }}>
         <Row justify="space-between" align="middle">
           <Col>
             <Space size="large">
@@ -418,7 +434,9 @@ const KYCAdminView = () => {
                   Update Status
                 </Button>
               )}
-              <Button icon={<EyeOutlined />}>View Full Profile</Button>
+              <Button icon={<EyeOutlined />} onClick={() => navigate(`/vendor/${kycData.vendor._id}`)}>
+                View Full Profile
+              </Button>
             </Space>
           </Col>
         </Row>
@@ -533,7 +551,7 @@ const KYCAdminView = () => {
             />
           </div>
           <div>
-            <Text strong>Comments:</Text>
+            <Text strong>Comments:@@@@@@@@@@@@</Text>
             <TextArea
               style={{ marginTop: 4 }}
               rows={4}

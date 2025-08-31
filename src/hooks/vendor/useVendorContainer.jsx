@@ -14,20 +14,17 @@ import { useState } from 'react';
 const { Text } = Typography;
 
 const getCompletionPercentage = (kyc) => {
-  let completed = 0;
+  let completed = 2;
   const total = 10;
 
   if (kyc.firstName && kyc.lastName) completed++;
   if (kyc.email) completed++;
   if (kyc.phoneNumber) completed++;
   if (kyc.dob) completed++;
-  if (kyc.addresses && kyc.addresses.length > 0) completed++;
   if (kyc.primaryDocument) completed++;
   if (kyc.selfieImage) completed++;
-  if (kyc.purpose) completed++;
   if (kyc.isKYCPaymentVerified) completed++;
   if (kyc.kycStatus === 'approved') completed++;
-
   return Math.round((completed / total) * 100);
 };
 const getStatusColor = (status) => {

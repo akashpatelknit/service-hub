@@ -5,6 +5,7 @@ import useProductFormFields from './utils/hooks/useProductFormFields';
 import InputField from '../common/InputField';
 import { addProduct, updateProduct } from './apis';
 import { useNavigate } from 'react-router-dom';
+import { useCategories } from '@/hooks/queries/useCategory';
 
 const ProductAddForm = ({ productDetails, type = 'add' }) => {
   const [form] = Form.useForm();
@@ -20,13 +21,10 @@ const ProductAddForm = ({ productDetails, type = 'add' }) => {
     },
   ]);
 
+  const { data, isLoading: loading } = useCategories({ level: 1, type: 'product' });
+
   const { description, categories, publish, generalInfo, gallery } = useProductFormFields({
-    categories: [
-      { value: '67927b178290664496ac6d65', label: 'Next.js' },
-      { value: 'sveltekit', label: 'SvelteKit' },
-      { value: 'astro', label: 'Astro' },
-      { value: 'nuxt', label: 'Nuxt.js' },
-    ],
+    categories: data?.categories || [],
     setFileList,
     fileList,
     keywords,

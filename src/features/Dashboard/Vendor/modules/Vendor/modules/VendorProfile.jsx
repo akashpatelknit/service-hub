@@ -46,6 +46,7 @@ import ServiceBookingTable from '../../../../../../components/bookings/BookingTa
 import TransactionsTable from '../../../../../../components/transactions/TransactionTable';
 import { useVendorById } from '../../../../../../hooks/queries/useVendorQueries';
 import { useGetServicesByVendor } from '../../../../../../hooks/queries/useService';
+import { useVendorTransactions } from '@/hooks/queries/useTransactionQueries';
 
 const { Title, Text } = Typography;
 const { TabPane } = Tabs;
@@ -65,31 +66,10 @@ const VendorProfile = () => {
 
   const { data, isLoading } = useVendorById(params.id);
   const { serviceData } = useGetServicesByVendor(params.id);
+  const { data: vendorTransactions, isLoading: transactionLoading } = useVendorTransactions(params.id);
 
   const vendorProfile = data;
-
-  console.log('profile', serviceData);
-
-  useEffect(() => {
-    const fetchData = async () => {
-      setLoading(true);
-
-      try {
-        // await Promise.all([
-        //   fetchVendorById(params?.id, setVendorProfile),
-        //   fetchVendorServices(params?.id, setVendorServices),
-        //   fetchVendorBookings(params?.id, setVendorBookings),
-        //   fetchVendorTransactions(params?.id, setTransactions),
-        // ]);
-      } catch (error) {
-        console.error('Error fetching vendor data:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchData();
-  }, [params?.id]);
+  const transactionTableData = vendorTransactions?.transactions || [];
 
   const getVerificationStatus = () => {
     if (!vendorProfile) return { status: 'default', text: 'Loading...', color: 'gray' };
@@ -470,9 +450,9 @@ const VendorProfile = () => {
           </TabPane>
 
           {/* Transactions Tab */}
-          <TabPane tab={`Transactions (${transactions.length})`} key="transactions">
+          <TabPane tab={`Transactions (${transactionTableData.length})`} key="transactions">
             <TransactionsTable
-              tableData={transactions}
+              tableData={transactionTableData}
               loading={loading}
               dateRange={dateRange}
               setDateRange={setDateRange}

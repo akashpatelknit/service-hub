@@ -35,8 +35,8 @@ const useProductFormFields = ({
           placeholder: 'Select category',
           required: true,
           options: categories.map((category) => ({
-            value: category.value,
-            label: category.label,
+            value: category._id,
+            label: category.name,
           })),
         },
         {

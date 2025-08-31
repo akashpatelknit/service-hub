@@ -22,9 +22,15 @@ export const kycService = {
     const response = await apiClient.get(ENDPOINTS.KYC.GET_KYC_STATS);
     return response.data;
   },
-  approveKYC: async (id) => {
-    const response = await apiClient.patch(ENDPOINTS.KYC.APPROVE_KYC(id));
-    return response.data;
+  approveKYC: async (kycId, kycData) => {
+    console.log('Approving KYC with ID:', kycId, 'and data:', kycData);
+    const response = await apiClient.patch(ENDPOINTS.KYC.APPROVE_KYC(kycId), kycData);
+    return response.kyc;
+  },
+  verifyDocument: async (kycId, documentData) => {
+    console.log('Verifying document for KYC with ID:', kycId, 'and data:', documentData);
+    const response = await apiClient.patch(ENDPOINTS.KYC.VERIFY_DOCUMENT(kycId), documentData);
+    return response.kyc;
   },
   rejectKYC: async (id, data) => {
     console.log('Rejecting KYC with ID:', id, 'and data:', data);

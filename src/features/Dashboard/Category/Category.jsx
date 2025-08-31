@@ -50,9 +50,9 @@ const Category = () => {
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [searchText, setSearchText] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
-  const [typeFilter, setTypeFilter] = useState('all');
+  const [typeFilter, setTypeFilter] = useState('service');
 
-  const { data, isLoading: loading } = useCategories({ level: 1, type: 'service' });
+  const { data, isLoading: loading } = useCategories({ level: 1, type: typeFilter });
   const { mutateAsync: editCategory, isPending: isUpdating, reset } = useUpdateCategory(selectedCategory?._id);
   const { mutateAsync: deleteCategory } = useDeleteCategory();
   const categories = data?.categories || [];

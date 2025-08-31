@@ -12,9 +12,9 @@ const TransactionsTable = ({ tableData, dateRange, setDateRange, loading }) => {
   const columns = [
     {
       title: 'User',
-      dataIndex: 'userDetails',
+      dataIndex: 'relatedEntity',
       key: 'userId',
-      render: (user) => `${user?.firstName} ${user?.lastName}`,
+      render: ({ entityId }) => `${entityId?.firstName} ${entityId?.lastName}`,
     },
     {
       title: 'Amount',
@@ -30,8 +30,9 @@ const TransactionsTable = ({ tableData, dateRange, setDateRange, loading }) => {
     },
     {
       title: 'Razorpay ID',
-      dataIndex: 'razorpayPaymentId',
-      key: 'razorpayPaymentId',
+      dataIndex: 'paymentDetails',
+      key: 'paymentDetails',
+      render: ({ gateway }) => `${gateway?.orderId}`,
     },
     {
       title: 'Purpose',

@@ -1,6 +1,7 @@
 import { message } from 'antd';
 import api from '../../../services/apiServices';
 import { productStats } from '../../../features/Dashboard/Product/utils/heplers/contants';
+import apiClient from '@/apis/client';
 
 export const fetchAllProducts = async (setter, setStatsItems, filterOptions, setLoading) => {
   setLoading(true);
@@ -44,7 +45,7 @@ export const updateProduct = async (values, id) => {
 
 export const addProduct = async (values) => {
   try {
-    const response = await api.post('/product/add', {
+    const response = await apiClient.post('/product/add', {
       ...values,
       manufacturer: {
         name: values.manufacturerName,

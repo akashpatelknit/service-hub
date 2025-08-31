@@ -468,10 +468,10 @@ const VendorList = () => {
           </Text>
         </div>
         <Space>
-          <Button icon={<ExportOutlined />} className="flex items-center">
+          {/* <Button icon={<ExportOutlined />} className="flex items-center">
             Export Vendors
-          </Button>
-          <Button
+          </Button> */}
+          {/* <Button
             type="primary"
             icon={<PlusOutlined />}
             size="large"
@@ -482,7 +482,7 @@ const VendorList = () => {
             className="flex items-center"
           >
             Add Vendor
-          </Button>
+          </Button> */}
         </Space>
       </div>
 

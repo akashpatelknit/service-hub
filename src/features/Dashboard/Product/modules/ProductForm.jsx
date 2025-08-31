@@ -8,14 +8,16 @@ import { useDashboardStore } from '../../../../store/index';
 import { fetchCategories } from '../../Category/apis';
 import { addProduct, fetchProductById, updateProduct } from '../../../product/apis';
 import { useProductStore } from '../../../product/store';
+import { useCategories } from '@/hooks/queries/useCategory';
 
 const ProductForm = () => {
   const [form] = Form.useForm();
   const params = useParams();
   const navigate = useNavigate();
-  const { categories, setCategories } = useDashboardStore();
+  // const { categories, setCategories } = useDashboardStore();
   const { productInfo, setProductInfo } = useProductStore();
   const [productImages, setProductImages] = useState([]);
+  const { data: categories, isLoading: loading } = useCategories({ level: 1, type: 'product' });
 
   useEffect(() => {
     if (params?.id) {
@@ -23,7 +25,6 @@ const ProductForm = () => {
     } else {
       setProductInfo({});
     }
-    fetchCategories(setCategories);
   }, []);
 
   useEffect(() => {
@@ -83,7 +84,7 @@ const ProductForm = () => {
           <Form.Item name="category" label="Category" rules={[{ required: true, message: 'Category is required' }]}>
             <Select
               placeholder="Category"
-              options={categories
+              categories={categories
                 ?.filter((item) => item?.type === 'product')
                 .map((item) => ({
                   value: item._id,

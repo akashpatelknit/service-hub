@@ -5,11 +5,32 @@ export const useSubmitKYC = () => useMutation({ mutationFn: kycService.submitKYC
 
 export const useApproveKYC = () => {
   const queryClient = useQueryClient();
+
   return useMutation({
-    mutationFn: (id) => kycService.approveKYC(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['kycs'] });
-      queryClient.invalidateQueries({ queryKey: ['kyc', id] });
+    mutationFn: ({ kycId, ...kycData }) => kycService.approveKYC(kycId, kycData),
+    onSuccess: (approvedKyc, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['vendor-kyc'] });
+      queryClient.invalidateQueries({ queryKey: ['kyc', variables.kycId] });
+      queryClient.invalidateQueries({ queryKey: ['vendors'] });
+    },
+    onError: (error) => {
+      console.error('Failed to approve KYC:', error);
+    },
+  });
+};
+
+export const useVerifyDocument = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ kycId, ...documentData }) => vendorKycService.verifyDocument(kycId, documentData),
+    onSuccess: (verifiedDoc, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['vendor-kyc'] });
+      queryClient.invalidateQueries({ queryKey: ['vendor-kyc', variables.kycId] });
+      queryClient.invalidateQueries({ queryKey: ['vendors'] });
+    },
+    onError: (error) => {
+      console.error('Failed to verify document:', error);
     },
   });
 };

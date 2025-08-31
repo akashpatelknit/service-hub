@@ -51,6 +51,7 @@ export const ENDPOINTS = {
     GET_PENDING_KYCS: '/vendor-kyc/pending',
     GET_KYC_STATS: '/vendor-kyc/stats',
     APPROVE_KYC: (id) => `/vendor-kyc/${id}/approve`,
+    VERIFY_DOCUMENT: (id) => `/vendor-kyc/${id}/verify-doc`,
     REJECT_KYC: (id) => `/vendor-kyc/${id}/reject`,
     MARK_REVIEW_KYC: (id) => `/vendor-kyc/${id}/review`,
     GET_KYC_BY_ID: (id) => `/vendor-kyc/${id}`,
@@ -85,5 +86,19 @@ export const ENDPOINTS = {
   BANK_ACCOUNTS: {
     ALL_BANK_ACCOUNTS: '/bank-account/all',
     BANK_ACCOUNT_STATS: '/bank-account/stats',
+  },
+
+  TRANSACTION: {
+    INDEX: 'transactions',
+    VENDOR: (id) => `/transactions/vendor/${id}`,
+    USER: (id) => `/transactions/vendor/${id}`,
+  },
+
+  PRODUCTS: {
+    ALL_PRODUCTS: '/products',
+    PRODUCT_BY_ID: (id) => `/products/${id}`,
+    ADD_PRODUCT: '/product/add',
+    EDIT_PRODUCT: (id) => `/product/update/${id}`,
+    DELETE_PRODUCT: (id) => `/product/delete/${id}`,
   },
 };
