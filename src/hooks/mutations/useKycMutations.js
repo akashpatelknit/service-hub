@@ -9,10 +9,15 @@ export const useApproveKYC = () => {
   return useMutation({
     mutationFn: ({ kycId, ...kycData }) => kycService.approveKYC(kycId, kycData),
     onSuccess: (approvedKyc, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['kycs'] }); // Invalidate list
+      queryClient.invalidateQueries({ queryKey: ['kycs', {}] }); // If you use empty filters
+      queryClient.invalidateQueries({ queryKey: ['kycs', variables.filters] }); // If filters are dynamic
       queryClient.invalidateQueries({ queryKey: ['vendor-kyc'] });
       queryClient.invalidateQueries({ queryKey: ['kyc', variables.kycId] });
+      queryClient.invalidateQueries({ queryKey: ['kyc'] });
       queryClient.invalidateQueries({ queryKey: ['vendors'] });
     },
+
     onError: (error) => {
       console.error('Failed to approve KYC:', error);
     },

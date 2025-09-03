@@ -50,7 +50,7 @@ export const ENDPOINTS = {
     GET_ALL_KYCS: '/vendor-kyc',
     GET_PENDING_KYCS: '/vendor-kyc/pending',
     GET_KYC_STATS: '/vendor-kyc/stats',
-    APPROVE_KYC: (id) => `/vendor-kyc/${id}/approve`,
+    APPROVE_KYC: (id) => `/vendor-kyc/${id}/update`,
     VERIFY_DOCUMENT: (id) => `/vendor-kyc/${id}/verify-doc`,
     REJECT_KYC: (id) => `/vendor-kyc/${id}/reject`,
     MARK_REVIEW_KYC: (id) => `/vendor-kyc/${id}/review`,

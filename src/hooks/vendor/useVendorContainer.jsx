@@ -10,6 +10,7 @@ import {
 } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
+import { useApproveKYC } from '@/hooks/mutations/useKycMutations';
 
 const { Text } = Typography;
 
@@ -42,6 +43,7 @@ const getStatusColor = (status) => {
 export const useVendorContainer = () => {
   const navigate = useNavigate();
   const [selectedKyc, setSelectedKyc] = useState(null);
+  const approveKycMutation = useApproveKYC();
 
   const columns = [
     {
@@ -51,7 +53,7 @@ export const useVendorContainer = () => {
       render: (_, record) => (
         <div className="flex items-center gap-3">
           <div className="relative">
-            <Avatar size={40} className="border-2 border-gray-200" icon={<UserOutlined />}>
+            <Avatar size={40} className="border-2 border-gray-200" icon={<UserOutlined />} src={record?.selfieImage}>
               {record.vendor?.firstName?.[0]}
               {record.vendor?.lastName?.[0]}
             </Avatar>
@@ -201,17 +203,28 @@ export const useVendorContainer = () => {
 
             {record.kycStatus === 'pending' && (
               <Tooltip title="Quick Approve">
-                <Button shape="square" size="small" icon={<CheckCircleOutlined />} className="text-green-600" />
+                <Button
+                  shape="square"
+                  size="small"
+                  onClick={async () =>
+                    await approveKycMutation.mutateAsync({
+                      kycId: record?._id,
+                      status: 'approved',
+                    })
+                  }
+                  icon={<CheckCircleOutlined />}
+                  className="text-green-600"
+                />
               </Tooltip>
             )}
 
             <Dropdown
               overlay={
                 <Menu>
-                  <Menu.Item key="view">View Full Profile</Menu.Item>
+                  {/* <Menu.Item key="view">View Full Profile</Menu.Item> */}
 
                   <Menu.Divider />
-                  {record.kycStatus === 'pending' && (
+                  {/* {record.kycStatus === 'pending' && (
                     <>
                       <Menu.Item key="approve" className="text-green-600">
                         Approve KYC
@@ -220,12 +233,12 @@ export const useVendorContainer = () => {
                         Reject KYC
                       </Menu.Item>
                     </>
-                  )}
-                  {record.kycStatus === 'approved' && (
+                  )} */}
+                  {/* {record.kycStatus === 'approved' && (
                     <Menu.Item key="revoke" className="text-orange-600">
                       Revoke Approval
                     </Menu.Item>
-                  )}
+                  )} */}
                 </Menu>
               }
               trigger={['click']}

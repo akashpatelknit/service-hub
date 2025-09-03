@@ -22,6 +22,7 @@ import {
   Tooltip,
   Empty,
   Spin,
+  Flex,
 } from 'antd';
 import {
   UserOutlined,
@@ -40,7 +41,7 @@ import {
 } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useKYCById } from '../../../../../../hooks/queries/useKycQueries';
-import { useApproveKYC, useRejectKYC, useVerifyDocument } from '@/hooks/mutations/useKycMutations';
+import { useApproveKYC } from '@/hooks/mutations/useKycMutations';
 
 const { Text, Title } = Typography;
 const { TextArea } = Input;
@@ -112,21 +113,18 @@ const KYCAdminView = () => {
   };
 
   const handleSubmitAction = async () => {
+    if (formData.status === 'rejected' && !formData?.reason) {
+      message.error('Reason is required');
+      return;
+    }
     try {
-      if (formData.status === 'approved') {
-        const result = await approveKycMutation.mutateAsync({
-          kycId: kycData?._id,
-          action: 'approve',
-        });
-        console.log('result', result);
-      } else if (formData.status === 'rejected') {
-        const result = await approveKycMutation.mutateAsync({
-          kycId: kycData?._id,
-          action: 'reject',
-          reason: formData.reason,
-          comments: formData.comments,
-        });
-      }
+      const result = await approveKycMutation.mutateAsync({
+        kycId: kycData?._id,
+        status: formData.status,
+        comments: formData.comments,
+        reason: formData.reason,
+      });
+
       message.success(`KYC ${actionType} successfully!`);
       setModalVisible(false);
       setFormData({ status: '', reason: '', comments: '' });
@@ -377,15 +375,36 @@ const KYCAdminView = () => {
 
   return (
     <div style={{ margin: '0 auto' }}>
-      {/* Header */}
-      <Button icon={<ArrowLeftOutlined />} onClick={() => navigate(-1)} className="flex items-center">
-        Go Back
-      </Button>
-      <Card style={{ marginBottom: 24, marginTop: 24 }}>
+      <Flex justify="space-between">
+        <Button icon={<ArrowLeftOutlined />} onClick={() => navigate(-1)} className="flex items-center">
+          Go Back
+        </Button>
+        <Space>
+          {kycData.kycStatus === 'pending' || kycData.kycStatus === 'under_review' ? (
+            <>
+              <Button type="primary" icon={<CheckCircleOutlined />} onClick={() => handleAction('approve')}>
+                Approve
+              </Button>
+              <Button danger icon={<CloseCircleOutlined />} onClick={() => handleAction('reject')}>
+                Reject
+              </Button>
+            </>
+          ) : (
+            <Button icon={<EditOutlined />} onClick={() => handleAction('update')}>
+              Update Status
+            </Button>
+          )}
+          <Button icon={<EyeOutlined />} onClick={() => navigate(`/vendor/${kycData.vendor._id}`)}>
+            View Full Profile
+          </Button>
+        </Space>
+      </Flex>
+
+      <Card style={{ marginBottom: 16, marginTop: 16 }}>
         <Row justify="space-between" align="middle">
           <Col>
             <Space size="large">
-              <Avatar size={64} icon={<UserOutlined />} />
+              <Avatar size={64} icon={<UserOutlined />} src={kycData?.selfieImage} />
               <div>
                 <Title level={3} style={{ margin: 0 }}>
                   {`${kycData.firstName} ${kycData.lastName}`}
@@ -415,32 +434,11 @@ const KYCAdminView = () => {
               </div>
             </Space>
           </Col>
-          <Col>
-            <Space>
-              {kycData.kycStatus === 'pending' || kycData.kycStatus === 'under_review' ? (
-                <>
-                  <Button type="primary" icon={<CheckCircleOutlined />} onClick={() => handleAction('approve')}>
-                    Approve
-                  </Button>
-                  <Button danger icon={<CloseCircleOutlined />} onClick={() => handleAction('reject')}>
-                    Reject
-                  </Button>
-                </>
-              ) : (
-                <Button icon={<EditOutlined />} onClick={() => handleAction('update')}>
-                  Update Status
-                </Button>
-              )}
-              <Button icon={<EyeOutlined />} onClick={() => navigate(`/vendor/${kycData.vendor._id}`)}>
-                View Full Profile
-              </Button>
-            </Space>
-          </Col>
         </Row>
       </Card>
 
       {/* Summary Cards */}
-      <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
+      <Row gutter={[16, 16]} style={{ marginBottom: 16 }}>
         <Col xs={24} sm={12} lg={6}>
           <Card>
             <div style={{ textAlign: 'center' }}>
@@ -528,8 +526,8 @@ const KYCAdminView = () => {
             <Text strong>Status:</Text>
             <Select
               style={{ width: '100%', marginTop: 4 }}
-              placeholder="Select new status"
-              value={formData.status}
+              placeholder="Select status"
+              value={formData?.status}
               onChange={(value) => setFormData({ ...formData, status: value })}
             >
               <Option value="approved">Approved</Option>
@@ -548,7 +546,7 @@ const KYCAdminView = () => {
             />
           </div>
           <div>
-            <Text strong>Comments:@@@@@@@@@@@@</Text>
+            <Text strong>Comments:</Text>
             <TextArea
               style={{ marginTop: 4 }}
               rows={4}

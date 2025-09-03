@@ -43,8 +43,6 @@ import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
 
 import DateRange from '../../../../../components/DateRange';
-import { useVendorStore } from '../../store';
-import { fetchVendors } from '../../apis';
 import { useAllVendors } from '../../../../../hooks/queries/useVendorQueries';
 import { isArray } from 'lodash';
 import { useUpdateVendorInformation } from '../../../../../hooks/mutations/useVendorMutations';
@@ -56,10 +54,9 @@ const { Option } = Select;
 
 const VendorList = () => {
   const navigate = useNavigate();
-  const { setVendors, setLoading, setVendorProfile } = useVendorStore();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
-  const [verificationFilter, setVerificationFilter] = useState('all');
+  const [verificationFilter, setVerificationFilter] = useState('verified');
   const [availabilityFilter, setAvailabilityFilter] = useState('all');
   const [dateRange, setDateRange] = useState([dayjs().subtract(100, 'day').startOf('day'), dayjs().endOf('day')]);
 
@@ -171,7 +168,7 @@ const VendorList = () => {
       render: (_, record) => (
         <div className="flex items-center gap-3">
           <div className="relative">
-            <Avatar size={48} src={record.avatar} className="border-2 border-gray-200" icon={<UserOutlined />}>
+            <Avatar size={48} className="border-2 border-gray-200" icon={<UserOutlined />} src={record?.avatar}>
               {record.firstName?.[0]}
               {record.lastName?.[0]}
             </Avatar>
@@ -409,17 +406,6 @@ const VendorList = () => {
                 className="text-blue-600"
               />
             </Tooltip>
-            <Tooltip title="Edit Vendor">
-              <Button
-                size="small"
-                icon={<EditOutlined />}
-                onClick={() => {
-                  setVendorProfile(record);
-                  navigate(`/vendor/edit/${record._id}`);
-                }}
-                className="text-green-600"
-              />
-            </Tooltip>
             <Dropdown
               overlay={
                 <Menu>
@@ -467,23 +453,6 @@ const VendorList = () => {
             Manage service providers, verification status, and platform access
           </Text>
         </div>
-        <Space>
-          {/* <Button icon={<ExportOutlined />} className="flex items-center">
-            Export Vendors
-          </Button> */}
-          {/* <Button
-            type="primary"
-            icon={<PlusOutlined />}
-            size="large"
-            onClick={() => {
-              setVendorProfile({});
-              navigate('/vendor/add');
-            }}
-            className="flex items-center"
-          >
-            Add Vendor
-          </Button> */}
-        </Space>
       </div>
 
       {/* Statistics Cards */}

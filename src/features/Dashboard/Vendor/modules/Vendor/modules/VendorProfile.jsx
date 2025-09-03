@@ -108,17 +108,14 @@ const VendorProfile = () => {
 
   return (
     <div className="w-full space-y-4 min-h-screen">
-      <div className="flex items-center gap-3 mb-6">
+      <div className="flex items-center gap-3 mb-4">
         <Button icon={<ArrowLeftOutlined />} onClick={() => navigate(-1)} className="flex items-center">
           Go Back
         </Button>
-        <Title level={2} className="!mb-0 !text-[#1976D2]">
-          Vendor Profile
-        </Title>
       </div>
 
       {/* Enhanced Profile Header */}
-      <Card className="hover:shadow-lg transition-shadow duration-300" style={{ borderRadius: '12px' }}>
+      <Card  style={{ borderRadius: '12px' }}>
         <Row gutter={[24, 24]} align="middle">
           <Col xs={24} sm={8} md={6} lg={4}>
             <div className="text-center">
@@ -269,7 +266,7 @@ const VendorProfile = () => {
       </Card>
 
       {/* Main Content Tabs */}
-      <Card className="hover:shadow-lg transition-shadow duration-300" style={{ borderRadius: '12px' }}>
+      <Card  style={{ borderRadius: '12px' }}>
         <Tabs activeKey={activeTab} onChange={setActiveTab} size="large">
           {/* Overview Tab */}
           <TabPane tab="Overview" key="overview">
