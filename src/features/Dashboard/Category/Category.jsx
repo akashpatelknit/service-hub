@@ -381,16 +381,6 @@ const Category = () => {
               <Option value="product">Product</Option>
             </Select>
           </Col>
-          <Col xs={24} sm={12} md={8} lg={6}>
-            <Space>
-              <Button icon={<FilterOutlined />} className="flex items-center">
-                Advanced Filters
-              </Button>
-              <Text className="text-sm text-gray-500">
-                Showing {filteredCategories.length} of {categories.length} categories
-              </Text>
-            </Space>
-          </Col>
         </Row>
       </Card>
 

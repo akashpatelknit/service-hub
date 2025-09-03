@@ -15,6 +15,7 @@ const Orders = () => {
     setLoading(true);
     fetchAllOrders(setOrders).finally(() => setLoading(false));
   }, []);
+
   return (
     <div>
       <OrderTable tableData={orders} loading={loading} dateRange={dateRange} setDateRange={setDateRange} />

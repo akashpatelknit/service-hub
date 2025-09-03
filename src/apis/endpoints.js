@@ -101,4 +101,18 @@ export const ENDPOINTS = {
     EDIT_PRODUCT: (id) => `/product/update/${id}`,
     DELETE_PRODUCT: (id) => `/product/delete/${id}`,
   },
+
+  ORDERS: {
+    ALL_ORDERS: '/orders',
+    MY_ORDERS: '/orders/my-orders',
+    VENDOR_ORDERS: (vendorId) => `/orders/vendor/${vendorId}`,
+    ORDER_BY_ID: (orderId) => `/orders/${orderId}`,
+    UPDATE_ORDER_STATUS: (orderId) => `/orders/${orderId}`,
+  },
+
+  TRANSACTIONS: {
+    ALL_TRANSACTIONS: '/transactions',
+    VENDOR_TRANSACTIONS: (vendorId) => `/transactions/vendor/${vendorId}`,
+    USER_TRANSACTIONS: (userId) => `/transactions/user/${userId}`,
+  },
 };

@@ -3,7 +3,7 @@ import api from '../../../../services/apiServices';
 export const fetchAllOrders = async (setter) => {
   try {
     const response = await api.get('/orders');
-    setter(response.data);
+    setter(response.data.orders);
   } catch (error) {}
 };
 

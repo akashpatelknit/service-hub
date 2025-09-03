@@ -18,7 +18,7 @@ import { UserDetailsPage, UserPage, UsersTable } from './pages/User';
 
 import { Setting } from './pages/Setting';
 import Transactions from './pages/Transactions';
-import Order from './pages/Order';
+import { Orders } from './pages/Order';
 import ServiceBookingTable from './features/Dashboard/Orders/modules/ServiceBooking';
 
 import { Coupons, CouponForm } from './pages/Coupon';
@@ -61,10 +61,10 @@ const App = () => {
             <Route path="/users" element={<UsersTable />} />
             <Route path="/users/:id" element={<UserDetailsPage />} />
             <Route path="/notification" element={<Notification />} />
-            <Route path="/orders" element={<Order />} />
+            <Route path="/orders" element={<Orders />} />
             <Route path="/order/:id" element={<OrderDetail />} />
             {/* // Service Booking */}
-            <Route path="/servicebookings" element={<ServiceBookingTable bookingType="all" />} />
+            <Route path="/bookings" element={<ServiceBookingTable bookingType="all" />} />
             <Route path="/bookings/active" element={<ServiceBookingTable bookingType="active" />} />,
             <Route path="/bookings/ongoing" element={<ServiceBookingTable bookingType="ongoing" />} />,
             <Route path="/bookings/completed" element={<ServiceBookingTable bookingType="completed" />} />,
@@ -85,8 +85,8 @@ const App = () => {
             <Route path="/service-template" element={<AvailableService />} />
             <Route path="/service-template/add" element={<CreateServiceTemplate type="add" />} />
             <Route path="/service-template/edit" element={<CreateServiceTemplate type="edit" />} />
-            <Route path="/services" element={<Service />} />
-            <Route path="/services/requested" element={<RequestedService />} />
+            <Route path="/services" element={<Service type="approved" />} />
+            <Route path="/services/requested" element={<Service type="pending" />} />
             <Route path="/services/requested/:id" element={<RequestedServiceProfile />} />
             <Route path="/services/available/:id" element={<ServiceTemplateDetails />} />
             {/* // <Route path="/services/:id" element={<ServiceCard />} /> */}

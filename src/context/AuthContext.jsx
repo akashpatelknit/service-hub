@@ -6,10 +6,10 @@ const AuthContext = createContext({});
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [userProfile, setUserProfile] = useState(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true); // Start with true
   const [error, setError] = useState(null);
+  const [initialized, setInitialized] = useState(false); // Add initialization flag
 
-  // Clear error after 5 seconds
   useEffect(() => {
     if (error) {
       const timer = setTimeout(() => setError(null), 5000);
@@ -17,7 +17,6 @@ export const AuthProvider = ({ children }) => {
     }
   }, [error]);
 
-  // Get user profile from token
   const getUserProfile = async (token) => {
     try {
       // Set token in localStorage and apiClient headers
@@ -85,6 +84,7 @@ export const AuthProvider = ({ children }) => {
 
       setUser(profile);
       setUserProfile(profile);
+      setInitialized(true);
 
       return { success: true, user: userData };
     } catch (error) {
@@ -121,6 +121,7 @@ export const AuthProvider = ({ children }) => {
       setUser(null);
       setUserProfile(null);
       setError(null);
+      setInitialized(true); // Keep initialized as true
 
       // Clear tokens
       localStorage.removeItem('accessToken');
@@ -233,7 +234,7 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     const checkAuthState = async () => {
       try {
-        setLoading(true);
+        // Don't set loading here, it's already true from initial state
         const token = getToken();
 
         if (token) {
@@ -264,6 +265,7 @@ export const AuthProvider = ({ children }) => {
         setUserProfile(null);
       } finally {
         setLoading(false);
+        setInitialized(true);
       }
     };
 
@@ -302,6 +304,7 @@ export const AuthProvider = ({ children }) => {
     userProfile,
     loading,
     error,
+    initialized,
 
     // Authentication methods
     login,

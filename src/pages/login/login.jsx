@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { Eye, EyeOff, Shield, Users, Calendar, TrendingUp } from 'lucide-react';
-import { apiClient } from '../../apis/client';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 

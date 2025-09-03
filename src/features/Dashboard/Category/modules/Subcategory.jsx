@@ -283,20 +283,6 @@ const Subcategory = () => {
 
   return (
     <div className="w-full space-y-4 min-h-screen">
-      {/* Breadcrumb Navigation */}
-      <Breadcrumb className="mb-4">
-        <Breadcrumb.Item>
-          <HomeOutlined />
-        </Breadcrumb.Item>
-        <Breadcrumb.Item>
-          <span className="cursor-pointer text-blue-600 hover:underline" onClick={() => navigate('/categories')}>
-            Categories
-          </span>
-        </Breadcrumb.Item>
-        <Breadcrumb.Item>{categoryData?.category?.name || 'Loading...'}</Breadcrumb.Item>
-        <Breadcrumb.Item>Subcategories</Breadcrumb.Item>
-      </Breadcrumb>
-
       {/* Header Section */}
       <div className="flex justify-between items-start">
         <div>
@@ -309,12 +295,6 @@ const Subcategory = () => {
             <AppstoreOutlined style={{ fontSize: '28px' }} />
             Subcategory Management
           </Title>
-          <div className="flex items-center gap-2">
-            <Text className="text-gray-600">Managing subcategories for</Text>
-            <Tag color="blue" className="px-3 py-1">
-              {categoryData?.category?.name || 'Loading...'}
-            </Tag>
-          </div>
         </div>
         <Space>
           <Button icon={<ExportOutlined />} className="flex items-center">
@@ -419,16 +399,6 @@ const Subcategory = () => {
               <Option value="active">Active</Option>
               <Option value="inactive">Inactive</Option>
             </Select>
-          </Col>
-          <Col xs={24} sm={12} md={8} lg={6}>
-            <Space>
-              <Button icon={<FilterOutlined />} className="flex items-center">
-                Advanced Filters
-              </Button>
-              <Text className="text-sm text-gray-500 whitespace-nowrap">
-                Showing {filteredSubCategories.length} of {subCategoriesData.length} subcategories
-              </Text>
-            </Space>
           </Col>
         </Row>
       </Card>

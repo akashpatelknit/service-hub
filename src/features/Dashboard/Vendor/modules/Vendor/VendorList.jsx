@@ -46,6 +46,7 @@ import DateRange from '../../../../../components/DateRange';
 import { useAllVendors } from '../../../../../hooks/queries/useVendorQueries';
 import { isArray } from 'lodash';
 import { useUpdateVendorInformation } from '../../../../../hooks/mutations/useVendorMutations';
+import Address from '@/components/common/Address';
 
 dayjs.extend(relativeTime);
 const { Title, Text } = Typography;
@@ -59,6 +60,20 @@ const VendorList = () => {
   const [verificationFilter, setVerificationFilter] = useState('verified');
   const [availabilityFilter, setAvailabilityFilter] = useState('all');
   const [dateRange, setDateRange] = useState([dayjs().subtract(100, 'day').startOf('day'), dayjs().endOf('day')]);
+
+  const [filters, setFilters] = useState({
+    page: 1,
+    limit: 10,
+    sortBy: 'createdAt',
+    sortOrder: 'desc',
+    orderStatus: 'all',
+    paymentStatus: 'all',
+    userType: 'all',
+    userId: '',
+    dateFrom: '',
+    dateTo: '',
+    search: '',
+  });
 
   const { data, isLoading: loading } = useAllVendors();
   const {} = useUpdateVendorInformation();
@@ -313,37 +328,12 @@ const VendorList = () => {
       ),
     },
     {
-      title: 'Services & Location',
-      key: 'services',
+      title: 'Address',
+      key: 'address',
       width: 180,
       render: (_, record) => (
         <div className="space-y-2">
-          {record.serviceCategories && record.serviceCategories.length > 0 && (
-            <div>
-              <Text className="text-xs font-medium text-gray-700 block mb-1">
-                Categories: {record.serviceCategories.length}
-              </Text>
-            </div>
-          )}
-
-          {record.services && record.services.length > 0 && (
-            <div>
-              <Text className="text-xs font-medium text-gray-700 block mb-1">Services: {record.services.length}</Text>
-            </div>
-          )}
-
-          {record.currentCoordinates && record.currentCoordinates.coordinates && (
-            <div className="flex items-center gap-1">
-              <EnvironmentOutlined className="text-blue-600" size={12} />
-              <Text className="text-xs text-gray-600">Location tracked</Text>
-            </div>
-          )}
-
-          {record.fcmTokens && record.fcmTokens.filter((token) => token.isActive).length > 0 && (
-            <Text className="text-xs text-purple-600">
-              {record.fcmTokens.filter((token) => token.isActive).length} device(s)
-            </Text>
-          )}
+          <Address address={record?.address} />
         </div>
       ),
     },
@@ -569,11 +559,6 @@ const VendorList = () => {
           </Col>
           <Col xs={24} sm={12} md={8} lg={6}>
             <DateRange dateRange={dateRange} setDateRange={setDateRange} />
-          </Col>
-          <Col xs={24} sm={12} md={4} lg={3}>
-            <Button icon={<FilterOutlined />} style={{ width: '100%' }} className="flex items-center justify-center">
-              Advanced
-            </Button>
           </Col>
         </Row>
       </Card>
