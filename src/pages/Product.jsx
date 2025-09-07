@@ -1,5 +1,11 @@
-import Product from '../features/Dashboard/Product';
-import AddProduct from '../features/Dashboard/Product/modules/AddProduct';
-import EditProduct from '../features/Dashboard/Product/modules/EditProduct';
+import ProductContainer from '@/containers/ProductContainer';
 
-export { Product, AddProduct, EditProduct };
+const Product = () => {
+  return (
+    <div>
+      <ProductContainer />
+    </div>
+  );
+};
+
+export default Product;

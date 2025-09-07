@@ -28,7 +28,6 @@ const Product = () => {
 
   return (
     <Flex vertical gap={16}>
-      <StatsCards statsItems={statsItems} />
       <ProductTable
         dateRange={dateRange}
         setDateRange={setDateRange}

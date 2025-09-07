@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { Card, Button, Form } from 'antd';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Card, Button, Form, Upload, Image, message } from 'antd';
 
 import useProductFormFields from './utils/hooks/useProductFormFields';
 import InputField from '../common/InputField';
@@ -12,14 +12,7 @@ const ProductAddForm = ({ productDetails, type = 'add' }) => {
   const navigate = useNavigate();
   const [initialValues, setInitialValues] = useState({});
   const [keywords, setKeywords] = useState([]);
-  const [fileList, setFileList] = useState([
-    {
-      uid: '-1',
-      name: 'image.png',
-      status: 'done',
-      url: 'https://zos.alipayobjects.com/rmsportal/jkjgkEfvpUPVyRjUImniVslZfWPnJuuZ.png',
-    },
-  ]);
+  const [fileList, setFileList] = useState([]);
 
   const { data, isLoading: loading } = useCategories({ level: 1, type: 'product' });
 
@@ -60,6 +53,21 @@ const ProductAddForm = ({ productDetails, type = 'add' }) => {
       form.resetFields();
       setKeywords([]);
       navigate('/products');
+    });
+  };
+
+  const onChange = ({ fileList: newFileList }) => {
+    setFileList(newFileList);
+
+    // Update form value with successful uploads
+    const uploadedFiles = newFileList
+      .filter((file) => file.status === 'done')
+      .map((file) => file.response?.data?.uploadedImages || [])
+      .flat();
+
+    // Set form field value
+    form.setFieldsValue({
+      images: uploadedFiles,
     });
   };
 
@@ -167,24 +175,60 @@ const ProductAddForm = ({ productDetails, type = 'add' }) => {
             className="border-[#d9d9d9]"
             styles={{ body: { padding: 16 }, header: { padding: 16 } }}
           >
-            {gallery.map((field, index) => {
-              return (
-                <InputField
-                  name={field.name}
-                  label={field.label}
-                  fieldType={field.fieldType}
-                  key={index}
-                  required={field.required}
-                  options={field.options}
-                  onPreview={field.onPreview}
-                  onChange={field.onChange}
-                  setFileList={setFileList}
-                  fileList={field.fileList}
-                  multiple={field.multiple}
-                  className="mb-3"
-                />
-              );
-            })}
+            <Form.Item
+              label="Product Images"
+              name="images"
+              rules={[
+                {
+                  required: true,
+                  message: `Please select Images!     `,
+                },
+              ]}
+            >
+              {productDetails?._id && (
+                <div className="mb-2">
+                  <span className="block mb-1">Existing Images:</span>
+                  <div className="grid grid-cols-3 gap-2">
+                    {productDetails.productImages && productDetails.productImages.length > 0 ? (
+                      productDetails.productImages.map((img, index) => (
+                        <Image
+                          key={index}
+                          src={img}
+                          alt={`Product Image ${index + 1}`}
+                          className="h-20 w-20 object-cover"
+                        />
+                      ))
+                    ) : (
+                      <span>No images available</span>
+                    )}
+                  </div>
+                </div>
+              )}
+              <Upload
+                action={`http://localhost:8000/api/v1/products/${productDetails?._id}/images`}
+                listType="picture-card"
+                fileList={fileList}
+                onChange={onChange}
+                multiple
+                name="images"
+                accept="image/*"
+                beforeUpload={(file) => {
+                  const isImage = file.type.startsWith('image/');
+                  if (!isImage) {
+                    message.error('You can only upload image files!');
+                  }
+
+                  const isLt10M = file.size / 1024 / 1024 < 10;
+                  if (!isLt10M) {
+                    message.error('Image must be smaller than 10MB!');
+                  }
+
+                  return isImage && isLt10M;
+                }}
+              >
+                Upload
+              </Upload>
+            </Form.Item>
           </Card>
           <div className="mt-0">
             <Button type="primary" htmlType="submit">

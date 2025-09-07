@@ -371,6 +371,12 @@ export const navigationItems = [
       },
     ],
   },
+  {
+    key: 'banner',
+    label: 'Banner',
+    icon: 'SettingOutlined',
+    to: '/banner',
+  },
 
   // Settings - Always last
   {

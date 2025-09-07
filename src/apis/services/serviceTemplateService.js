@@ -48,9 +48,9 @@ export const serviceTemplateService = {
     const response = await apiClient.get(ENDPOINTS.SERVICE_TEMPLATES.GET_ALL_SERVICE_REQUESTS, { params });
     return response.data;
   },
-  updateServiceRequestStatus: async (requestId, status) => {
+  updateServiceRequestStatus: async (requestId, data) => {
     const response = await apiClient.put(ENDPOINTS.SERVICE_TEMPLATES.UPDATE_SERVICE_REQUEST_STATUS(requestId), {
-      status,
+      ...data,
     });
     return response.data;
   },

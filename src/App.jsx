@@ -6,7 +6,7 @@ import RealTime from './pages/realtime/realtime';
 import Login from './pages/login/login';
 
 import { VendorList, VendorProfile, KYCProfile, AddKYC, AddVendorForm } from './pages/Vendor';
-import { Product, AddProduct, EditProduct } from './pages/Product';
+import Product from './pages/Product';
 
 import ProtectedRoutes from './helper/ProtectedRoutes';
 import { Category, Subcategory, ChildrenCategory } from './pages/Category';
@@ -35,6 +35,7 @@ import { WalletDetails, WalletTable } from './pages/Wallet';
 import { BankAccountDetails, BankAccountTable } from './pages/BankAccount';
 import { AuthProvider } from './context/AuthContext';
 import Chat from './pages/Chat';
+import Banner from '@/pages/Banner';
 
 const App = () => {
   return (
@@ -78,9 +79,9 @@ const App = () => {
             <Route path="/categories" element={<Category />} />
             {/* // Product  Routes - PRODUCT MANAGEMENT  */}
             <Route path="/products" element={<Product />} />
-            <Route path="/products/:id" element={<ProductInfo />} />
+            {/* <Route path="/products/:id" element={<ProductInfo />} />
             <Route path="/products/add" element={<AddProduct />} />
-            <Route path="/products/edit/:id" element={<EditProduct />} />
+            <Route path="/products/edit/:id" element={<EditProduct />} /> */}
             {/* // Service Templates  Routes - SERVICE TEMPLATES MANAGEMENT  */}
             <Route path="/service-template" element={<AvailableService />} />
             <Route path="/service-template/add" element={<CreateServiceTemplate type="add" />} />
@@ -113,7 +114,7 @@ const App = () => {
             <Route path="/bank-accounts/rejected" element={<BankAccountTable accountType="rejected" />} />,
             <Route path="/bank-accounts/primary" element={<BankAccountTable accountType="primary" />} />,
             <Route path="/bank-accounts/:id" element={<BankAccountDetails />} />,
-            {/* Chat Management   CHAT  MANAGEMENT*/}
+            <Route path="/banner" element={<Banner />} />,{/* Chat Management   CHAT  MANAGEMENT*/}
             <Route path="/chats" element={<Chat />} />,
           </Route>
         </Route>

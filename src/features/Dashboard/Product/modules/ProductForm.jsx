@@ -1,11 +1,10 @@
 import { FileUploaderRegular } from '@uploadcare/react-uploader';
 import { Button, Card, Empty, Flex, Form, Input, message, Select } from 'antd';
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { CloseOutlined } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
-import { useDashboardStore } from '../../../../store/index';
-import { fetchCategories } from '../../Category/apis';
+
 import { addProduct, fetchProductById, updateProduct } from '../../../product/apis';
 import { useProductStore } from '../../../product/store';
 import { useCategories } from '@/hooks/queries/useCategory';
@@ -14,7 +13,6 @@ const ProductForm = () => {
   const [form] = Form.useForm();
   const params = useParams();
   const navigate = useNavigate();
-  // const { categories, setCategories } = useDashboardStore();
   const { productInfo, setProductInfo } = useProductStore();
   const [productImages, setProductImages] = useState([]);
   const { data: categories, isLoading: loading } = useCategories({ level: 1, type: 'product' });

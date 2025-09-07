@@ -1,22 +1,31 @@
 import { useEffect, useState } from 'react';
-import { Flex } from 'antd';
+import { Button, Flex } from 'antd';
 
-import { useParams } from 'react-router-dom';
+import { useNavigate, useNavigation, useParams } from 'react-router-dom';
 
 import ProductAddForm from '../../../../components/product/ProductAddForm';
 import { fetchProductById } from '../../../../components/product/apis';
+import { ArrowLeftOutlined } from '@ant-design/icons';
 
 const EditProduct = () => {
   const params = useParams();
+  const navigate = useNavigate();
   const [productDetails, setProductDetails] = useState(null);
 
   useEffect(() => {
     fetchProductById(params.id, setProductDetails);
   }, [params.id]);
 
+  const refetchFormData = () => {
+    fetchProductById(params.id, setProductDetails);
+  };
+
   return (
     <Flex vertical gap={16}>
-      <ProductAddForm productDetails={productDetails} type="update" />
+      <Button onClick={() => navigate(-1)} className="w-fit" icon={<ArrowLeftOutlined />}>
+        Back
+      </Button>
+      <ProductAddForm productDetails={productDetails} type="update" refetchFormData={refetchFormData} />
     </Flex>
   );
 };

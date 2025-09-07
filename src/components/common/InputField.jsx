@@ -1,4 +1,4 @@
-import { Form, Input, Select, DatePicker, Flex, Upload } from 'antd';
+import { Form, Input, Select, DatePicker, Flex, Upload, Image } from 'antd';
 import ImageUploader from '../UploadImage';
 import PropTypes from 'prop-types';
 import { useState } from 'react';
@@ -20,6 +20,7 @@ const InputField = ({
   multiple,
   keywords,
   setKeywords,
+  productDetails,
 }) => {
   switch (fieldType) {
     case 'text':
@@ -118,7 +119,7 @@ const InputField = ({
       return (
         <Form.Item
           label={label}
-          name={name}
+          name="images"
           rules={[
             {
               required: required,
@@ -127,15 +128,55 @@ const InputField = ({
           ]}
           className={className}
         >
+          {productDetails?._id && (
+            <div className="mb-2">
+              <span className="block mb-1">Existing Images:</span>
+              <div className="flex gap-2">
+                {productDetails.productImages && productDetails.productImages.length > 0 ? (
+                  productDetails.productImages.map((img, index) => (
+                    <Image
+                      key={index}
+                      src={img}
+                      alt={`Product Image ${index + 1}`}
+                      className="h-20 w-20 object-cover"
+                    />
+                  ))
+                ) : (
+                  <span>No images available</span>
+                )}
+              </div>
+            </div>
+          )}
           <Upload
-            action="https://660d2bd96ddfa2943b33731c.mockapi.io/api/upload"
+            action={`http://localhost:8000/api/v1/products/${productDetails?._id}/images`}
             listType="picture-card"
             fileList={fileList}
             onChange={onChange}
             onPreview={onPreview}
             multiple
+            name="images" // Important: matches your backend field name
+            accept="image/*" // Only allow images
+            beforeUpload={(file) => {
+              // Validate file type
+              const isImage = file.type.startsWith('image/');
+              if (!isImage) {
+                message.error('You can only upload image files!');
+              }
+
+              // Validate file size (10MB)
+              const isLt10M = file.size / 1024 / 1024 < 10;
+              if (!isLt10M) {
+                message.error('Image must be smaller than 10MB!');
+              }
+
+              return isImage && isLt10M;
+            }}
+            // Add headers if you need authentication
+            // headers={{
+            //   'Authorization': `Bearer ${your_token}`
+            // }}
           >
-            {fileList.length < 5 && '+ Upload'}
+            Upload
           </Upload>
         </Form.Item>
       );

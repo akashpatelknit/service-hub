@@ -98,7 +98,7 @@ export const ENDPOINTS = {
     ALL_PRODUCTS: '/products',
     PRODUCT_BY_ID: (id) => `/products/${id}`,
     ADD_PRODUCT: '/product/add',
-    EDIT_PRODUCT: (id) => `/product/update/${id}`,
+    UPDATE_PRODUCT: (id) => `/product/update/${id}`,
     DELETE_PRODUCT: (id) => `/product/delete/${id}`,
   },
 
@@ -114,5 +114,12 @@ export const ENDPOINTS = {
     ALL_TRANSACTIONS: '/transactions',
     VENDOR_TRANSACTIONS: (vendorId) => `/transactions/vendor/${vendorId}`,
     USER_TRANSACTIONS: (userId) => `/transactions/user/${userId}`,
+  },
+  IMAGES: {
+    UPLOAD_MULTIPLE: '/images/upload/multiple',
+    UPLOAD_PRODUCT_IMAGES: (productId) => `/products/${productId}/images`,
+  },
+  BANNER: {
+    INDEX: '/banner',
   },
 };

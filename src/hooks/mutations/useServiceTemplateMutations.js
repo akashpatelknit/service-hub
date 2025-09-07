@@ -47,9 +47,10 @@ export const useUpdateServiceRequest = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ id, status }) => serviceTemplateService.updateServiceRequestStatus(id, status),
+    mutationFn: ({ id, data }) => serviceTemplateService.updateServiceRequestStatus(id, data),
     onSuccess: (updatedTemplate) => {
       queryClient.invalidateQueries({ queryKey: ['serviceTemplate', updatedTemplate._id] });
+      queryClient.invalidateQueries({ queryKey: ['vendorServices'] });
     },
     onError: (error) => {
       console.error('Failed to update service template:', error);

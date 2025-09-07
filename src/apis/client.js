@@ -19,7 +19,9 @@ apiClient.interceptors.request.use(
   (config) => {
     // Check both localStorage and sessionStorage for token
     const token = localStorage.getItem('accessToken') || sessionStorage.getItem('accessToken');
-
+    if (config.data instanceof FormData) {
+      delete config.headers['Content-Type'];
+    }
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
       console.log('Token attached to request:', token.substring(0, 20) + '...');

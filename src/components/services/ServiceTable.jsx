@@ -29,7 +29,6 @@ import dayjs from 'dayjs';
 
 import DateRange from '../DateRange';
 import DeleteWithConfirmation from '../DeleteWithConfirmation';
-import { formatAddress } from '../../utils/helpers/formateAddress';
 
 import {
   EyeOutlined,
@@ -39,7 +38,6 @@ import {
   CheckCircleOutlined,
   CloseCircleOutlined,
   ClockCircleOutlined,
-  StarOutlined,
   SettingOutlined,
   FilterOutlined,
   ExportOutlined,
@@ -50,7 +48,8 @@ import {
   MoreOutlined,
 } from '@ant-design/icons';
 
-import { useDeleteVendorService, useUpdateVendorService } from '../../hooks/mutations/useServiceMutations';
+import { useDeleteVendorService } from '../../hooks/mutations/useServiceMutations';
+import { useUpdateServiceRequest } from '@/hooks/mutations/useServiceTemplateMutations';
 
 const { Title, Text } = Typography;
 const { Search } = Input;
@@ -63,13 +62,14 @@ const ServiceTable = ({
   loading,
   isAddServiceAcess = true,
   title = 'Service List',
+  type,
 }) => {
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [approvalFilter, setApprovalFilter] = useState('all');
   const { mutateAsync: deleteService } = useDeleteVendorService();
-  const { mutateAsync: updateService, isPending: isUpdating } = useUpdateVendorService();
+  const { mutateAsync: updateServiceStatus, isPending: isUpdating } = useUpdateServiceRequest();
 
   // Filter services based on search and filters
   const filteredData = tableData.filter((service) => {
@@ -121,6 +121,8 @@ const ServiceTable = ({
     };
     return icons[status] || <ClockCircleOutlined />;
   };
+
+  console.log('type:', type);
 
   const columns = [
     {
@@ -260,7 +262,7 @@ const ServiceTable = ({
         </div>
       ),
     },
-    {
+    type === 'approved' && {
       title: 'Service Controls',
       key: 'controls',
       width: 150,
@@ -272,10 +274,10 @@ const ServiceTable = ({
               size="small"
               checked={record.isActive}
               disabled={isUpdating}
-              loading={isUpdating}
+              // loading={isUpdating}
               onChange={(checked) =>
-                updateService({ serviceData: { isActive: checked }, id: record._id }).then(() =>
-                  message.success('Status updated successfully')
+                updateServiceStatus({ data: { isActive: checked, vendorId: record.vendor?._id }, id: record._id }).then(
+                  () => message.success('Status updated successfully')
                 )
               }
             />
@@ -287,11 +289,12 @@ const ServiceTable = ({
               size="small"
               checked={record.isBlocked}
               disabled={isUpdating}
-              loading={isUpdating}
+              // loading={isUpdating}
               onChange={(checked) =>
-                updateService({ serviceData: { isBlocked: checked }, id: record._id }).then(() =>
-                  message.success('Status updated successfully')
-                )
+                updateServiceStatus({
+                  data: { isBlocked: checked, vendorId: record.vendor?._id },
+                  id: record._id,
+                }).then(() => message.success('Status updated successfully'))
               }
             />
           </div>
@@ -302,11 +305,12 @@ const ServiceTable = ({
               size="small"
               checked={record.isFeatured}
               disabled={isUpdating}
-              loading={isUpdating}
+              // loading={isUpdating}
               onChange={(checked) =>
-                updateService({ serviceData: { isFeatured: checked }, id: record._id }).then(() =>
-                  message.success('Featured status updated')
-                )
+                updateServiceStatus({
+                  data: { isFeatured: checked, vendorId: record.vendor?._id },
+                  id: record._id,
+                }).then(() => message.success('Status updated successfully'))
               }
             />
           </div>
@@ -354,27 +358,64 @@ const ServiceTable = ({
                 className="text-green-600"
               />
             </Tooltip>
-            <Dropdown
-              overlay={
-                <Menu>
-                  <Menu.Item key="approve" className="text-green-600">
-                    {record.status === 'approved' ? 'Revoke Approval' : 'Approve Service'}
-                  </Menu.Item>
-                  <Menu.Item key="feature">{record.isFeatured ? 'Remove Feature' : 'Make Featured'}</Menu.Item>
-                  <Menu.Item key="bookings">View Bookings</Menu.Item>
-                  <Menu.Item key="reviews">Manage Reviews</Menu.Item>
-                  <Menu.Divider />
-                  <Menu.Item key="block" className="text-orange-600">
-                    {record.isBlocked ? 'Unblock' : 'Block'} Service
-                  </Menu.Item>
-                </Menu>
-              }
-              trigger={['click']}
-            >
-              <Button size="small" type="text" className="text-gray-600">
-                <MoreOutlined />
-              </Button>
-            </Dropdown>
+            {type === 'pending' && (
+              <Dropdown
+                overlay={
+                  <Menu>
+                    {type === 'pending' && (
+                      <>
+                        <Menu.Item
+                          key="approve"
+                          className="text-green-600"
+                          onClick={async () =>
+                            await updateServiceStatus({
+                              id: record._id,
+                              data: {
+                                status: 'approved',
+                                vendorId: record.vendor?._id,
+                              },
+                            })
+                          }
+                        >
+                          Approve Service
+                        </Menu.Item>
+                        <Menu.Item
+                          key="approve"
+                          className="text-green-600"
+                          onClick={async () =>
+                            await updateServiceStatus({
+                              id: record._id,
+                              data: {
+                                status: 'rejected',
+                                vendorId: record.vendor?._id,
+                              },
+                            })
+                          }
+                        >
+                          Reject Service
+                        </Menu.Item>
+                      </>
+                    )}
+                    {type === 'approved' && (
+                      <>
+                        <Menu.Item key="feature">{record.isFeatured ? 'Remove Feature' : 'Make Featured'}</Menu.Item>
+                        <Menu.Item key="bookings">View Bookings</Menu.Item>
+                        <Menu.Item key="reviews">Manage Reviews</Menu.Item>
+                        <Menu.Divider />
+                        <Menu.Item key="block" className="text-orange-600">
+                          {record.isBlocked ? 'Unblock' : 'Block'} Service
+                        </Menu.Item>
+                      </>
+                    )}
+                  </Menu>
+                }
+                trigger={['click']}
+              >
+                <Button size="small" type="text" className="text-gray-600">
+                  <MoreOutlined />
+                </Button>
+              </Dropdown>
+            )}
 
             <DeleteWithConfirmation
               title="service"
@@ -384,7 +425,7 @@ const ServiceTable = ({
         </Space>
       ),
     },
-  ];
+  ].filter(Boolean);
 
   return (
     <div className="w-full space-y-6">

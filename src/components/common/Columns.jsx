@@ -120,7 +120,7 @@ const BrandColumn = () => ({ title: 'Brand', dataIndex: 'brand', key: 'brand', w
 const ProductImageColumn = () => ({
   width: '5%',
   dataIndex: 'productImages',
-  render: (value) => <Avatar src={value[0]?.url} size={40} />,
+  render: (value) => '',
 });
 
 const PaymentStatusColumn = () => ({
