@@ -14,6 +14,9 @@ axios.defaults.baseURL =
     ? import.meta.env.VITE_APP_LOCALHOST_BASE_URL
     : import.meta.env.VITE_APP_BASE_URL;
 
+axios.defaults.withCredentials = true;
+
+
 createRoot(document.getElementById('root')).render(
   // <StrictMode>
   <BrowserRouter>
