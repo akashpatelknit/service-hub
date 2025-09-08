@@ -12,15 +12,6 @@ const apiService = axios.create({
   withCredentials: true,
 });
 
-const refreshApi = axios.create({
-  baseURL:
-    import.meta.env.VITE_APP_ENVIRONMENT === 'development'
-      ? import.meta.env.VITE_APP_LOCALHOST_BASE_URL
-      : import.meta.env.VITE_APP_BASE_URL,
-  timeout: 5000,
-  withCredentials: true,
-});
-
 apiService.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('accessToken');
