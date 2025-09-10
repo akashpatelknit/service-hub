@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { AutoComplete, Avatar, Button, Flex, Input, message, Dropdown, Badge, Tooltip, Select } from 'antd';
+import { useState } from 'react';
+import { Avatar, Button, Dropdown, Badge, Tooltip, Select } from 'antd';
 import {
   LogoutOutlined,
   MenuFoldOutlined,
@@ -7,12 +7,12 @@ import {
   SettingOutlined,
   UserOutlined,
   BellOutlined,
-  SearchOutlined,
 } from '@ant-design/icons';
-import { useAuth } from '../../../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 
-// Mock NotificationDrawer component for demo
+import QuickActionsPopover from '@/components/common/header/QuickActionsPopover';
+import { useAuth } from '@/context/AuthContext';
+
 const NotificationDrawer = () => (
   <Tooltip title="Notifications">
     <Badge count={5} size="small">
@@ -29,58 +29,7 @@ const NotificationDrawer = () => (
 const Header = ({ collapsed, setCollapsed }) => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
-  const [search, setSearch] = useState('');
-  const [data, setData] = useState([]);
-  const [searchFocused, setSearchFocused] = useState(false);
   const { logout, userProfile } = useAuth();
-
-  console.log('user', userProfile);
-
-  // Mock data for demo
-  const mockVendors = [
-    {
-      _id: '1',
-      firstName: 'John',
-      lastName: 'Doe',
-      phoneNumber: '+1234567890',
-      selfieImage: 'https://api.dicebear.com/7.x/avataaars/svg?seed=John',
-    },
-    {
-      _id: '2',
-      firstName: 'Jane',
-      lastName: 'Smith',
-      phoneNumber: '+1234567891',
-      selfieImage: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Jane',
-    },
-  ];
-
-  useEffect(() => {
-    if (search.length > 3) {
-      setTimeout(() => {
-        handleGetVendor();
-      }, 1000);
-    } else {
-      setData([]);
-    }
-  }, [search]);
-
-  const handleGetVendor = async () => {
-    // Mock API call - replace with actual implementation
-    try {
-      // Simulate API delay
-      setTimeout(() => {
-        setData(
-          mockVendors.filter(
-            (vendor) =>
-              vendor.firstName.toLowerCase().includes(search.toLowerCase()) ||
-              vendor.lastName.toLowerCase().includes(search.toLowerCase())
-          )
-        );
-      }, 300);
-    } catch (err) {
-      console.log(err);
-    }
-  };
 
   const handleLogout = async () => {
     await logout();
@@ -144,50 +93,6 @@ const Header = ({ collapsed, setCollapsed }) => {
               />
             </div>
           </div>
-
-          {/* Search Bar */}
-          <div className="flex-1 max-w-md">
-            <AutoComplete
-              popupClassName="shadow-lg border-0 rounded-xl"
-              popupMatchSelectWidth={false}
-              style={{ width: '100%' }}
-              onSelect={(value) => console.log(value)}
-              onFocus={() => setSearchFocused(true)}
-              onBlur={() => setSearchFocused(false)}
-              options={data?.map((item) => ({
-                value: item.firstName,
-                label: (
-                  <div
-                    className="p-3 hover:bg-gray-50 rounded-lg cursor-pointer transition-colors"
-                    onClick={() => navigate(`/vendor/${item._id}`)}
-                  >
-                    <Flex gap={12} align="center">
-                      <Avatar src={item?.selfieImage} size={40} className="border-2 border-gray-200" />
-                      <Flex vertical gap={2}>
-                        <span className="font-medium text-gray-800">
-                          {item.firstName} {item.lastName}
-                        </span>
-                        <span className="text-sm text-gray-500">{item.phoneNumber}</span>
-                      </Flex>
-                    </Flex>
-                  </div>
-                ),
-              }))}
-            >
-              <Input
-                size="large"
-                placeholder="Search vendors..."
-                prefix={<SearchOutlined className="text-gray-400" />}
-                onChange={(e) => setSearch(e.target.value)}
-                className={`rounded-xl border-gray-200 transition-all duration-200 ${
-                  searchFocused ? 'shadow-md border-blue-300' : 'hover:border-gray-300'
-                }`}
-                style={{
-                  backgroundColor: '#fafafa',
-                }}
-              />
-            </AutoComplete>
-          </div>
         </div>
 
         {/* Right Section */}
@@ -196,8 +101,6 @@ const Header = ({ collapsed, setCollapsed }) => {
             placeholder="Location"
             options={[
               { label: 'All India', value: 'all' },
-
-              // 28 States
               { label: 'Andhra Pradesh', value: 'andhra_pradesh' },
               { label: 'Arunachal Pradesh', value: 'arunachal_pradesh' },
               { label: 'Assam', value: 'assam' },
@@ -242,9 +145,6 @@ const Header = ({ collapsed, setCollapsed }) => {
             showSearch
           />
 
-          {/* Notifications */}
-
-          {/* User Profile Dropdown */}
           <Dropdown
             menu={{ items: userMenuItems }}
             placement="bottomRight"
@@ -265,8 +165,8 @@ const Header = ({ collapsed, setCollapsed }) => {
               </Avatar>
             </div>
           </Dropdown>
+          <QuickActionsPopover />
           <NotificationDrawer />
-          {/* Quick Settings */}
           <Tooltip title="Settings">
             <Button
               type="text"

@@ -114,7 +114,8 @@ const App = () => {
             <Route path="/bank-accounts/rejected" element={<BankAccountTable accountType="rejected" />} />,
             <Route path="/bank-accounts/primary" element={<BankAccountTable accountType="primary" />} />,
             <Route path="/bank-accounts/:id" element={<BankAccountDetails />} />,
-            <Route path="/banner" element={<Banner />} />,{/* Chat Management   CHAT  MANAGEMENT*/}
+            <Route path="/banner" element={<Banner />} />,
+            {/* Chat Management Routes -   CHAT  MANAGEMENT*/}
             <Route path="/chats" element={<Chat />} />,
           </Route>
         </Route>

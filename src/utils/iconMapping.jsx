@@ -28,6 +28,7 @@ import {
   StopOutlined,
   CrownOutlined,
   BankOutlined,
+  FlagOutlined,
 } from '@ant-design/icons';
 
 // Icon mapping object
@@ -61,6 +62,7 @@ export const iconMap = {
   StopOutlined: StopOutlined,
   CrownOutlined: CrownOutlined,
   BankOutlined: BankOutlined,
+  FlagOutlined: FlagOutlined,
 };
 
 // Helper function to get icon component

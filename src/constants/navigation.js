@@ -374,7 +374,7 @@ export const navigationItems = [
   {
     key: 'banner',
     label: 'Banner',
-    icon: 'SettingOutlined',
+    icon: 'FlagOutlined',
     to: '/banner',
   },
 

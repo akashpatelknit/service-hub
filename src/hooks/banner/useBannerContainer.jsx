@@ -151,17 +151,32 @@ const useBannerContainer = () => {
             <Tag color={statusColor} size="small">
               {statusText}
             </Tag>
-            {/* <div className="flex justify-center">
-              <Switch
-                size="small"
-                checked={record.isActive}
-                disabled
-                checkedChildren={<PlayCircleOutlined />}
-                unCheckedChildren={<PauseCircleOutlined />}
-              />
-            </div> */}
           </div>
         );
+      },
+      filters: [
+        {
+          text: 'Active',
+          value: 'ACTIVE',
+        },
+        {
+          text: 'Inactive',
+          value: 'INACTIVE',
+        },
+        {
+          text: 'Scheduled',
+          value: 'SCHEDULED',
+        },
+        {
+          text: 'Expired',
+          value: 'EXPIRED',
+        },
+      ],
+      filterMode: 'menu', // simple dropdown filter
+      filterSearch: true,
+      onFilter: (value, record) => {
+        const statusText = getStatusText(record.isActive, record.startDate, record.endDate);
+        return statusText === value;
       },
     },
 
