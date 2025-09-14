@@ -1,4 +1,3 @@
-import React from 'react';
 import UserAvatar from './UserAvatar';
 import UserContact from './UserContact';
 import VerificationStatus from './VerificationStatus';

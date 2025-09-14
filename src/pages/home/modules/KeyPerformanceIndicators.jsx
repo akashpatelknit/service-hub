@@ -1,13 +1,16 @@
-import React from 'react';
 import { BiTrendingUp, BiTrendingDown, BiDollarCircle } from 'react-icons/bi';
 import { MdOutlineVerified, MdOutlineSchedule } from 'react-icons/md';
 import { FiUsers, FiStar } from 'react-icons/fi';
+import { useDataFetch } from '@/hooks/useData';
+import { ENDPOINTS } from '@/apis/endpoints';
 
 const KeyPerformanceIndicators = () => {
+  const { data } = useDataFetch(ENDPOINTS.DASHBOARD.KPIS);
+
   const platformKPIs = [
     {
       title: 'Active Users',
-      value: '12,847',
+      value: data?.activeUsers,
       change: '+8.5%',
       trend: 'up',
       icon: <FiUsers size={20} />,
@@ -15,7 +18,7 @@ const KeyPerformanceIndicators = () => {
     },
     {
       title: 'Verified Vendors',
-      value: '1,234',
+      value: data?.verifiedVendors,
       change: '+12.3%',
       trend: 'up',
       icon: <MdOutlineVerified size={20} />,
@@ -23,7 +26,7 @@ const KeyPerformanceIndicators = () => {
     },
     {
       title: "Today's Bookings",
-      value: '156',
+      value: data?.todaysBookings,
       change: '+15.7%',
       trend: 'up',
       icon: <MdOutlineSchedule size={20} />,
@@ -31,7 +34,7 @@ const KeyPerformanceIndicators = () => {
     },
     {
       title: 'Revenue Today',
-      value: '₹1,24,567',
+      value: data?.todaysRevenue,
       change: '+22.4%',
       trend: 'up',
       icon: <BiDollarCircle size={20} />,

@@ -96,6 +96,8 @@ const Sidebar = ({ collapsed }) => {
   const menuItems = convertToMenuItems(navigationItems);
   const selectedKey = findSelectedKey(navigationItems, location.pathname);
 
+  console.log('menuItems',  selectedKey);
+
   return (
     <div
       style={{

@@ -291,18 +291,18 @@ export const navigationItems = [
         to: '/coupons/expired',
         icon: 'ClockCircleOutlined',
       },
-      {
-        key: 'create-coupon',
-        label: 'Create Coupon',
-        to: '/coupons/create',
-        icon: 'PlusCircleOutlined',
-      },
-      {
-        key: 'referral-programs',
-        label: 'Referral Programs',
-        to: '/promotions/referrals',
-        icon: 'GiftOutlined',
-      },
+      // {
+      //   key: 'create-coupon',
+      //   label: 'Create Coupon',
+      //   to: '/coupons/create',
+      //   icon: 'PlusCircleOutlined',
+      // },
+      // {
+      //   key: 'referral-programs',
+      //   label: 'Referral Programs',
+      //   to: '/promotions/referrals',
+      //   icon: 'GiftOutlined',
+      // },
     ],
   },
 

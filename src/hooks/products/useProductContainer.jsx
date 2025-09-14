@@ -146,11 +146,11 @@ const useProductContainer = () => {
       render: (_, record) => {
         const stockLevel = getStockLevel(record.stock);
         return (
-          <div className="text-center">
+          <div>
             <Text className={`font-semibold text-${stockLevel.color}-600`}>{record.stock}</Text>
-            <Tag color={stockLevel.color} size="small" className="mt-1">
+            {/* <Tag color={stockLevel.color} size="small" className="mt-1">
               {stockLevel.level.toUpperCase()}
-            </Tag>
+            </Tag> */}
           </div>
         );
       },
@@ -162,7 +162,7 @@ const useProductContainer = () => {
       key: 'sales',
       width: 80,
       render: (_, record) => (
-        <div className="text-center">
+        <div>
           <BarChartOutlined className="text-blue-500 mb-1" />
           <Text className="text-sm block">{record.totalSold || 0}</Text>
         </div>
@@ -175,8 +175,8 @@ const useProductContainer = () => {
       key: 'rating',
       width: 100,
       render: (_, record) => (
-        <div className="text-center">
-          <div className="flex items-center justify-center gap-1">
+        <div>
+          <div className="flex  gap-1">
             <StarOutlined className="text-yellow-500 text-xs" />
             <Text className="text-sm">{record.averageRating || 0}</Text>
           </div>
@@ -234,7 +234,7 @@ const useProductContainer = () => {
       width: 80,
       render: (_, record) => (
         <div className="flex justify-center">
-          <Switch size="small" checked={record.isActive} disabled />
+          <Switch size="small" checked={record.isActive} />
         </div>
       ),
     },

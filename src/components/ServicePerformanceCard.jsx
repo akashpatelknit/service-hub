@@ -1,4 +1,3 @@
-import React from 'react';
 import {
   MdOutlineHandyman,
   MdElectricalServices,
@@ -9,7 +8,6 @@ import {
 } from 'react-icons/md';
 
 const ServicePerformanceCard = () => {
-  // Mock data for demonstration
   const servicePerformance = [
     {
       category: 'Plumbing',

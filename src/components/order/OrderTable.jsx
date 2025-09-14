@@ -146,12 +146,12 @@ const OrderTable = ({ dateRange, setDateRange, loading }) => {
       render: (_, record) => (
         <div className="space-y-2">
           {record.products?.slice(0, 2).map((product, index) => (
-            <div key={product._id || index} className="flex items-center gap-3">
+            <div key={product?._id || index} className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-lg overflow-hidden border border-gray-200 flex-shrink-0">
-                {product.image ? (
+                {product?.image ? (
                   <img
-                    src={product.image}
-                    alt={product.productName}
+                    src={product?.image}
+                    alt={product?.productName}
                     className="w-full h-full object-cover"
                     onError={(e) => {
                       e.target.style.display = 'none';
@@ -164,9 +164,9 @@ const OrderTable = ({ dateRange, setDateRange, loading }) => {
                 </div>
               </div>
               <div className="flex-1 min-w-0">
-                <Text className="font-medium text-sm block truncate">{product.productName}</Text>
+                <Text className="font-medium text-sm block truncate">{product?.productName}</Text>
                 <Text className="text-gray-500 text-xs">
-                  Qty: {product.quantity} × ₹{product.price.toFixed(2)}
+                  Qty: {product?.quantity} × ₹{product?.price.toFixed(2)}
                 </Text>
               </div>
             </div>

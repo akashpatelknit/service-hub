@@ -14,14 +14,13 @@ import { Category, Subcategory, ChildrenCategory } from './pages/Category';
 import { Notification } from './pages/Notification';
 import RouteChangeHandler from './lib/RouteChangeHandler';
 import { Service, AddServiceForm, RequestedServiceTable, ServiceCard } from './pages/Service';
-import { UserDetailsPage, UserPage, UsersTable } from './pages/User';
+import User from './pages/User';
 
 import { Setting } from './pages/Setting';
 import Transactions from './pages/Transactions';
 import { Orders } from './pages/Order';
 import ServiceBookingTable from './features/Dashboard/Orders/modules/ServiceBooking';
 
-import { Coupons, CouponForm } from './pages/Coupon';
 import OrderDetail from './features/Dashboard/Orders/modules/OrderDetail';
 import ProductInfo from './components/product/ProductInfo';
 import CreateServiceTemplate from './components/services/CreateServiceTemplate';
@@ -36,6 +35,9 @@ import { BankAccountDetails, BankAccountTable } from './pages/BankAccount';
 import { AuthProvider } from './context/AuthContext';
 import Chat from './pages/Chat';
 import Banner from '@/pages/Banner';
+import Booking from '@/pages/Booking';
+import Coupons from '@/pages/Coupons';
+import UserDetailsPage from '@/components/user/UserDetailsPage';
 
 const App = () => {
   return (
@@ -59,13 +61,14 @@ const App = () => {
             <Route path="/vendors/edit/:id" element={<AddVendorForm formType="vendor" />} />
             <Route path="/vendors/:1/service/add" element={<AddServiceForm />} />
             {/* // User Related Routes - USER MANAGEMENT  */}
-            <Route path="/users" element={<UsersTable />} />
+            <Route path="/users" element={<User />} />
             <Route path="/users/:id" element={<UserDetailsPage />} />
             <Route path="/notification" element={<Notification />} />
             <Route path="/orders" element={<Orders />} />
             <Route path="/order/:id" element={<OrderDetail />} />
             {/* // Service Booking */}
-            <Route path="/bookings" element={<ServiceBookingTable bookingType="all" />} />
+            <Route path="/bookings" element={<Booking />} />
+            {/* <Route path="/bookings" element={<ServiceBookingTable bookingType="all" />} /> */}
             <Route path="/bookings/active" element={<ServiceBookingTable bookingType="active" />} />,
             <Route path="/bookings/ongoing" element={<ServiceBookingTable bookingType="ongoing" />} />,
             <Route path="/bookings/completed" element={<ServiceBookingTable bookingType="completed" />} />,
@@ -98,8 +101,6 @@ const App = () => {
             <Route path="/transactions/payments" element={<Transactions />} />
             <Route path="/transactions/refunds" element={<Transactions />} />
             <Route path="/transactions/analytics" element={<Transactions />} />
-            <Route path="/coupons" element={<Coupons />} />
-            <Route path="/coupon/add" element={<CouponForm />} />
             {/* // Financial Management Routes - WALLET MANAGEMENT */}
             <Route path="/wallets" element={<WalletTable walletType="all" />} />,
             <Route path="/wallets/users" element={<WalletTable walletType="User" />} />,
@@ -115,8 +116,12 @@ const App = () => {
             <Route path="/bank-accounts/primary" element={<BankAccountTable accountType="primary" />} />,
             <Route path="/bank-accounts/:id" element={<BankAccountDetails />} />,
             <Route path="/banner" element={<Banner />} />,
-            {/* Chat Management Routes -   CHAT  MANAGEMENT*/}
+            {/* Chat Management Routes -   CHAT  MANAGEMENT****************************/}
             <Route path="/chats" element={<Chat />} />,
+            {/* // Coupon Management Routes - COUPON MANAGEMENT ****************/}
+            <Route path="/coupons/active" element={<Coupons type="active" />} />
+            <Route path="/coupons/expired" element={<Coupons type="expired" />} />
+            {/* <Route path="/coupon/add" element={<CouponForm />} /> */}
           </Route>
         </Route>
       </Routes>

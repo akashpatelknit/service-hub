@@ -1,5 +1,8 @@
-import UserDetailsPage from '../components/user/UserDetailsPage';
-import UsersTable from '../components/user/UserTable';
-import UserPage from '../features/users';
+import UserContainer from '@/containers/UserContainer';
+import React from 'react';
 
-export { UserPage, UsersTable, UserDetailsPage };
+const User = () => {
+  return <UserContainer />;
+};
+
+export default User;

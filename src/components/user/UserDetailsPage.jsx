@@ -63,6 +63,9 @@ import {
 } from 'react-icons/md';
 import { useParams } from 'react-router-dom';
 import { useUserById } from '../../hooks/queries/useUserQueries';
+import { useDataFetch } from '@/hooks/useData';
+import { ENDPOINTS } from '@/apis/endpoints';
+import Address from '@/components/common/Address';
 
 const { Title, Text, Paragraph } = Typography;
 const { TabPane } = Tabs;
@@ -74,7 +77,8 @@ const UserDetailsPage = ({ userId, onBack }) => {
   const [editModalVisible, setEditModalVisible] = useState(false);
   const [activeTab, setActiveTab] = useState('overview');
 
-  const { data: userInfo, isLoading } = useUserById(params?.id);
+  const { data: userInfo, isLoading } = useDataFetch(ENDPOINTS.USER.USER_BY_ID(params?.id));
+  console.log('userInfo', userInfo);
 
   useEffect(() => {
     setUser(userInfo);
@@ -175,14 +179,14 @@ const UserDetailsPage = ({ userId, onBack }) => {
   return (
     <div className="w-full min-h-screen">
       {/* User Profile Header */}
-      <Card className="mb-6 hover:shadow-lg transition-shadow duration-300" style={{ borderRadius: '12px' }}>
+      <Card className="mb-6 " style={{ borderRadius: '12px' }}>
         <Row gutter={[24, 24]} align="middle">
           <Col xs={24} sm={8} md={6} lg={4}>
             <div className="text-center">
               <div className="relative inline-block">
-                <Avatar size={120} src={user.avatar} className="border-4 border-blue-100">
-                  {user.firstName[0]}
-                  {user.lastName[0]}
+                <Avatar size={120} src={user?.avatar} className="border-4 border-blue-100">
+                  {user?.firstName ?? 'U'}
+                  {user?.lastName ?? ''}
                 </Avatar>
                 {user.isVerified && (
                   <MdOutlineVerified
@@ -192,7 +196,7 @@ const UserDetailsPage = ({ userId, onBack }) => {
                 )}
               </div>
               <div className="mt-3">
-                <Badge status={verificationStatus.status} text={verificationStatus.text} />
+                <Badge status={verificationStatus?.status} text={verificationStatus?.text} />
               </div>
             </div>
           </Col>
@@ -204,7 +208,7 @@ const UserDetailsPage = ({ userId, onBack }) => {
                   {user.firstName} {user.middleName} {user.lastName}
                 </Title>
                 <Text className="text-gray-600">@{user.userName}</Text>
-                {user.roles.includes('premium') && (
+                {user.role === 'premium' && (
                   <Tag color="gold" className="ml-2">
                     Premium Member
                   </Tag>
@@ -225,7 +229,7 @@ const UserDetailsPage = ({ userId, onBack }) => {
                 <div className="flex items-center gap-2">
                   <MdOutlineLocationOn className="text-gray-500" />
                   <Text>
-                    {user.addresses[0]?.area}, {user.addresses[0]?.city}
+                    {user.addresses[0]?.street}, {user.addresses[0]?.city}
                   </Text>
                 </div>
                 <div className="flex items-center gap-2">
@@ -408,7 +412,7 @@ const UserDetailsPage = ({ userId, onBack }) => {
                       </Space>
                     }
                   >
-                    <div className="space-y-2">
+                    {/* <div className="space-y-2">
                       <Text className="block">{address.street}</Text>
                       <Text className="text-gray-600">
                         {address.area}, {address.city}
@@ -416,7 +420,8 @@ const UserDetailsPage = ({ userId, onBack }) => {
                       <Text className="text-gray-600">
                         {address.state} - {address.pincode}
                       </Text>
-                    </div>
+                    </div> */}
+                    <Address address={address} />
                   </Card>
                 </Col>
               ))}

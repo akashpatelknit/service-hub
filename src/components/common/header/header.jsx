@@ -12,19 +12,20 @@ import { useNavigate } from 'react-router-dom';
 
 import QuickActionsPopover from '@/components/common/header/QuickActionsPopover';
 import { useAuth } from '@/context/AuthContext';
+import NotificationDrawer from '@/components/drawer/NotificationDrawer';
 
-const NotificationDrawer = () => (
-  <Tooltip title="Notifications">
-    <Badge count={5} size="small">
-      <Button
-        type="text"
-        size="large"
-        className="flex items-center justify-center bg-gray-100 rounded-lg transition-colors"
-        icon={<BellOutlined className="text-gray-600" style={{ fontSize: 18 }} />}
-      />
-    </Badge>
-  </Tooltip>
-);
+// const NotificationDrawer = () => (
+//   <Tooltip title="Notifications">
+//     <Badge count={5} size="small">
+//       <Button
+//         type="text"
+//         size="large"
+//         className="flex items-center justify-center bg-gray-100 rounded-lg transition-colors"
+//         icon={<BellOutlined className="text-gray-600" style={{ fontSize: 18 }} />}
+//       />
+//     </Badge>
+//   </Tooltip>
+// );
 
 const Header = ({ collapsed, setCollapsed }) => {
   const navigate = useNavigate();
@@ -97,7 +98,7 @@ const Header = ({ collapsed, setCollapsed }) => {
 
         {/* Right Section */}
         <div className="flex items-center gap-4">
-          <Select
+          {/* <Select
             placeholder="Location"
             options={[
               { label: 'All India', value: 'all' },
@@ -143,7 +144,7 @@ const Header = ({ collapsed, setCollapsed }) => {
             className="w-[200px]"
             allowClear
             showSearch
-          />
+          /> */}
 
           <Dropdown
             menu={{ items: userMenuItems }}
@@ -166,6 +167,7 @@ const Header = ({ collapsed, setCollapsed }) => {
             </div>
           </Dropdown>
           <QuickActionsPopover />
+          {/* <NotificationDrawer /> */}
           <NotificationDrawer />
           <Tooltip title="Settings">
             <Button

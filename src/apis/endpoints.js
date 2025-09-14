@@ -1,6 +1,6 @@
 export const ENDPOINTS = {
-  USERS: {
-    ALL_USERS: '/user/all',
+  USER: {
+    INDEX: '/users/all',
     USER_STATS: '/users/stats',
     CURRENT_USER_PROFILE: '/users/profile',
     USER_BY_ID: (id) => `/users/${id}`,
@@ -121,5 +121,18 @@ export const ENDPOINTS = {
   },
   BANNER: {
     INDEX: '/banner',
+  },
+  BOOKINGS: {
+    INDEX: '/bookings/all',
+  },
+  COUPON: {
+    INDEX: '/coupons/all',
+  },
+  NOTIFICATION: {
+    INDEX: 'notification',
+    MARK_AS_READ: (id) => `/notification/${id}/read`,
+  },
+  DASHBOARD: {
+    KPIS: '/dashboard/kpis',
   },
 };
