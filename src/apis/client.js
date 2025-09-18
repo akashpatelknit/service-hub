@@ -24,7 +24,7 @@ apiClient.interceptors.request.use(
     }
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
-      console.log('Token attached to request:', token.substring(0, 20) + '...');
+      // console.log('Token attached to request:', token.substring(0, 20) + '...');
     } else {
       console.warn('No access token found in storage');
     }

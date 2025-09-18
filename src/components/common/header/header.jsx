@@ -13,6 +13,7 @@ import { useNavigate } from 'react-router-dom';
 import QuickActionsPopover from '@/components/common/header/QuickActionsPopover';
 import { useAuth } from '@/context/AuthContext';
 import NotificationDrawer from '@/components/drawer/NotificationDrawer';
+import AdminNotifications from '@/components/notification/AdminNotifications';
 
 // const NotificationDrawer = () => (
 //   <Tooltip title="Notifications">
@@ -145,7 +146,7 @@ const Header = ({ collapsed, setCollapsed }) => {
             allowClear
             showSearch
           /> */}
-
+          <AdminNotifications />
           <Dropdown
             menu={{ items: userMenuItems }}
             placement="bottomRight"

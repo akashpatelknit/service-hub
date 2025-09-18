@@ -42,8 +42,6 @@ const NotificationDrawer = () => {
     setNotifications(data?.notifications || []);
   }, [data]);
 
-  console.log('filter', filter);
-
   // Get notification type icon and styling
   const getNotificationTypeInfo = (type) => {
     const configs = {
