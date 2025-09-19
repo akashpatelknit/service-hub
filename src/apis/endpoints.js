@@ -131,6 +131,9 @@ export const ENDPOINTS = {
   NOTIFICATION: {
     INDEX: 'notification',
     MARK_AS_READ: (id) => `/notification/${id}/read`,
+    MARK_ALL_READ: () => `/notification/read-all`,
+    DELETE: (id) => `/notification/${id}`,
+    COUNT: () => `/notification/count`,
   },
   DASHBOARD: {
     KPIS: '/dashboard/kpis',
