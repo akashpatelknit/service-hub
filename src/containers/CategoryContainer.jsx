@@ -30,7 +30,7 @@ const CategoryContainer = ({ type }) => {
         }
       />
       <CategoryStates stats={stats} />
-      <DataTable tableData={tableData} columns={columns} loading={loading} />
+      <DataTable tableData={tableData} columns={columns} loading={loading} isScroll={false} />
 
       <Drawer
         title="Create New Product"

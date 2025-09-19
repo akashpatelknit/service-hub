@@ -7,7 +7,7 @@ const DataTable = ({
   loading = false,
   pagination = null,
   onPaginationChange = () => {},
-  isScroll = false,
+  isScroll = true,
 }) => {
   const paginationConfig = pagination
     ? {
