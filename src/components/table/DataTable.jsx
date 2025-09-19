@@ -7,6 +7,7 @@ const DataTable = ({
   loading = false,
   pagination = null,
   onPaginationChange = () => {},
+  isScroll = false,
 }) => {
   const paginationConfig = pagination
     ? {
@@ -16,7 +17,7 @@ const DataTable = ({
         showSizeChanger: true,
         showQuickJumper: true,
         showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`,
-        pageSizeOptions: ['10', '20', '50', '100'],
+        pageSizeOptions: ['5', '10', '20', '50', '100'],
         onChange: (page, pageSize) => {
           onPaginationChange({ page, pageSize });
         },
@@ -28,8 +29,8 @@ const DataTable = ({
         showSizeChanger: true,
         showQuickJumper: true,
         showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`,
-        pageSize: 10,
-        pageSizeOptions: ['10', '20', '50', '100'],
+        pageSize: 5,
+        pageSizeOptions: ['5', '10', '20', '50', '100'],
       };
 
   return (
@@ -47,9 +48,8 @@ const DataTable = ({
         size="middle"
         loading={loading}
         pagination={paginationConfig}
-        scroll={{ x: 1400 }}
+        scroll={isScroll && { x: 1400 }}
         bordered={true}
-        className="homekrew-product-table"
       />
     </Card>
   );

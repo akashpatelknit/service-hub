@@ -123,13 +123,6 @@ const BookingContainer = ({ bookingType }) => {
     setCurrentPage(1);
   }, []);
 
-  console.log('Filter', filters);
-  console.log('Active Filter', activeFilters);
-  console.log('Current Page', currentPage);
-  console.log('Page Size', pageSize);
-  console.log('Search Query', searchQuery);
-  console.log('Total Results', searchQuery ? filteredBookings.length : allBookings.length);
-
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-4">

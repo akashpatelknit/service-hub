@@ -1,13 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { capitalize } from 'lodash';
 import { useNavigate } from 'react-router-dom';
 
 import {
   EditOutlined,
-  EyeOutlined,
   PlusOutlined,
   AppstoreOutlined,
-  FilterOutlined,
   ExportOutlined,
   SearchOutlined,
   MoreOutlined,
@@ -16,7 +14,6 @@ import {
   Table,
   Button,
   Card,
-  Flex,
   Space,
   Avatar,
   Tag,
@@ -27,7 +24,6 @@ import {
   Select,
   Row,
   Col,
-  Statistic,
   Badge,
   Tooltip,
   Dropdown,
@@ -39,6 +35,8 @@ import DeleteWithConfirmation from '../../../components/DeleteWithConfirmation';
 
 import { useCategories } from '../../../hooks/queries/useCategory';
 import { useDeleteCategory, useUpdateCategory } from '../../../hooks/mutations/useCategoryMutation';
+import StatCard from '@/components/common/StatCard';
+import { CheckCircleOutlined, ToolOutlined, ShoppingOutlined } from '@ant-design/icons';
 
 const { Title, Text } = Typography;
 const { Search } = Input;
@@ -137,53 +135,53 @@ const Category = () => {
         </div>
       ),
     },
-    {
-      title: 'Statistics',
-      key: 'stats',
-      width: 150,
-      render: (_, record) => (
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <Text className="text-sm">Services: {record.stats?.totalServices || 0}</Text>
-          </div>
-          <div className="flex items-center gap-2">
-            <Text className="text-sm">Products: {record.stats?.totalProducts || 0}</Text>
-          </div>
-          <div className="flex items-center gap-2">
-            <Text className="text-sm">Bookings: {record.stats?.totalBookings || 0}</Text>
-          </div>
-          <div className="text-xs text-gray-500">Order: {record.sortOrder || 0}</div>
-        </div>
-      ),
-    },
-    {
-      title: 'SEO & Meta',
-      key: 'seo',
-      width: 200,
-      render: (_, record) => (
-        <div className="space-y-1">
-          {record.seo?.metaTitle && (
-            <Tooltip title={record.seo.metaTitle}>
-              <Text className="text-xs text-gray-600 block truncate">Title: {record.seo.metaTitle}</Text>
-            </Tooltip>
-          )}
-          {record.seo?.keywords && record.seo.keywords.length > 0 && (
-            <div className="flex flex-wrap gap-1">
-              {record.seo.keywords.slice(0, 2).map((keyword, index) => (
-                <Tag key={index} size="small" color="purple" className="text-xs">
-                  {keyword}
-                </Tag>
-              ))}
-              {record.seo.keywords.length > 2 && (
-                <Tag size="small" className="text-xs">
-                  +{record.seo.keywords.length - 2}
-                </Tag>
-              )}
-            </div>
-          )}
-        </div>
-      ),
-    },
+    // {
+    //   title: 'Statistics',
+    //   key: 'stats',
+    //   width: 150,
+    //   render: (_, record) => (
+    //     <div className="space-y-1">
+    //       <div className="flex items-center gap-2">
+    //         <Text className="text-sm">Services: {record.stats?.totalServices || 0}</Text>
+    //       </div>
+    //       <div className="flex items-center gap-2">
+    //         <Text className="text-sm">Products: {record.stats?.totalProducts || 0}</Text>
+    //       </div>
+    //       <div className="flex items-center gap-2">
+    //         <Text className="text-sm">Bookings: {record.stats?.totalBookings || 0}</Text>
+    //       </div>
+    //       <div className="text-xs text-gray-500">Order: {record.sortOrder || 0}</div>
+    //     </div>
+    //   ),
+    // },
+    // {
+    //   title: 'SEO & Meta',
+    //   key: 'seo',
+    //   width: 200,
+    //   render: (_, record) => (
+    //     <div className="space-y-1">
+    //       {record.seo?.metaTitle && (
+    //         <Tooltip title={record.seo.metaTitle}>
+    //           <Text className="text-xs text-gray-600 block truncate">Title: {record.seo.metaTitle}</Text>
+    //         </Tooltip>
+    //       )}
+    //       {record.seo?.keywords && record.seo.keywords.length > 0 && (
+    //         <div className="flex flex-wrap gap-1">
+    //           {record.seo.keywords.slice(0, 2).map((keyword, index) => (
+    //             <Tag key={index} size="small" color="purple" className="text-xs">
+    //               {keyword}
+    //             </Tag>
+    //           ))}
+    //           {record.seo.keywords.length > 2 && (
+    //             <Tag size="small" className="text-xs">
+    //               +{record.seo.keywords.length - 2}
+    //             </Tag>
+    //           )}
+    //         </div>
+    //       )}
+    //     </div>
+    //   ),
+    // },
     {
       title: 'Status',
       dataIndex: 'isActive',
@@ -303,13 +301,12 @@ const Category = () => {
           </Text>
         </div>
         <Space>
-          <Button icon={<ExportOutlined />} className="flex items-center">
+          {/* <Button icon={<ExportOutlined />} className="flex items-center">
             Export Categories
-          </Button>
+          </Button> */}
           <Button
             type="primary"
             icon={<PlusOutlined />}
-            size="large"
             onClick={() => {
               setSelectedCategory(null);
               setIsModalVisible(true);
@@ -322,37 +319,46 @@ const Category = () => {
       </div>
 
       {/* Statistics Cards */}
-      <Row gutter={[16, 16]}>
-        <Col xs={24} sm={12} lg={6}>
-          <Card className="hover:shadow-lg transition-shadow duration-300" style={{ borderRadius: '8px' }}>
-            <Statistic
-              title="Total Categories"
-              value={stats.total}
-              prefix={<AppstoreOutlined className="text-blue-600" />}
-              valueStyle={{ color: '#1976D2' }}
-            />
-          </Card>
-        </Col>
-        <Col xs={24} sm={12} lg={6}>
-          <Card className="hover:shadow-lg transition-shadow duration-300" style={{ borderRadius: '8px' }}>
-            <Statistic
-              title="Active Categories"
-              value={stats.active}
-              prefix={<Badge status="success" />}
-              valueStyle={{ color: '#52c41a' }}
-            />
-          </Card>
-        </Col>
-        <Col xs={24} sm={12} lg={6}>
-          <Card className="hover:shadow-lg transition-shadow duration-300" style={{ borderRadius: '8px' }}>
-            <Statistic title="Service Categories" value={stats.service} valueStyle={{ color: '#1890ff' }} />
-          </Card>
-        </Col>
-        <Col xs={24} sm={12} lg={6}>
-          <Card className="hover:shadow-lg transition-shadow duration-300" style={{ borderRadius: '8px' }}>
-            <Statistic title="Product Categories" value={stats.product} valueStyle={{ color: '#52c41a' }} />
-          </Card>
-        </Col>
+      <Row gutter={[24, 24]}>
+        <StatCard
+          icon={AppstoreOutlined}
+          title="Total Categories"
+          value={stats.total}
+          color="#1976D2"
+          subtitle="All Types"
+          badge="Overview"
+          badgeColor="blue"
+        />
+
+        <StatCard
+          icon={CheckCircleOutlined}
+          title="Active Categories"
+          value={stats.active}
+          color="#52c41a"
+          subtitle="Available"
+          badge="Active"
+          badgeColor="green"
+        />
+
+        <StatCard
+          icon={ToolOutlined}
+          title="Service Categories"
+          value={stats.service}
+          color="#1890ff"
+          subtitle="Services"
+          badge="Service"
+          badgeColor="blue"
+        />
+
+        <StatCard
+          icon={ShoppingOutlined}
+          title="Product Categories"
+          value={stats.product}
+          color="#52c41a"
+          subtitle="Products"
+          badge="Product"
+          badgeColor="green"
+        />
       </Row>
 
       {/* Filters and Search */}

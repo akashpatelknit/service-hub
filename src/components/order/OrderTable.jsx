@@ -44,6 +44,7 @@ import {
 import { useOrders } from '@/hooks/queries/useOrderQueries';
 import { useOrderMutations } from '@/hooks/mutations/useOrderMutations';
 import Address from '@/components/common/Address';
+import StatCard from '@/components/common/StatCard';
 
 const { Text } = Typography;
 const { Search } = Input;
@@ -197,12 +198,11 @@ const OrderTable = ({ dateRange, setDateRange, loading }) => {
     {
       title: 'Amount',
       key: 'amount',
-      width: 100,
-      align: 'right',
+      width: 150,
       render: (_, record) => (
-        <div className="text-right">
+        <div>
           <Text className="font-semibold text-lg block">₹{record.totalAmount?.toFixed(2)}</Text>
-          <div className="flex items-center justify-end gap-1 mt-1">
+          <div className="flex items-center  gap-1 mt-1">
             <Badge count={record.productCount || record.products?.length} size="small" color="#1976D2" />
             <Text className="text-xs text-gray-500">items</Text>
           </div>
@@ -290,33 +290,33 @@ const OrderTable = ({ dateRange, setDateRange, loading }) => {
     {
       title: 'Actions',
       key: 'actions',
-      width: 110,
+      width: 70,
       align: 'center',
       fixed: 'right',
       render: (_, record) => (
         <Space direction="vertical" size="small" className="w-full">
           <Space size="small">
-            <Tooltip title="View Order">
+            {/* <Tooltip title="View Order">
               <Button
                 size="small"
                 onClick={() => navigate(`/order/${record._id}`)}
                 icon={<EyeOutlined />}
                 className="text-blue-600"
               />
-            </Tooltip>
-            <Tooltip title="Edit Order">
+            </Tooltip> */}
+            {/* <Tooltip title="Edit Order">
               <Button size="small" icon={<EditOutlined />} className="text-green-600" />
-            </Tooltip>
+            </Tooltip> */}
             <Dropdown
               overlay={
                 <Menu>
-                  <Menu.Item key="print" icon={<PrinterOutlined />}>
+                  {/* <Menu.Item key="print" icon={<PrinterOutlined />}>
                     Print Invoice
-                  </Menu.Item>
-                  <Menu.Item key="email" icon={<MailOutlined />}>
+                  </Menu.Item> */}
+                  {/* <Menu.Item key="email" icon={<MailOutlined />}>
                     Email Customer
-                  </Menu.Item>
-                  <Menu.Divider />
+                  </Menu.Item> */}
+                  {/* <Menu.Divider /> */}
                   <Menu.SubMenu key="status" title="Update Status">
                     {orderStatuses.map((status) => (
                       <Menu.Item key={`status-${status}`} onClick={() => handleStatusUpdate(record._id, status)}>
@@ -324,11 +324,11 @@ const OrderTable = ({ dateRange, setDateRange, loading }) => {
                       </Menu.Item>
                     ))}
                   </Menu.SubMenu>
-                  {record.orderStatus !== 'cancelled' && (
+                  {/* {record.orderStatus !== 'cancelled' && (
                     <Menu.Item key="cancel" className="text-red-600">
                       Cancel Order
                     </Menu.Item>
-                  )}
+                  )} */}
                 </Menu>
               }
               trigger={['click']}
@@ -346,49 +346,48 @@ const OrderTable = ({ dateRange, setDateRange, loading }) => {
 
   return (
     <div className="w-full space-y-6">
-      {/* Statistics Cards */}
       <Row gutter={[16, 16]}>
-        <Col xs={24} sm={12} lg={6}>
-          <Card style={{ borderRadius: '8px' }}>
-            <Statistic
-              title="Total Orders"
-              value={stats.total}
-              prefix={<ShoppingCartOutlined className="text-blue-600" />}
-              valueStyle={{ color: '#1976D2' }}
-            />
-          </Card>
-        </Col>
-        <Col xs={24} sm={12} lg={6}>
-          <Card style={{ borderRadius: '8px' }}>
-            <Statistic
-              title="Pending Orders"
-              value={stats.pending}
-              prefix={<ClockCircleOutlined className="text-orange-600" />}
-              valueStyle={{ color: '#fa8c16' }}
-            />
-          </Card>
-        </Col>
-        <Col xs={24} sm={12} lg={6}>
-          <Card style={{ borderRadius: '8px' }}>
-            <Statistic
-              title="Delivered"
-              value={stats.delivered}
-              prefix={<CheckCircleOutlined className="text-green-600" />}
-              valueStyle={{ color: '#52c41a' }}
-            />
-          </Card>
-        </Col>
-        <Col xs={24} sm={12} lg={6}>
-          <Card style={{ borderRadius: '8px' }}>
-            <Statistic
-              title="Total Revenue"
-              value={stats.totalRevenue}
-              prefix="₹"
-              precision={2}
-              valueStyle={{ color: '#52c41a' }}
-            />
-          </Card>
-        </Col>
+        <StatCard
+          icon={ShoppingCartOutlined}
+          title="Total Orders"
+          value={1250}
+          color="#1976D2"
+          badge={'Overall'}
+          // subtitle="Overall"
+        />
+
+        <StatCard
+          icon={ClockCircleOutlined}
+          title="Pending Orders"
+          value={45}
+          color="#fa8c16"
+          badge="In Progress"
+          badgeColor="orange"
+          subtitle="Status"
+          trend={{ value: 12, type: 'up' }}
+        />
+
+        <StatCard
+          icon={CheckCircleOutlined}
+          title="Delivered Orders"
+          value={980}
+          color="#52c41a"
+          badge="Completed"
+          badgeColor="green"
+          subtitle="Success"
+        />
+
+        <StatCard
+          icon={<span style={{ fontWeight: 'bold' }}>₹</span>}
+          title="Total Revenue"
+          value={125000.5}
+          color="#52c41a"
+          badge="Earnings"
+          badgeColor="green"
+          subtitle="Income"
+          precision={2}
+          prefix="₹"
+        />
       </Row>
 
       {/* Filters and Search */}
@@ -478,6 +477,8 @@ const OrderTable = ({ dateRange, setDateRange, loading }) => {
           dataSource={filteredData}
           rowKey="_id"
           loading={isLoading}
+          bordered={true}
+          size="small"
           pagination={{
             showSizeChanger: true,
             showQuickJumper: true,

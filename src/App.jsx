@@ -9,7 +9,7 @@ import { VendorList, VendorProfile, KYCProfile, AddKYC, AddVendorForm } from './
 import Product from './pages/Product';
 
 import ProtectedRoutes from './helper/ProtectedRoutes';
-import { Category, Subcategory, ChildrenCategory } from './pages/Category';
+// import { Category, Subcategory } from './pages/Category';
 
 import { Notification } from './pages/Notification';
 import RouteChangeHandler from './lib/RouteChangeHandler';
@@ -38,6 +38,8 @@ import Banner from '@/pages/Banner';
 import Booking from '@/pages/Booking';
 import Coupons from '@/pages/Coupons';
 import UserDetailsPage from '@/components/user/UserDetailsPage';
+import Category from '@/pages/Category';
+import Subcategory from '@/features/Dashboard/Category/modules/Subcategory';
 
 const App = () => {
   return (

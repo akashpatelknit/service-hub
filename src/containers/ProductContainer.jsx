@@ -1,9 +1,12 @@
 import PageHeader from '@/components/common/PageHeader';
 import ProductForm from '@/components/product/ProductForm';
+import ProductStats from '@/components/product/ProductStats';
 import DataTable from '@/components/table/DataTable';
 import useProductContainer from '@/hooks/products/useProductContainer';
 import { useDataFetch } from '@/hooks/useData';
 import { Button, Drawer } from 'antd';
+
+import { FilterOutlined } from '@ant-design/icons';
 
 const ProductContainer = () => {
   const { columns, isOpen, toggleModal, selectedProduct, setSelectedProduct } = useProductContainer();
@@ -14,16 +17,20 @@ const ProductContainer = () => {
   const tableData = data?.products || [];
 
   return (
-    <div>
+    <div className="space-y-4">
       <PageHeader
         title="Products"
         subtitle="Manage your product listings"
         actions={
-          <Button type="primary" onClick={toggleModal}>
-            Add Product
-          </Button>
+          <div className="space-x-2">
+            <Button type="primary" onClick={toggleModal}>
+              Add Product
+            </Button>
+            <Button icon={<FilterOutlined />}>Filter</Button>
+          </div>
         }
       />
+      <ProductStats />
       <DataTable tableData={tableData} columns={columns} loading={isLoading} />
 
       <Drawer
