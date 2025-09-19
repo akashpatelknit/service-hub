@@ -1,7 +1,6 @@
-import { useState, useMemo } from 'react';
-import { Button, Tag, Avatar, Dropdown, Menu, notification } from 'antd';
+import { useState } from 'react';
+import { Button, Tag, Avatar, Dropdown, notification } from 'antd';
 import {
-  SearchOutlined,
   EyeOutlined,
   EditOutlined,
   MoreOutlined,
@@ -14,17 +13,12 @@ import {
   ExclamationCircleOutlined,
   CloseCircleOutlined,
   PhoneOutlined,
-  MessageOutlined,
   FileTextOutlined,
   HistoryOutlined,
   PrinterOutlined,
   MailOutlined,
-  StarOutlined,
   CopyOutlined,
-  ExportOutlined,
   SyncOutlined,
-  PlayCircleOutlined,
-  PauseCircleOutlined,
   BellOutlined,
   WarningOutlined,
 } from '@ant-design/icons';
@@ -63,10 +57,10 @@ const useBookingContainer = () => {
       priority: 1,
       description: 'Awaiting confirmation',
     },
-    confirmed: {
+    vendor_assigned: {
       color: 'blue',
       icon: <CheckCircleOutlined />,
-      label: 'Confirmed',
+      label: 'Assigned',
       priority: 2,
       description: 'Booking confirmed',
     },
@@ -502,33 +496,22 @@ const useBookingContainer = () => {
   // Table columns
   const columns = [
     {
-      title: 'ID',
-      dataIndex: 'bookingId',
-      key: 'bookingId',
-      width: 120,
-      render: (id, record) => <div className="font-medium text-blue-600">{id || `BK${record._id?.slice(-3)}`}</div>,
-      sorter: (a, b) => (a.bookingId || '').localeCompare(b.bookingId || ''),
-    },
-    {
       title: 'Customer',
-      dataIndex: 'user',
-      key: 'user',
+      dataIndex: 'customer',
+      key: 'customer',
       width: 200,
-      render: (user) => (
+      render: (customer) => (
         <div className="flex items-center gap-3">
-          <Avatar size={32} icon={<UserOutlined />} className="bg-blue-500" />
+          <Avatar size={32} icon={<UserOutlined />} className="bg-blue-500" src={customer?.avatar} />
           <div>
-            <div className="font-medium text-gray-900">
-              {user?.firstName} {user?.lastName}
-            </div>
+            <div className="font-medium text-gray-900">{customer?.name}</div>
             <div className="text-xs text-gray-500 flex items-center gap-1">
               <PhoneOutlined className="text-xs" />
-              {user?.phoneNumber}
+              {customer?.phone}
             </div>
           </div>
         </div>
       ),
-      sorter: (a, b) => (a.user?.firstName || '').localeCompare(b.user?.firstName || ''),
     },
     {
       title: 'Vendor',
@@ -539,68 +522,57 @@ const useBookingContainer = () => {
         <div className="flex items-center gap-3">
           {!vendor ? (
             <div className="flex items-center gap-2 text-gray-500">
-              <Avatar size={32} icon={<ShopOutlined />} className="bg-gray-400" />
+              <Avatar size={32} icon={<ShopOutlined />} className="bg-gray-400" src={vendor?.selfieImage} />
               <span className="text-sm">Not Assigned</span>
             </div>
           ) : (
             <>
-              <Avatar size={32} icon={<ShopOutlined />} className="bg-green-500" />
+              <Avatar src={vendor?.selfieImage} size={32} icon={<ShopOutlined />} className="bg-green-500" />
               <div>
-                <div className="font-medium text-gray-900">
-                  {vendor?.firstName} {vendor?.lastName}
-                </div>
+                <div className="font-medium text-gray-900">{vendor?.name}</div>
                 <div className="text-xs text-gray-500 flex items-center gap-1">
                   <PhoneOutlined className="text-xs" />
-                  {vendor?.phoneNumber}
+                  {vendor?.phone}
                 </div>
               </div>
             </>
           )}
         </div>
       ),
-      sorter: (a, b) => (a.vendor?.firstName || '').localeCompare(b.vendor?.firstName || ''),
     },
     {
       title: 'Service',
-      dataIndex: ['service', 'name'],
+      dataIndex: 'service',
       key: 'service',
       width: 150,
-      render: (serviceName) => <div className="font-medium text-gray-800">{serviceName}</div>,
-      sorter: (a, b) => (a.service?.name || '').localeCompare(b.service?.name || ''),
+      render: (service) => <div className="font-medium text-gray-800">{service?.title}</div>,
     },
     {
       title: 'Schedule',
-      key: 'schedule',
+      key: 'timing',
+      dataIndex: 'timing',
       width: 180,
-      render: (_, record) => (
+      render: (timing) => (
         <div className="space-y-1">
           <div className="flex items-center gap-1 text-sm font-medium">
             <CalendarOutlined className="text-blue-500" />
-            {new Date(record.date).toLocaleDateString('en-US', {
-              month: 'short',
-              day: 'numeric',
-              year: 'numeric',
-            })}
+            {dayjs(timing?.scheduledDate).format('DD/MM/YYYY')}
           </div>
-          <div className="flex items-center gap-1 text-xs text-gray-600">
+          <div className="flex items-center gap-1 text-xs">
             <ClockCircleOutlined />
-            {record.timeSlot}
+            {timing?.slot}
           </div>
         </div>
       ),
-      sorter: (a, b) => new Date(a.date) - new Date(b.date),
     },
     {
       title: 'Price',
-      dataIndex: 'price',
-      key: 'price',
+      dataIndex: 'pricing',
+      key: 'pricing',
       width: 120,
-      render: (price) => (
-        <div className="font-semibold text-green-600 flex items-center gap-1">
-          <DollarOutlined />₹{price?.toFixed(2)}
-        </div>
+      render: (pricing) => (
+        <div className="font-semibold text-green-600 flex items-center gap-1">₹{pricing?.baseAmount?.toFixed(2)}</div>
       ),
-      sorter: (a, b) => (a.price || 0) - (b.price || 0),
     },
     {
       title: 'Status',
@@ -608,18 +580,13 @@ const useBookingContainer = () => {
       key: 'status',
       width: 130,
       render: (status) => {
-        const config = statusConfig[status] || statusConfig.pending;
+        const config = statusConfig[status?.current] || statusConfig.pending;
         return (
           <Tag color={config.color} icon={config.icon} className="font-medium">
             {config.label}
           </Tag>
         );
       },
-      filters: Object.keys(statusConfig).map((key) => ({
-        text: statusConfig[key].label,
-        value: key,
-      })),
-      onFilter: (value, record) => record.status === value,
     },
     {
       title: 'Payment',
@@ -634,11 +601,12 @@ const useBookingContainer = () => {
           </Tag>
         );
       },
-      filters: Object.keys(paymentStatusConfig).map((key) => ({
-        text: paymentStatusConfig[key].label,
-        value: key,
-      })),
-      onFilter: (value, record) => record.paymentStatus === value,
+    },
+    {
+      title: 'Address',
+      key: 'location',
+      dataIndex: 'location',
+      render: (location) => `${location?.address}`,
     },
     {
       title: 'Actions',
@@ -652,7 +620,6 @@ const useBookingContainer = () => {
       ),
     },
   ];
-
 
   // Advanced filtering logic
   const getFilteredData = (data) => {

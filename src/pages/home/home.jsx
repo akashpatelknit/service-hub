@@ -12,7 +12,7 @@ const { Title, Text } = Typography;
 const HomePage = () => {
   return (
     <div className="w-full flex flex-col gap-4 min-h-screen">
-      <div className="flex justify-between items-start mb-4">
+      <div className="flex justify-between items-start">
         <div>
           <Title level={2} className="!mb-1 !text-[#1976D2] flex items-center gap-3">
             <MdOutlineHome size={32} />
@@ -33,15 +33,6 @@ const HomePage = () => {
           <DateRange className="w-[250px]" />
         </Space>
       </div>
-
-      <Alert
-        message="Platform Performance Update"
-        description="All systems operating normally. 156 active bookings being processed across Bangalore."
-        type="success"
-        showIcon
-        closable
-        className="mb-4"
-      />
 
       <KeyPerformanceIndicators />
 

@@ -51,46 +51,44 @@ const KeyPerformanceIndicators = () => {
   ];
 
   return (
-    <div className="mb-6">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-        {platformKPIs.map((kpi, index) => (
-          <div
-            key={index}
-            className="bg-white rounded-lg border border-gray-200 p-4 hover:shadow-md transition-all duration-200 hover:border-gray-300"
-          >
-            {/* Header with Icon and Title */}
-            <div className="flex items-center justify-between mb-3">
-              <div
-                className="p-2 rounded-lg"
-                style={{
-                  backgroundColor: `${kpi.color}15`,
-                  color: kpi.color,
-                }}
-              >
-                {kpi.icon}
-              </div>
-              <div className="flex items-center gap-1">
-                {kpi.trend === 'up' ? (
-                  <BiTrendingUp className="text-green-600" size={14} />
-                ) : (
-                  <BiTrendingDown className="text-red-600" size={14} />
-                )}
-                <span className={`text-xs font-semibold ${kpi.trend === 'up' ? 'text-green-600' : 'text-red-600'}`}>
-                  {kpi.change}
-                </span>
-              </div>
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      {platformKPIs.map((kpi, index) => (
+        <div
+          key={index}
+          className="bg-white rounded-lg border border-gray-200 p-4 hover:shadow-md transition-all duration-200 hover:border-gray-300"
+        >
+          {/* Header with Icon and Title */}
+          <div className="flex items-center justify-between mb-3">
+            <div
+              className="p-2 rounded-lg"
+              style={{
+                backgroundColor: `${kpi.color}15`,
+                color: kpi.color,
+              }}
+            >
+              {kpi.icon}
             </div>
-
-            {/* Value */}
-            <div className="mb-1">
-              <div className="text-2xl font-bold text-gray-900">{kpi.value}</div>
+            <div className="flex items-center gap-1">
+              {kpi.trend === 'up' ? (
+                <BiTrendingUp className="text-green-600" size={14} />
+              ) : (
+                <BiTrendingDown className="text-red-600" size={14} />
+              )}
+              <span className={`text-xs font-semibold ${kpi.trend === 'up' ? 'text-green-600' : 'text-red-600'}`}>
+                {kpi.change}
+              </span>
             </div>
-
-            {/* Title */}
-            <div className="text-sm text-gray-600 font-medium">{kpi.title}</div>
           </div>
-        ))}
-      </div>
+
+          {/* Value */}
+          <div className="mb-1">
+            <div className="text-2xl font-bold text-gray-900">{kpi.value}</div>
+          </div>
+
+          {/* Title */}
+          <div className="text-sm text-gray-600 font-medium">{kpi.title}</div>
+        </div>
+      ))}
     </div>
   );
 };

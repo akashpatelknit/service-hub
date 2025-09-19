@@ -146,7 +146,7 @@ const Header = ({ collapsed, setCollapsed }) => {
             allowClear
             showSearch
           /> */}
-          <AdminNotifications />
+
           <Dropdown
             menu={{ items: userMenuItems }}
             placement="bottomRight"
@@ -169,7 +169,7 @@ const Header = ({ collapsed, setCollapsed }) => {
           </Dropdown>
           <QuickActionsPopover />
           {/* <NotificationDrawer /> */}
-          <NotificationDrawer />
+          <AdminNotifications />
           <Tooltip title="Settings">
             <Button
               type="text"

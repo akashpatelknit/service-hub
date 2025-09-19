@@ -17,24 +17,23 @@ import { useDataFetch } from '@/hooks/useData';
 import { ENDPOINTS } from '@/apis/endpoints';
 import { useMutate } from '@/hooks/useMutate';
 
-const NotificationDrawer = () => {
+const NotificationDrawer = ({
+  data,
+  setPage,
+  selectedFilter,
+  setSelectedFilter,
+  searchQuery,
+  setSearchQuery,
+  isLoading,
+}) => {
   const [visible, setVisible] = useState(false);
   const [notifications, setNotifications] = useState([]);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedFilter, setSelectedFilter] = useState('all');
+
   const [loading, setLoading] = useState(false);
-  const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
 
   const { mutate } = useMutate('DELETE');
   const { mutate: patch } = useMutate('PATCH');
-
-  const { data, isLoading } = useDataFetch(ENDPOINTS.NOTIFICATION.INDEX, {
-    limit: 20,
-    page,
-    type: selectedFilter === 'all' ? undefined : selectedFilter,
-    search: searchQuery || undefined,
-  });
 
   useEffect(() => {
     if (data?.notifications) {
@@ -149,17 +148,6 @@ const NotificationDrawer = () => {
       setNotifications((prev) => prev.filter((n) => n._id !== notificationId));
     } catch (error) {
       console.error('Error deleting notification:', error);
-    }
-  };
-
-  // Handle notification click
-  const handleNotificationClick = async (notification) => {
-    if (!notification.isRead) {
-      await handleMarkAsRead(notification._id);
-    }
-
-    if (notification.link) {
-      window.open(notification.link, '_blank');
     }
   };
 
@@ -278,7 +266,7 @@ const NotificationDrawer = () => {
   // Search handler with debounce
   useEffect(() => {
     const delayedSearch = setTimeout(() => {
-      setPage(1); // Reset to first page when searching
+      setPage(1);
     }, 500);
 
     return () => clearTimeout(delayedSearch);

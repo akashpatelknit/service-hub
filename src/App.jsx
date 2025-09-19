@@ -67,12 +67,11 @@ const App = () => {
             <Route path="/orders" element={<Orders />} />
             <Route path="/order/:id" element={<OrderDetail />} />
             {/* // Service Booking */}
-            <Route path="/bookings" element={<Booking />} />
-            {/* <Route path="/bookings" element={<ServiceBookingTable bookingType="all" />} /> */}
-            <Route path="/bookings/active" element={<ServiceBookingTable bookingType="active" />} />,
-            <Route path="/bookings/ongoing" element={<ServiceBookingTable bookingType="ongoing" />} />,
-            <Route path="/bookings/completed" element={<ServiceBookingTable bookingType="completed" />} />,
-            <Route path="/bookings/cancelled" element={<ServiceBookingTable bookingType="cancelled" />} />,
+            <Route path="/bookings" element={<Booking bookingType="all" />} />
+            <Route path="/bookings/active" element={<Booking bookingType="vendor_assigned" />} />,
+            <Route path="/bookings/ongoing" element={<Booking bookingType="ongoing" />} />,
+            <Route path="/bookings/completed" element={<Booking bookingType="completed" />} />,
+            <Route path="/bookings/cancelled" element={<Booking bookingType="cancelled" />} />,
             <Route path="/reports" element={<Reports />} />
             <Route path="/real-time-monitoring" element={<RealTime />} />
             {/* // Category Routes - CATEGOTY MANAGEMENT  */}

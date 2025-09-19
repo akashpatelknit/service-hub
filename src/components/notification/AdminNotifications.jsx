@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react';
 import socket from '@/socket/socket';
 import { notification } from 'antd';
 import { useAuth } from '@/context/AuthContext';
+import NotificationDrawer from '@/components/drawer/NotificationDrawer';
+import { useDataFetch } from '@/hooks/useData';
+import { ENDPOINTS } from '@/apis/endpoints';
 
 const notificationTemplates = {
   booking: (data) => ({
@@ -35,6 +38,16 @@ const AdminNotifications = () => {
   const { user } = useAuth();
   const [api, contextHolder] = notification.useNotification();
   const [notifications, setNotifications] = useState([]);
+  const [page, setPage] = useState(1);
+  const [selectedFilter, setSelectedFilter] = useState('all');
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const { data, isLoading, refetch } = useDataFetch(ENDPOINTS.NOTIFICATION.INDEX, {
+    limit: 20,
+    page,
+    type: selectedFilter === 'all' ? undefined : selectedFilter,
+    search: searchQuery || undefined,
+  });
 
   // Show AntD notification with progress bar and pauseOnHover
   const showNotification = (type, data) => {
@@ -63,6 +76,7 @@ const AdminNotifications = () => {
     });
 
     socket.on('newProductOrder', (data) => {
+      refetch();
       console.log('data', data);
       setNotifications((prev) => [data, ...prev]);
       showNotification('productOrder', data);
@@ -92,7 +106,21 @@ const AdminNotifications = () => {
     };
   }, [user?._id]);
 
-  return <div>{contextHolder}</div>;
+  return (
+    <div>
+      {contextHolder}
+      <NotificationDrawer
+        data={data}
+        page={page}
+        setPage={setPage}
+        selectedFilter={selectedFilter}
+        setSelectedFilter={setSelectedFilter}
+        searchQuery={searchQuery}
+        setSearchQuery={setSearchQuery}
+        isLoading={isLoading}
+      />
+    </div>
+  );
 };
 
 export default AdminNotifications;

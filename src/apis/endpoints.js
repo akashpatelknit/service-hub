@@ -124,6 +124,7 @@ export const ENDPOINTS = {
   },
   BOOKINGS: {
     INDEX: '/bookings/all',
+    ACTIVE_BOOKINGS: '/bookings/active',
   },
   COUPON: {
     INDEX: '/coupons/all',
@@ -137,5 +138,9 @@ export const ENDPOINTS = {
   },
   DASHBOARD: {
     KPIS: '/dashboard/kpis',
+  },
+  OPTIONS: {
+    VENDORS: '/options/vendors',
+    USERS: '/options/users',
   },
 };

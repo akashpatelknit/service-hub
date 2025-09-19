@@ -1,10 +1,11 @@
+import ServicePerformanceCard from '@/components/ServicePerformanceCard';
 import BookingContainer from '@/containers/BookingContainer';
-import React from 'react';
 
-const Booking = () => {
+const Booking = ({ bookingType }) => {
   return (
-    <div>
-      <BookingContainer />
+    <div className="flex flex-col gap-4">
+      <ServicePerformanceCard />
+      <BookingContainer bookingType={bookingType} />
     </div>
   );
 };
