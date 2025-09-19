@@ -1,7 +1,6 @@
 import { Menu } from 'antd';
 import { Link, useLocation } from 'react-router-dom';
 import { useEffect, useState } from 'react';
-
 import { getIcon } from '../../../utils/iconMapping';
 import { navigationItems } from '../../../constants/navigation';
 
@@ -9,55 +8,98 @@ const Sidebar = ({ collapsed }) => {
   const location = useLocation();
   const [openKeys, setOpenKeys] = useState([]);
 
-  // Find which parent menu should be open based on the current path
-  const findParentKey = (items, currentPath) => {
-    for (let item of items) {
-      if (item.children) {
-        const childMatch = item.children.find((child) => {
-          // Exact match for the path
-          return currentPath === child.to || (child.to !== '/' && currentPath.startsWith(child.to + '/'));
-        });
-        if (childMatch) return item.key;
+  // Create a flat map of all routes to keys for easier lookup
+  const createRouteKeyMap = (items) => {
+    const map = {};
+
+    items.forEach((item) => {
+      // Add top-level items
+      if (item.to) {
+        map[item.to] = item.key;
       }
-    }
-    return '';
+
+      // Add child items
+      if (item.children) {
+        item.children.forEach((child) => {
+          if (child.to) {
+            map[child.to] = child.key;
+          }
+        });
+      }
+    });
+
+    return map;
   };
 
-  // Find the active menu item key with exact matching logic
-  const findSelectedKey = (items, currentPath) => {
-    // First check for exact matches in top-level items
-    for (let item of items) {
-      if (item.to && currentPath === item.to) {
-        return item.key;
-      }
-    }
+  // Create parent map for opening correct submenus
+  const createParentMap = (items) => {
+    const map = {};
 
-    // Then check children for exact matches
-    for (let item of items) {
+    items.forEach((item) => {
       if (item.children) {
-        for (let child of item.children) {
-          // Exact match or starts with child path (but not root)
-          if (currentPath === child.to || (child.to !== '/' && currentPath.startsWith(child.to + '/'))) {
-            return child.key;
+        item.children.forEach((child) => {
+          if (child.to) {
+            map[child.to] = item.key;
           }
-        }
+        });
+      }
+    });
+
+    return map;
+  };
+
+  const routeKeyMap = createRouteKeyMap(navigationItems);
+  const parentMap = createParentMap(navigationItems);
+
+  // Find selected key based on current path
+  const getSelectedKey = (currentPath) => {
+    // Direct match
+    if (routeKeyMap[currentPath]) {
+      return routeKeyMap[currentPath];
+    }
+
+    // For paths that might have additional segments, find the best match
+    const paths = Object.keys(routeKeyMap).sort((a, b) => b.length - a.length);
+
+    for (const path of paths) {
+      if (path !== '/' && currentPath.startsWith(path + '/')) {
+        return routeKeyMap[path];
       }
     }
 
-    // If no exact match found and we're on root, return dashboard
+    // Default to dashboard for root
     if (currentPath === '/') {
       return 'dashboard';
     }
 
-    return '';
+    return null;
   };
 
+  // Find parent key that should be open
+  const getParentKey = (currentPath) => {
+    // Direct match from parent map
+    if (parentMap[currentPath]) {
+      return parentMap[currentPath];
+    }
+
+    // Find parent for nested paths
+    const paths = Object.keys(parentMap).sort((a, b) => b.length - a.length);
+
+    for (const path of paths) {
+      if (path !== '/' && currentPath.startsWith(path + '/')) {
+        return parentMap[path];
+      }
+    }
+
+    return null;
+  };
+
+  // Update open keys when location changes
   useEffect(() => {
-    const parentKey = findParentKey(navigationItems, location.pathname);
+    const parentKey = getParentKey(location.pathname);
     if (parentKey) {
       setOpenKeys([parentKey]);
     } else {
-      // If no parent found, close all submenus
       setOpenKeys([]);
     }
   }, [location.pathname]);
@@ -80,7 +122,6 @@ const Sidebar = ({ collapsed }) => {
           })),
         };
       }
-
       return {
         key: item.key,
         label: (
@@ -94,9 +135,17 @@ const Sidebar = ({ collapsed }) => {
   };
 
   const menuItems = convertToMenuItems(navigationItems);
-  const selectedKey = findSelectedKey(navigationItems, location.pathname);
+  const selectedKey = getSelectedKey(location.pathname);
 
-  console.log('menuItems',  selectedKey);
+  // Debug logging
+  console.log('=== SIDEBAR DEBUG ===');
+  console.log('Current path:', location.pathname);
+  console.log('Route key map:', routeKeyMap);
+  console.log('Parent map:', parentMap);
+  console.log('Selected key:', selectedKey);
+  console.log('Parent key:', getParentKey(location.pathname));
+  console.log('Open keys:', openKeys);
+  console.log('=====================');
 
   return (
     <div
@@ -105,7 +154,7 @@ const Sidebar = ({ collapsed }) => {
       }}
       className="h-full border-r border-gray-200 pt-[72px] transition-all duration-300 bg-white shadow-sm"
     >
-      <div className="h-full overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
+      <div className="h-full overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100 mt-2 pr-2">
         <Menu
           mode="inline"
           theme="light"
@@ -115,15 +164,15 @@ const Sidebar = ({ collapsed }) => {
           style={{
             fontSize: '14px',
           }}
-          // ✅ Correctly highlight current route
           selectedKeys={selectedKey ? [selectedKey] : []}
-          // ✅ Keep parent menu open
           openKeys={collapsed ? [] : openKeys}
-          onOpenChange={(keys) => setOpenKeys(keys)}
+          onOpenChange={(keys) => {
+            console.log('Menu onOpenChange:', keys);
+            setOpenKeys(keys);
+          }}
         />
       </div>
 
-      {/* ✅ Enhanced CSS with better visual hierarchy */}
       <style jsx>{`
         .menu-link {
           color: #374151;
@@ -138,7 +187,7 @@ const Sidebar = ({ collapsed }) => {
 
         .ant-menu-item-selected .menu-link {
           color: #1976d2 !important;
-          font-weight: 400;
+          font-weight: 500;
         }
 
         .ant-menu-submenu-selected > .ant-menu-submenu-title {
@@ -155,12 +204,12 @@ const Sidebar = ({ collapsed }) => {
         }
 
         .ant-menu-item-selected {
-          background-color: #eff6ff !important;
+          background-color: #e3f2fd !important;
           border-right: 3px solid #1976d2;
           position: relative;
         }
 
-        .ant-menu-item-selected::before {
+        .ant-menu-item-selected::after {
           content: '';
           position: absolute;
           left: 0;
@@ -191,7 +240,6 @@ const Sidebar = ({ collapsed }) => {
           background: #94a3b8;
         }
 
-        /* Better spacing and typography */
         .ant-menu-inline .ant-menu-item {
           margin: 0;
           margin-bottom: 2px;
@@ -218,6 +266,11 @@ const Sidebar = ({ collapsed }) => {
           height: 36px;
           line-height: 36px;
           padding-left: 32px !important;
+        }
+
+        .ant-menu-sub .ant-menu-item-selected {
+          background-color: #e3f2fd !important;
+          border-radius: 6px;
         }
       `}</style>
     </div>
