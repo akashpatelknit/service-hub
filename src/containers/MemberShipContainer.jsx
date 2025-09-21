@@ -46,7 +46,7 @@ const MembershipContainer = ({ type }) => {
           setSelectedMembership(null);
           toggleModal();
         }}
-        width={820}
+        width={650}
       >
         <MembershipForm
           membershipDetails={selectedMembership}

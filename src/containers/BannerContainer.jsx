@@ -4,38 +4,55 @@ import BannerForm from '@/components/forms/BannerForm';
 import DataTable from '@/components/table/DataTable';
 import useBannerContainer from '@/hooks/banner/useBannerContainer';
 import { useDataFetch } from '@/hooks/useData';
-import { Button, Drawer } from 'antd';
+import { Button, Drawer, Space } from 'antd';
+import { FilterOutlined } from '@ant-design/icons';
 
 const BannerContainer = () => {
   const { columns, selectedBanner, setSelectedBanner, toggleModal, isOpen } = useBannerContainer();
-  const { data } = useDataFetch(ENDPOINTS.BANNER.INDEX, {
+  const { data, isLoading, refetch } = useDataFetch(ENDPOINTS.BANNER.INDEX, {
     invalidateKey: 'banner',
   });
 
   const tableData = data?.banners || [];
+
   return (
-    <div>
+    <div className="space-y-6">
       <PageHeader
         title="Banner Management"
-        subtitle="Manage your banners"
+        subtitle="Create, edit, and organize banners for your platform"
         actions={
-          <Button type="primary" onClick={toggleModal}>
-            Add Banner
-          </Button>
+          <Space>
+            <Button type="primary" onClick={toggleModal}>
+              Add Banner
+            </Button>
+            <Button icon={<FilterOutlined />} onClick={() => console.log('Filter clicked')}>
+              Filter
+            </Button>
+          </Space>
         }
       />
-      <DataTable tableData={tableData} columns={columns} loading={false} />
+
+      <DataTable tableData={tableData} columns={columns} loading={isLoading} />
 
       <Drawer
-        title="Create New Product"
+        title={selectedBanner ? 'Edit Banner' : 'Create New Banner'}
         open={isOpen}
         onClose={() => {
           setSelectedBanner(null);
           toggleModal();
         }}
-        width={820}
+        width={700}
+        destroyOnClose
+        maskClosable={false}
       >
-        <BannerForm />
+        <BannerForm
+          initialValues={selectedBanner}
+          onSubmit={() => {
+            refetch();
+            toggleModal();
+            setSelectedBanner(null);
+          }}
+        />
       </Drawer>
     </div>
   );

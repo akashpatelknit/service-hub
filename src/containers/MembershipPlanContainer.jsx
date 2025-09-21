@@ -41,7 +41,7 @@ const MembershipPlanContainer = () => {
           setSelectedPlan(null);
           toggleModal();
         }}
-        width={820}
+        width={650}
       >
         <MembershipPlanForm
           membershipDetails={selectedPlan}
