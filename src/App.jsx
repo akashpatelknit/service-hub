@@ -40,6 +40,8 @@ import Coupons from '@/pages/Coupons';
 import UserDetailsPage from '@/components/user/UserDetailsPage';
 import Category from '@/pages/Category';
 import Subcategory from '@/features/Dashboard/Category/modules/Subcategory';
+import Membership from '@/pages/Membership';
+import Plans from '@/pages/Plans';
 
 const App = () => {
   return (
@@ -123,6 +125,10 @@ const App = () => {
             <Route path="/coupons/active" element={<Coupons type="active" />} />
             <Route path="/coupons/expired" element={<Coupons type="expired" />} />
             {/* <Route path="/coupon/add" element={<CouponForm />} /> */}
+            {/* Membership Management Routes -   Membership  MANAGEMENT****************************/}
+            <Route path="/membership/user" element={<Membership type="user" />} />
+            <Route path="/membership/vendor" element={<Membership type="vendor" />} />
+            <Route path="/membership/plans" element={<Plans />} />
           </Route>
         </Route>
       </Routes>

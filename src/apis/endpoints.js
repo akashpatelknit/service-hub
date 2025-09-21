@@ -143,4 +143,8 @@ export const ENDPOINTS = {
     VENDORS: '/options/vendors',
     USERS: '/options/users',
   },
+  MEMBERSHIP: {
+    INDEX: '/memberships/all',
+    PLANS: '/memberships/plans',
+  },
 };

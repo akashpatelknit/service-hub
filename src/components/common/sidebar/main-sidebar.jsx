@@ -152,7 +152,7 @@ const Sidebar = ({ collapsed }) => {
       style={{
         width: collapsed ? 80 : 260,
       }}
-      className="h-full border-r border-gray-200 pt-[72px] transition-all duration-300 bg-white shadow-sm"
+      className="h-full border-r border-gray-200 pt-[72px] pb-4  transition-all duration-300 bg-white shadow-sm"
     >
       <div className="h-full overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100 mt-2 pr-2">
         <Menu

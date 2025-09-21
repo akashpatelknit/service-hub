@@ -378,6 +378,32 @@ export const navigationItems = [
     to: '/banner',
   },
 
+  {
+    key: 'membership',
+    label: 'Membership',
+    icon: 'CrownFilled',
+    children: [
+      {
+        key: 'user-membership',
+        label: 'User Membership',
+        to: '/membership/user',
+        icon: 'UserOutlined',
+      },
+      {
+        key: 'vendor-membership',
+        label: 'Vendor Membership',
+        to: '/membership/vendor',
+        icon: 'ShoppingCartOutlined',
+      },
+      {
+        key: 'plans',
+        label: 'Membership Plans',
+        to: '/membership/plans',
+        icon: 'ShoppingCartOutlined',
+      },
+    ],
+  },
+
   // Settings - Always last
   {
     key: 'settings',
