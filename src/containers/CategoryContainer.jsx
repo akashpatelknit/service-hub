@@ -3,45 +3,55 @@ import PageHeader from '@/components/common/PageHeader';
 import DataTable from '@/components/table/DataTable';
 import useCategoryContainer from '@/hooks/category/useCategoryContainer';
 import { useCategories } from '@/hooks/queries/useCategory';
-import { Button, Drawer } from 'antd';
-
+import { Button, Drawer, Space } from 'antd';
 import { FilterOutlined } from '@ant-design/icons';
-import React from 'react';
+import CategoryForm from '@/components/forms/CategoryForm';
 
 const CategoryContainer = ({ type }) => {
-  const { columns, toggleModal, isOpen, selectedCategory, getFilteredCategories, getStatistics } =
+  const { columns, toggleModal, isOpen, selectedCategory, setSelectedCategory, getFilteredCategories, getStatistics } =
     useCategoryContainer();
+
   const { data, isLoading: loading } = useCategories({ level: 1, type });
   const categories = data?.categories || [];
+
   const tableData = getFilteredCategories(categories);
   const stats = getStatistics(categories);
+
   return (
     <div className="space-y-4">
       <PageHeader
-        title="Banner Management"
-        subtitle="Manage your banners"
+        title="Category Management"
+        subtitle={`Manage your ${type?.toLowerCase() || 'categories'}`}
         actions={
-          <div className="space-x-2">
+          <Space>
             <Button type="primary" onClick={toggleModal}>
               Add Category
             </Button>
             <Button icon={<FilterOutlined />}>Filter</Button>
-          </div>
+          </Space>
         }
       />
+
       <CategoryStates stats={stats} />
+
       <DataTable tableData={tableData} columns={columns} loading={loading} isScroll={false} />
 
       <Drawer
-        title="Create New Product"
+        title={selectedCategory ? 'Edit Category' : 'Create New Category'}
         open={isOpen}
         onClose={() => {
-          selectedCategory(null);
           toggleModal();
         }}
-        width={820}
+        width={500}
       >
-        {/* <BannerForm /> */}
+        <CategoryForm
+          category={selectedCategory}
+          onSuccess={() => {
+            toggleModal();
+          }}
+          showFooter={true}
+          className="p-4"
+        />
       </Drawer>
     </div>
   );

@@ -20,7 +20,7 @@ const { Text } = Typography;
 
 const useCategoryContainer = () => {
   const navigate = useNavigate();
-  const [isModalOpen, toggleModal] = useModalHandler();
+  const [isOpen, toggleModal] = useModalHandler();
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [searchText, setSearchText] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -309,7 +309,8 @@ const useCategoryContainer = () => {
 
   return {
     // State
-    isModalOpen,
+    isOpen,
+    toggleModal,
     selectedCategory,
     searchText,
     statusFilter,
