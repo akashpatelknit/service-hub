@@ -276,7 +276,7 @@ const NotificationDrawer = ({
     <>
       {/* Notification Bell Button */}
       <Tooltip title="Notifications">
-        <Badge count={unreadCount} size="small" overflowCount={99}>
+        <Badge count={unreadCount} size={unreadCount < 10 ? 'small' : 'large'} overflowCount={99}>
           <Button
             type="text"
             size="large"
