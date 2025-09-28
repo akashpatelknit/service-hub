@@ -7,9 +7,7 @@ export const useMutate = (method = 'POST', options = {}) => {
   const mutationFn = async ({ endpoint, data }) => {
     const normalizedMethod = method.toLowerCase();
 
-    console.log(('invalidateKeys:', options.invalidateKeys));
     if (normalizedMethod === 'delete') {
-      // DELETE request typically sends data in the `config` object
       const response = await apiClient.delete(endpoint, { data });
       return response;
     }
@@ -21,13 +19,25 @@ export const useMutate = (method = 'POST', options = {}) => {
   return useMutation({
     mutationFn,
     onSuccess: (data, variables, context) => {
-      if (options.invalidateKeys) {
-        queryClient.invalidateQueries({
-          queryKey: Array.isArray(options.invalidateKeys) ? options.invalidateKeys : [options.invalidateKeys],
+      if (options.refetchKeys) {
+        // This will immediately refetch the queries
+        const keys = Array.isArray(options.refetchKeys) ? options.refetchKeys : [options.refetchKeys];
+        keys.forEach((key) => {
+          queryClient.refetchQueries({ queryKey: [key] });
         });
       }
 
-      // Custom success handler
+      // Or use both invalidate + refetch for better UX
+      if (options.invalidateAndRefetch) {
+        const keys = Array.isArray(options.invalidateAndRefetch)
+          ? options.invalidateAndRefetch
+          : [options.invalidateAndRefetch];
+        keys.forEach((key) => {
+          queryClient.invalidateQueries({ queryKey: [key] });
+          queryClient.refetchQueries({ queryKey: [key] });
+        });
+      }
+
       if (typeof options.onSuccess === 'function') {
         options.onSuccess(data, variables, context);
       }
@@ -35,8 +45,6 @@ export const useMutate = (method = 'POST', options = {}) => {
     onError: (error, variables, context) => {
       if (typeof options.onError === 'function') {
         options.onError(error, variables, context);
-      } else {
-        console.error('Mutation error:', error);
       }
     },
   });

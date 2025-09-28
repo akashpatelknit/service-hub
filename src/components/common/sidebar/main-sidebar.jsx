@@ -137,16 +137,6 @@ const Sidebar = ({ collapsed }) => {
   const menuItems = convertToMenuItems(navigationItems);
   const selectedKey = getSelectedKey(location.pathname);
 
-  // Debug logging
-  console.log('=== SIDEBAR DEBUG ===');
-  console.log('Current path:', location.pathname);
-  console.log('Route key map:', routeKeyMap);
-  console.log('Parent map:', parentMap);
-  console.log('Selected key:', selectedKey);
-  console.log('Parent key:', getParentKey(location.pathname));
-  console.log('Open keys:', openKeys);
-  console.log('=====================');
-
   return (
     <div
       style={{

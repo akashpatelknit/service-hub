@@ -147,4 +147,15 @@ export const ENDPOINTS = {
     INDEX: '/memberships/all',
     PLANS: '/memberships/plans',
   },
+  ADDON: {
+    BASE: '/addon',
+    CREATE: '/addon', // POST
+    INDEX: '/addon/all', // GET
+    ASSIGN_TO_TEMPLATE: '/addon/assign', // POST
+    BY_TEMPLATE: (templateId = ':id') => `/addon/template/${templateId}`, // GET
+    BY_ID: (id = ':id') => `/addon/${id}`, // GET
+    UPDATE: (id = ':id') => `/addon/${id}`, // PUT
+    SOFT_DELETE: (id = ':id') => `/addon/${id}`, // DELETE (soft delete)
+    HARD_DELETE: (id = ':id') => `/addon/${id}/hard`, // DELETE (hard delete)
+  },
 };

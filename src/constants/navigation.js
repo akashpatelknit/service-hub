@@ -82,6 +82,12 @@ export const navigationItems = [
         to: '/service-template/add',
         icon: 'PlusCircleOutlined',
       },
+      {
+        key: 'addons',
+        label: 'AddOns',
+        to: '/addons',
+        icon: 'PlusCircleOutlined',
+      },
     ],
   },
 

@@ -42,6 +42,7 @@ import Category from '@/pages/Category';
 import Subcategory from '@/features/Dashboard/Category/modules/Subcategory';
 import Membership from '@/pages/Membership';
 import Plans from '@/pages/Plans';
+import AddOns from '@/pages/AddOns';
 
 const App = () => {
   return (
@@ -129,6 +130,8 @@ const App = () => {
             <Route path="/membership/user" element={<Membership type="user" />} />
             <Route path="/membership/vendor" element={<Membership type="vendor" />} />
             <Route path="/membership/plans" element={<Plans />} />
+            {/* AddOns Management Routes -   ADDONS  MANAGEMENT****************************/}
+            <Route path="/addons" element={<AddOns />} />
           </Route>
         </Route>
       </Routes>
