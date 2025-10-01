@@ -13,7 +13,6 @@ import ProtectedRoutes from './helper/ProtectedRoutes';
 
 import { Notification } from './pages/Notification';
 import RouteChangeHandler from './lib/RouteChangeHandler';
-import { Service, AddServiceForm, RequestedServiceTable, ServiceCard } from './pages/Service';
 import User from './pages/User';
 
 import { Setting } from './pages/Setting';
@@ -44,6 +43,7 @@ import Membership from '@/pages/Membership';
 import Plans from '@/pages/Plans';
 import AddOns from '@/pages/AddOns';
 import ServiceTemplates from '@/pages/ServiceTemplates';
+import Service from '@/pages/Service';
 
 const App = () => {
   return (
@@ -65,7 +65,7 @@ const App = () => {
             <Route path="/vendor/:id" element={<VendorProfile />} />
             <Route path="/vendors/add" element={<AddVendorForm formType="vendor" />} />
             <Route path="/vendors/edit/:id" element={<AddVendorForm formType="vendor" />} />
-            <Route path="/vendors/:1/service/add" element={<AddServiceForm />} />
+            {/* <Route path="/vendors/:1/service/add" element={<AddServiceForm />} /> */}
             {/* // User Related Routes - USER MANAGEMENT  */}
             <Route path="/users" element={<User />} />
             <Route path="/users/:id" element={<UserDetailsPage />} />
@@ -93,14 +93,14 @@ const App = () => {
             {/* // Service Templates  Routes - SERVICE TEMPLATES MANAGEMENT  */}
             <Route path="/service-template" element={<ServiceTemplates />} />
             <Route path="/services-template/:id" element={<ServiceTemplateDetails />} />
-            <Route path="/service-template/add" element={<CreateServiceTemplate type="add" />} />
-            <Route path="/service-template/edit" element={<CreateServiceTemplate type="edit" />} />
+            {/* <Route path="/service-template/add" element={<CreateServiceTemplate type="add" />} />
+            <Route path="/service-template/edit" element={<CreateServiceTemplate type="edit" />} /> */}
             <Route path="/services" element={<Service type="approved" />} />
             <Route path="/services/requested" element={<Service type="pending" />} />
             <Route path="/services/requested/:id" element={<RequestedServiceProfile />} />
             {/* // <Route path="/services/:id" element={<ServiceCard />} /> */}
             <Route path="/services/:id" element={<VendorServicePage />} />
-            <Route path="/service/edit/:id" element={<AddServiceForm />} />
+            {/* <Route path="/service/edit/:id" element={<AddServiceForm />} /> */}
             <Route path="/settings" element={<Setting />} />
             <Route path="/transactions" element={<Transactions />} />
             <Route path="/transactions/payments" element={<Transactions />} />

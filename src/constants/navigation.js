@@ -76,12 +76,12 @@ export const navigationItems = [
         to: '/services/requested',
         icon: 'ClockCircleOutlined',
       },
-      {
-        key: 'add-service',
-        label: 'Add New Service',
-        to: '/service-template/add',
-        icon: 'PlusCircleOutlined',
-      },
+      // {
+      //   key: 'add-service',
+      //   label: 'Add New Service',
+      //   to: '/service-template/add',
+      //   icon: 'PlusCircleOutlined',
+      // },
       {
         key: 'addons',
         label: 'AddOns',

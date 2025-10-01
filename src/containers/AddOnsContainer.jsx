@@ -13,6 +13,7 @@ import {
 } from '@ant-design/icons';
 import useAddOnContainer from '@/hooks/addOns/useAddOnContainer';
 import AddOnForm from '@/components/forms/AddOnForm';
+import AddonStats from '@/components/stats/AddonStats';
 
 const { Search } = Input;
 const { Option } = Select;
@@ -68,7 +69,7 @@ const AddOnContainer = () => {
   };
 
   return (
-    <div className="addon-container">
+    <div className="addon-container space-y-4">
       <PageHeader
         title="Add-On Management"
         subtitle="Manage service add-ons, pricing, and availability"
@@ -84,55 +85,9 @@ const AddOnContainer = () => {
         }
       />
 
-      {/* Primary Statistics */}
-      <Row gutter={[16, 16]} className="mb-6">
-        <Col xs={24} sm={12} md={6}>
-          <Card size="small">
-            <Statistic
-              title="Total Add-Ons"
-              value={stats.total}
-              prefix={<AppstoreAddOutlined style={{ color: '#1890ff' }} />}
-              valueStyle={{ color: '#1890ff' }}
-            />
-          </Card>
-        </Col>
-        <Col xs={24} sm={12} md={6}>
-          <Card size="small">
-            <Statistic
-              title="Active Add-Ons"
-              value={stats.active}
-              prefix={<CheckCircleOutlined style={{ color: '#52c41a' }} />}
-              valueStyle={{ color: '#52c41a' }}
-              suffix={`/ ${stats.total}`}
-            />
-          </Card>
-        </Col>
-        <Col xs={24} sm={12} md={6}>
-          <Card size="small">
-            <Statistic
-              title="Average Price"
-              value={stats.averagePrice}
-              prefix="₹"
-              precision={0}
-              valueStyle={{ color: '#722ed1' }}
-            />
-          </Card>
-        </Col>
-        <Col xs={24} sm={12} md={6}>
-          <Card size="small">
-            <Statistic
-              title="Completeness Score"
-              value={stats.completenessStats.average}
-              suffix="%"
-              prefix={<BarChartOutlined style={{ color: '#faad14' }} />}
-              valueStyle={{ color: '#faad14' }}
-            />
-          </Card>
-        </Col>
-      </Row>
-
+      <AddonStats stats={stats} />
       {/* Search and Filters */}
-      <Row gutter={[16, 16]} className="mb-4">
+      <Row gutter={[16, 16]}>
         <Col xs={24} md={6}>
           <Search
             placeholder="Search add-ons by name or description"
