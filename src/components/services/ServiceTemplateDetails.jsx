@@ -33,15 +33,19 @@ import {
   ToolOutlined,
   ShopOutlined,
   InfoCircleOutlined,
+  ArrowLeftOutlined,
 } from '@ant-design/icons';
 import { useServiceTemplateById } from '../../hooks/queries/useServiceTemplate';
 
 const { Title, Text, Paragraph } = Typography;
 const { Panel } = Collapse;
 const { TabPane } = Tabs;
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
+import BackButton from '@/components/common/BackButton';
+import { MdBrandingWatermark } from 'react-icons/md';
 
 const ServiceTemplateDetails = () => {
+  const navigate = useNavigate();
   const { id: serviceTemplateId } = useParams();
   const { data } = useServiceTemplateById(serviceTemplateId);
 
@@ -292,17 +296,10 @@ const ServiceTemplateDetails = () => {
         header: { padding: '16px 24px' },
       }}
       className="mb-6"
-      extra={
-        <Space className="ml-5">
-          <Button type="primary" icon={<EditOutlined />}>
-            Edit Service
-          </Button>
-        </Space>
-      }
     >
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2">
-          <Paragraph className="text-md mb-4">{serviceTemplate.description}</Paragraph>
+          {/* <Paragraph className="text-md mb-4">{serviceTemplate.description}</Paragraph> */}
 
           <Descriptions bordered column={2} className="mb-4">
             <Descriptions.Item label="Category" span={2}>
@@ -312,28 +309,15 @@ const ServiceTemplateDetails = () => {
                 {serviceTemplate?.childCategory && <Tag color="orange">{serviceTemplate?.childCategory?.name}</Tag>}
               </Space>
             </Descriptions.Item>
-            <Descriptions.Item label="Price Range">
-              {formatPrice(serviceTemplate.pricingGuidelines.basePrice)} -{' '}
-              {formatPrice(serviceTemplate.pricingGuidelines.maxPrice)}
+            <Descriptions.Item label="Price">
+              {formatPrice(serviceTemplate.pricingGuidelines.basePrice)}
+              {/* {formatPrice(serviceTemplate.pricingGuidelines.maxPrice)} */}
             </Descriptions.Item>
             <Descriptions.Item label="Duration">
               <ClockCircleOutlined className="mr-1" />
               {formatDuration(serviceTemplate.estimatedDuration)}
             </Descriptions.Item>
           </Descriptions>
-
-          <div className="mb-4">
-            <Text strong className="block mb-2">
-              Tags:
-            </Text>
-            <Space wrap>
-              {serviceTemplate.tags.map((tag, index) => (
-                <Tag key={index} icon={<TagOutlined />}>
-                  {tag}
-                </Tag>
-              ))}
-            </Space>
-          </div>
         </div>
 
         <div>
@@ -348,10 +332,6 @@ const ServiceTemplateDetails = () => {
               <div className="flex justify-between">
                 <Text>Price Type:</Text>
                 <Tag>{serviceTemplate.pricingGuidelines.priceType}</Tag>
-              </div>
-              <div className="flex justify-between">
-                <Text>Available Vendors:</Text>
-                {/* <Text strong>{serviceTemplate?.vendors?.length}</Text> */}
               </div>
             </div>
           </Card>
@@ -443,20 +423,17 @@ const ServiceTemplateDetails = () => {
           <Card size="small" key={vendor._id} className="hover:shadow-md transition-shadow">
             <div className="flex items-center justify-between">
               <div className="flex items-center">
-                <Avatar icon={<UserOutlined />} className="mr-3" />
+                <Avatar icon={<UserOutlined />} src={vendor?.selfieImage} className="mr-3" />
                 <div>
                   <Text strong>{vendor.name}</Text>
                   <div>
-                    <Rate disabled defaultValue={vendor.rating} className="text-sm" />
-                    <Text className="ml-2 text-gray-500">({vendor.rating})</Text>
+                    {/* <Rate disabled defaultValue={vendor.rating} className="text-sm" /> */}
+                    <Text className="ml-2 text-gray-500">{vendor?.phoneNumber}</Text>
                   </div>
                 </div>
               </div>
               <div className="text-right">
-                <Text className="text-gray-500 block">Jobs Completed</Text>
-                <Text strong className="text-blue-600">
-                  {vendor.completedJobs}
-                </Text>
+                <Button icon={<EyeOutlined />} onClick={() => navigate(`/vendor/${vendor._id}`)} />
               </div>
             </div>
           </Card>
@@ -497,13 +474,14 @@ const ServiceTemplateDetails = () => {
     >
       <div className="flex flex-wrap gap-4">
         {serviceTemplate.supportedBrands.map((brand, index) => (
-          <Tooltip key={index} title={brand.name}>
-            <div
-              className={`p-3 border rounded-lg ${brand.isActive ? 'border-blue-300 bg-blue-50' : 'border-gray-300 bg-gray-50'}`}
-            >
-              <img src={brand.logo} alt={brand.name} className="h-8" />
+          <div className="flex items-center justify-between">
+            <div className="flex items-center">
+              <Avatar icon={<MdBrandingWatermark />} shape="square" src={brand?.image} className="mr-3" />
+              <div>
+                <Text strong>{brand.name}</Text>
+              </div>
             </div>
-          </Tooltip>
+          </div>
         ))}
       </div>
     </Card>
@@ -548,7 +526,8 @@ const ServiceTemplateDetails = () => {
   );
 
   return (
-    <div className="w-full mx-auto min-h-screen">
+    <div className="w-full mx-auto min-h-screen space-y-4">
+      <BackButton />
       {renderBasicInfo()}
       <Tabs defaultActiveKey="1" className="mb-6">
         <TabPane tab="Features & Details" key="1">

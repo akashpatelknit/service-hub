@@ -43,6 +43,7 @@ import Subcategory from '@/features/Dashboard/Category/modules/Subcategory';
 import Membership from '@/pages/Membership';
 import Plans from '@/pages/Plans';
 import AddOns from '@/pages/AddOns';
+import ServiceTemplates from '@/pages/ServiceTemplates';
 
 const App = () => {
   return (
@@ -90,13 +91,13 @@ const App = () => {
             <Route path="/products/add" element={<AddProduct />} />
             <Route path="/products/edit/:id" element={<EditProduct />} /> */}
             {/* // Service Templates  Routes - SERVICE TEMPLATES MANAGEMENT  */}
-            <Route path="/service-template" element={<AvailableService />} />
+            <Route path="/service-template" element={<ServiceTemplates />} />
+            <Route path="/services-template/:id" element={<ServiceTemplateDetails />} />
             <Route path="/service-template/add" element={<CreateServiceTemplate type="add" />} />
             <Route path="/service-template/edit" element={<CreateServiceTemplate type="edit" />} />
             <Route path="/services" element={<Service type="approved" />} />
             <Route path="/services/requested" element={<Service type="pending" />} />
             <Route path="/services/requested/:id" element={<RequestedServiceProfile />} />
-            <Route path="/services/available/:id" element={<ServiceTemplateDetails />} />
             {/* // <Route path="/services/:id" element={<ServiceCard />} /> */}
             <Route path="/services/:id" element={<VendorServicePage />} />
             <Route path="/service/edit/:id" element={<AddServiceForm />} />

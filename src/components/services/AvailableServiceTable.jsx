@@ -1,47 +1,47 @@
 import {
   Avatar,
   Badge,
-  Breadcrumb,
   Button,
   Card,
-  Col,
-  Flex,
   Input,
   message,
   Row,
   Space,
-  Statistic,
   Switch,
-  Table,
   Tag,
   Tooltip,
   Typography,
+  Dropdown,
+  Menu,
 } from 'antd';
 import { useState } from 'react';
-import { TiPlusOutline } from 'react-icons/ti';
 import { useNavigate } from 'react-router-dom';
 
 import DateRange from '../DateRange';
 
 import {
-  ArrowLeftOutlined,
   EditOutlined,
-  ExportOutlined,
   EyeOutlined,
   PlusOutlined,
-  RightOutlined,
   SearchOutlined,
   SettingOutlined,
-  TagsOutlined,
-  HomeOutlined,
-  AppstoreOutlined,
+  MoreOutlined,
+  ClockCircleOutlined,
+  DollarOutlined,
+  CheckCircleOutlined,
+  CloseCircleOutlined,
+  StarOutlined,
+  ReloadOutlined,
 } from '@ant-design/icons';
 import CategoryTagList from '../CategoryTagList';
 import { useUpdateServiceTemplate } from '../../hooks/mutations/useServiceTemplateMutations';
+import PageHeader from '@/components/common/PageHeader';
+import StatCard from '@/components/common/StatCard';
+import DataTable from '@/components/table/DataTable';
 
-const { Title, Text } = Typography;
+const { Text } = Typography;
 
-const AvailableServiceTable = ({
+const EnhancedServiceTable = ({
   tableData = [],
   dateRange,
   setDateRange,
@@ -55,36 +55,96 @@ const AvailableServiceTable = ({
   const [search, setSearch] = useState('');
   const { mutateAsync: updateService, isPending: isUpdating } = useUpdateServiceTemplate();
 
-  const category = {
-    name: 'Test',
-  };
-
-  const subCategory = {
-    name: 'Test Subcategory',
+  // Calculate statistics
+  const stats = {
+    total: tableData.length,
+    active: tableData.filter((t) => t.isActive).length,
+    inactive: tableData.filter((t) => !t.isActive).length,
+    avgPrice:
+      tableData.length > 0
+        ? Math.round(tableData.reduce((sum, t) => sum + (t.pricingGuidelines?.basePrice || 0), 0) / tableData.length)
+        : 0,
   };
 
   const columns = [
     {
-      title: 'Title',
-      key: 'title',
-      dataIndex: 'title',
+      title: 'Service Details',
+      key: 'details',
+      width: 280,
+      fixed: 'left',
+      render: (_, record) => (
+        <div className="py-2">
+          <div className="flex items-start gap-3">
+            <Avatar
+              size={45}
+              icon={<SettingOutlined />}
+              src={record?.imageUrl}
+              style={{ backgroundColor: '#1890ff', flexShrink: 0 }}
+              shape="square"
+            />
+            <div className="flex-1 min-w-0">
+              <Text
+                className="text-[#1976D2] font-semibold cursor-pointer hover:underline block mb-1"
+                onClick={() => navigate(`/services/available/${record._id}`)}
+              >
+                {record.title}
+              </Text>
+              <div className="mb-2">
+                <CategoryTagList record={record} />
+              </div>
+              {record.tags && record.tags.length > 0 && (
+                <div className="flex flex-wrap gap-1">
+                  {record.tags.slice(0, 2).map((tag, i) => (
+                    <Tag key={i} color="purple" size="small">
+                      {tag}
+                    </Tag>
+                  ))}
+                  {record.tags.length > 2 && (
+                    <Tooltip title={record.tags.slice(2).join(', ')}>
+                      <Tag size="small" color="default">
+                        +{record.tags.length - 2}
+                      </Tag>
+                    </Tooltip>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      ),
     },
     {
-      title: 'Category',
-      key: 'category',
-      render: (_, record) => <CategoryTagList record={record} />,
-    },
-    {
-      title: 'Base Price',
-      key: 'basePrice',
-      render: (record) => `₹ ${record.pricingGuidelines?.basePrice || 0}`,
+      title: 'Pricing',
+      key: 'pricing',
+      width: 120,
+      render: (_, record) => (
+        <div>
+          <DollarOutlined className="text-green-500 mb-1" style={{ fontSize: '18px' }} />
+          <div className="text-lg font-bold text-green-600">
+            ₹{record.pricingGuidelines?.basePrice?.toLocaleString() || 0}
+          </div>
+          <Text className="text-xs text-gray-500">Base Price</Text>
+        </div>
+      ),
+      sorter: (a, b) => (a.pricingGuidelines?.basePrice || 0) - (b.pricingGuidelines?.basePrice || 0),
     },
     {
       title: 'Duration',
-      key: 'estimatedDuration',
-      render: (record) => {
+      key: 'duration',
+      width: 140,
+      render: (_, record) => {
         const duration = record.estimatedDuration;
-        return duration?.min && duration?.max ? `${duration.min}-${duration.max} ${duration.unit}` : '--';
+        const hasValidDuration = duration?.min && duration?.max;
+
+        return (
+          <div className="text-left">
+            <ClockCircleOutlined className="text-blue-500 mb-1" style={{ fontSize: '18px' }} />
+            <div className="text-sm font-semibold text-gray-700">
+              {hasValidDuration ? `${duration.min}-${duration.max}` : '--'}
+            </div>
+            <Text className="text-xs text-gray-500">{hasValidDuration ? duration.unit : 'Not set'}</Text>
+          </div>
+        );
       },
     },
     {
@@ -92,253 +152,212 @@ const AvailableServiceTable = ({
       key: 'brands',
       width: 200,
       render: (_, record) => (
-        <div className="space-y-1">
+        <div className="py-2">
           {record.supportedBrands?.length > 0 ? (
-            <div className="flex flex-wrap gap-1">
-              {record.supportedBrands.slice(0, 2).map((brand, index) => (
-                <Tag key={index} color={brand.isActive ? 'green' : 'red'} size="small">
-                  {brand.name}
-                </Tag>
-              ))}
-              {record.supportedBrands.length > 2 && (
-                <Tooltip
-                  title={record.supportedBrands
-                    .slice(2)
-                    .map((b) => b.name)
-                    .join(', ')}
-                >
-                  <Tag size="small" color="default">
-                    +{record.supportedBrands.length - 2} more
+            <>
+              <div className="flex items-center gap-1 mb-2">
+                <StarOutlined className="text-orange-500 text-xs" />
+                <Text className="text-xs text-gray-600">
+                  {record.supportedBrands.length} brand{record.supportedBrands.length > 1 ? 's' : ''}
+                </Text>
+              </div>
+              <div className="flex flex-wrap gap-1">
+                {record.supportedBrands.slice(0, 3).map((brand, index) => (
+                  <Tag
+                    key={index}
+                    color={brand.isActive ? 'green' : 'red'}
+                    size="small"
+                    icon={brand.isActive ? <CheckCircleOutlined /> : <CloseCircleOutlined />}
+                  >
+                    {brand.name}
                   </Tag>
-                </Tooltip>
-              )}
-            </div>
+                ))}
+                {record.supportedBrands.length > 3 && (
+                  <Tooltip
+                    title={
+                      <div className="space-y-1">
+                        {record.supportedBrands.slice(3).map((b, i) => (
+                          <div key={i}>{b.name}</div>
+                        ))}
+                      </div>
+                    }
+                  >
+                    <Tag size="small" color="default" className="cursor-help">
+                      +{record.supportedBrands.length - 3} more
+                    </Tag>
+                  </Tooltip>
+                )}
+              </div>
+            </>
           ) : (
-            <span className="text-gray-400 text-sm">No brands</span>
+            <div className="text-left py-2">
+              <Text className="text-gray-400 text-sm">No brands specified</Text>
+            </div>
           )}
         </div>
       ),
     },
     {
-      title: 'Tags',
-      key: 'tags',
-      width: 150,
+      title: 'Status',
+      key: 'status',
+      width: 120,
       render: (_, record) => (
-        <div className="space-y-1">
-          {record.tags?.length > 0 ? (
-            <div className="flex flex-wrap gap-1">
-              {record.tags.slice(0, 2).map((tag, i) => (
-                <Tag key={i} color="purple" size="small" icon={<TagsOutlined />}>
-                  {tag}
-                </Tag>
-              ))}
-              {record.tags.length > 2 && (
-                <Tooltip title={record.tags.slice(2).join(', ')}>
-                  <Tag size="small" color="default">
-                    +{record.tags.length - 2}
-                  </Tag>
-                </Tooltip>
-              )}
-            </div>
-          ) : (
-            <span className="text-gray-400 text-sm">No tags</span>
-          )}
-        </div>
-      ),
-    },
-    {
-      title: 'Active',
-      key: 'isActive',
-      dataIndex: 'isActive',
-      render: (value, record) => (
         <Switch
-          defaultChecked={value}
+          checked={record.isActive}
           disabled={isUpdating}
           onChange={(checked) =>
             updateService({ serviceData: { isActive: checked }, id: record._id }).then(() =>
               message.success('Status updated successfully')
             )
           }
+          checkedChildren="ON"
+          unCheckedChildren="OFF"
         />
       ),
+      filters: [
+        { text: 'Active', value: true },
+        { text: 'Inactive', value: false },
+      ],
+      onFilter: (value, record) => record.isActive === value,
     },
     {
-      title: 'Created At',
+      title: 'Created',
       key: 'createdAt',
-      dataIndex: 'createdAt',
-      render: (value) => new Date(value).toLocaleDateString(),
+      width: 120,
+      render: (_, record) => (
+        <div>
+          <div className="text-sm font-medium text-gray-700">
+            {new Date(record.createdAt).toLocaleDateString('en-US', {
+              month: 'short',
+              day: 'numeric',
+              year: 'numeric',
+            })}
+          </div>
+          <Text className="text-xs text-gray-500">
+            {new Date(record.createdAt).toLocaleTimeString('en-US', {
+              hour: '2-digit',
+              minute: '2-digit',
+            })}
+          </Text>
+        </div>
+      ),
+      sorter: (a, b) => new Date(a.createdAt) - new Date(b.createdAt),
     },
     {
       title: 'Actions',
       key: 'actions',
+      width: 120,
+      fixed: 'right',
+      align: 'center',
       render: (_, record) => (
-        <Flex gap={8}>
-          <Button size="small" onClick={() => navigate(`/services/available/${record._id}`)} icon={<EyeOutlined />} />
-          <Button
-            size="small"
-            onClick={() => navigate(`/service-template/edit?id=${record._id}`)}
-            icon={<EditOutlined />}
-          />
-          {/* <DeleteWithConfirmation title="service template" onConfirm={() => deleteService(record._id)} /> */}
-        </Flex>
+        <Space size="small">
+          <Tooltip title="View Details">
+            <Button
+              size="small"
+              type="text"
+              icon={<EyeOutlined />}
+              onClick={() => navigate(`/services/available/${record._id}`)}
+            />
+          </Tooltip>
+          <Tooltip title="Edit">
+            <Button
+              size="small"
+              type="text"
+              icon={<EditOutlined />}
+              onClick={() => navigate(`/service-template/edit?id=${record._id}`)}
+            />
+          </Tooltip>
+          <Dropdown
+            overlay={
+              <Menu>
+                <Menu.Item key="duplicate" icon={<PlusOutlined />}>
+                  Duplicate
+                </Menu.Item>
+                <Menu.Item key="analytics" icon={<SettingOutlined />}>
+                  AddOns
+                </Menu.Item>
+                <Menu.Divider />
+                <Menu.Item key="delete" danger icon={<CloseCircleOutlined />}>
+                  Delete
+                </Menu.Item>
+              </Menu>
+            }
+            trigger={['click']}
+          >
+            <Button size="small" type="text" icon={<MoreOutlined />} />
+          </Dropdown>
+        </Space>
       ),
-      width: '10%',
     },
   ];
 
-  const filteredData = tableData;
+  const filteredData = tableData.filter((item) =>
+    search ? item.title?.toLowerCase().includes(search.toLowerCase()) : true
+  );
 
   return (
-    <div className="space-y-4">
-      {categoryId && subcategoryId && (
-        <div>
-          <Breadcrumb className="mb-4">
-            <Breadcrumb.Item>
-              <HomeOutlined />
-            </Breadcrumb.Item>
-            <Breadcrumb.Item>
-              <span className="cursor-pointer text-blue-600 hover:underline" onClick={() => navigate('/categories')}>
-                Categories
-              </span>
-            </Breadcrumb.Item>
-            <Breadcrumb.Item>
-              <span
-                className="cursor-pointer text-blue-600 hover:underline"
-                // onClick={() => navigate(`/categories/${categoryId}`)}
-              >
-                {category?.name || 'Category'}
-              </span>
-            </Breadcrumb.Item>
-            <Breadcrumb.Item>{subCategory?.name || 'Subcategory'}</Breadcrumb.Item>
-            <Breadcrumb.Item>Service Templates</Breadcrumb.Item>
-          </Breadcrumb>
-        </div>
-      )}
+    <div className="space-y-4 min-h-screen">
       {/* Header Section */}
-      <div className="flex justify-between items-start">
-        <div>
-          <div className="flex items-center gap-3 mb-2">
-            {categoryId && subcategoryId && (
-              <Button
-                icon={<ArrowLeftOutlined />}
-                onClick={() => navigate(`/categories/${categoryId}`)}
-                className="flex items-center"
-              >
-                Back to Subcategories
-              </Button>
-            )}
-          </div>
-          <Title level={2} className="!mb-1 !text-[#1976D2] flex items-center gap-3">
-            <SettingOutlined style={{ fontSize: '28px' }} />
-            Service Templates
-          </Title>
-          {categoryId && subcategoryId && (
-            <div className="flex items-center gap-2">
-              <Text className="text-gray-600">Available services in</Text>
-              <Tag color="blue" className="px-2 py-1">
-                {category?.name || 'Loading...'}
-              </Tag>
-              <RightOutlined className="text-gray-400" />
-              <Tag color="orange" className="px-2 py-1">
-                {subCategory?.name || 'Loading...'}
-              </Tag>
-            </div>
-          )}
-        </div>
-        <Space>
-          <Button icon={<ExportOutlined />} className="flex items-center">
-            Export Templates
-          </Button>
-          <Button
-            type="primary"
-            icon={<PlusOutlined />}
-            size="large"
-            onClick={() => navigate('/service-template/add')}
-            className="flex items-center"
-          >
-            Add Service Template
-          </Button>
-        </Space>
-      </div>
+      <PageHeader
+        title="Service Templates"
+        subtitle="Manage service templates, pricing, and availability"
+        actions={
+          <Space>
+            <Button icon={<ReloadOutlined />} loading={loading}>
+              Refresh
+            </Button>
+            <Button type="primary" icon={<PlusOutlined />} onClick={() => navigate('/service-template/add')}>
+              Add Template
+            </Button>
+          </Space>
+        }
+      />
+      {/* Statistics Cards */}
 
-      <Row gutter={[16, 16]}>
-        <Col xs={24} sm={12} lg={6}>
-          <Card className="hover:shadow-lg transition-shadow duration-300" style={{ borderRadius: '8px' }}>
-            <Statistic
-              title="Total Service Templates"
-              value={112893}
-              prefix={<SettingOutlined className="text-blue-600" />}
-              valueStyle={{ color: '#1976D2' }}
-            />
-          </Card>
-        </Col>
-        <Col xs={24} sm={12} lg={6}>
-          <Card className="hover:shadow-lg transition-shadow duration-300" style={{ borderRadius: '8px' }}>
-            <Statistic
-              title="Active Templates"
-              value={112893}
-              prefix={<Badge status="success" />}
-              valueStyle={{ color: '#52c41a' }}
-            />
-          </Card>
-        </Col>
-        <Col xs={24} sm={12} lg={6}>
-          <Card className="hover:shadow-lg transition-shadow duration-300" style={{ borderRadius: '8px' }}>
-            <Statistic
-              title="Inactive Templates"
-              value={112893}
-              prefix={<Badge status="error" />}
-              valueStyle={{ color: '#ff4d4f' }}
-            />
-          </Card>
-        </Col>
-        <Col xs={24} sm={12} lg={6}>
-          <Card className="hover:shadow-lg transition-shadow duration-300" style={{ borderRadius: '8px' }}>
-            <Statistic title="Average Price" value={112893} prefix="₹" valueStyle={{ color: '#faad14' }} />
-          </Card>
-        </Col>
-      </Row>
-
+      {/* Main Table Card */}
       <Card
-        title={title}
+        className="shadow-md border-0"
+        title={
+          <div className="flex items-center gap-2">
+            <SettingOutlined className="text-blue-600" />
+            <span className="font-semibold text-lg">{title}</span>
+            <Badge count={filteredData.length} style={{ backgroundColor: '#1890ff' }} overflowCount={9999} />
+          </div>
+        }
         extra={
           <Space size="middle">
             <Input
-              placeholder="Search by vendor name, category "
-              className="w-72"
+              placeholder="Search templates..."
               onChange={(e) => setSearch(e.target.value)}
-              prefix={<SearchOutlined className="text-[#b2b2b2]" />}
+              prefix={<SearchOutlined className="text-gray-400" />}
+              allowClear
             />
             <DateRange dateRange={dateRange} setDateRange={setDateRange} />
-            {/* {isAddServiceAcess && (
-              <Button type="primary" icon={<TiPlusOutline />} onClick={() => navigate('/service-template/add')}>
-                Add Service Template
-              </Button>
-            )} */}
           </Space>
         }
-        styles={{ body: { padding: 0 }, header: { padding: 16 } }}
-        className="border-[#d9d9d9] overflow-hidden"
+        styles={{
+          body: { padding: 0 },
+          header: {
+            padding: '16px 24px',
+            borderBottom: '2px solid #f0f0f0',
+          },
+        }}
       >
-        <Table
+        <DataTable
           columns={columns}
-          dataSource={filteredData}
-          bordered
+          tableData={filteredData}
           loading={loading}
-          pagination={
-            filteredData.length > 10
-              ? {
-                  style: {
-                    marginRight: 16,
-                  },
-                }
-              : false
-          }
-          size="small"
+          pagination={{
+            showSizeChanger: true,
+            showQuickJumper: true,
+            showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} templates`,
+            pageSizeOptions: ['10', '20', '50', '100'],
+            defaultPageSize: 5,
+          }}
         />
       </Card>
     </div>
   );
 };
 
-export default AvailableServiceTable;
+export default EnhancedServiceTable;

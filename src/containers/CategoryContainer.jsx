@@ -1,4 +1,4 @@
-import CategoryStates from '@/components/category/CategoryStates';
+import CategoryStats from '@/components/stats/CategoryStats';
 import PageHeader from '@/components/common/PageHeader';
 import DataTable from '@/components/table/DataTable';
 import useCategoryContainer from '@/hooks/category/useCategoryContainer';
@@ -32,7 +32,7 @@ const CategoryContainer = ({ type }) => {
         }
       />
 
-      <CategoryStates stats={stats} />
+      <CategoryStats stats={stats} />
 
       <DataTable tableData={tableData} columns={columns} loading={loading} isScroll={false} />
 

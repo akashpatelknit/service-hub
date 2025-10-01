@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Card, Button, Form, Upload, Image, message, Input, Select, InputNumber, Switch, Tag, Space, Tabs } from 'antd';
 import { PlusOutlined, DeleteOutlined } from '@ant-design/icons';
 import { useMutate } from '@/hooks/useMutate';
@@ -13,17 +13,15 @@ const ProductAddForm = ({ productDetails, type = 'add', onSubmit }) => {
   const [form] = Form.useForm();
   const [initialValues, setInitialValues] = useState({});
   const [keywords, setKeywords] = useState([]);
-  const [fileList, setFileList] = useState([]);
   const [keywordInput, setKeywordInput] = useState('');
   const [activeTab, setActiveTab] = useState('details');
   const [uploading, setUploading] = useState(false);
+  const [fileList, setFileList] = useState([]);
   const [productImages, setProductImages] = useState([]);
 
-  const { data, isLoading: loading } = useCategories({ level: 1, type: 'product' });
-  const { mutate } = useMutate('POST', { invalidateKeys: 'products' });
+  const { data } = useCategories({ level: 1, type: 'product' });
   const { mutateAsync: uploadProductImage } = useMutate('POST', { invalidateKeys: ['products'] });
-  const { handleSubmit, handleDelete } = useProductMutation(productDetails);
-  const { mutate: updateProduct } = useMutate('PUT', { invalidateKeys: 'products' });
+  const { handleSubmit } = useProductMutation(productDetails);
 
   const categories =
     data?.categories.map((category) => ({
@@ -79,9 +77,7 @@ const ProductAddForm = ({ productDetails, type = 'add', onSubmit }) => {
     setKeywords(keywords.filter((keyword) => keyword !== removedKeyword));
   };
 
-  // Traditional file selection without automatic upload
   const handleFileSelect = ({ fileList: newFileList }) => {
-    // Filter out files that are too large or not images
     const validFiles = newFileList.filter((file) => {
       if (file.originFileObj) {
         const isImage = file.originFileObj.type.startsWith('image/');
@@ -128,8 +124,6 @@ const ProductAddForm = ({ productDetails, type = 'add', onSubmit }) => {
 
       if (response?.success) {
         message.success('Images uploaded successfully!');
-        if (productDetails?._id) {
-        }
         setProductImages([...productImages, ...response.data.urls]);
         setFileList([]);
       }

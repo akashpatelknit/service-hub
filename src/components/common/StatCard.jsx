@@ -83,7 +83,7 @@ const StatCard = ({
       <div className="relative mb-1">
         <div className="flex items-center justify-between">
           <div
-            className="w-12 h-12 rounded-xl flex items-center justify-center mb-3 shadow-lg group-hover:shadow-xl transition-all duration-300"
+            className="w-10 h-10 rounded-xl flex items-center justify-center mb-2 shadow-lg group-hover:shadow-xl transition-all duration-300"
             style={{
               backgroundColor: `${color}15`,
               border: `2px solid ${color}30`,
@@ -91,18 +91,18 @@ const StatCard = ({
           >
             {React.isValidElement(IconComponent) ? (
               React.cloneElement(IconComponent, {
-                style: { fontSize: '24px', color, ...IconComponent.props.style },
+                style: { fontSize: '20px', color, ...IconComponent.props.style },
                 className: `group-hover:scale-110 transition-transform duration-300 ${IconComponent.props.className || ''}`,
               })
             ) : (
               <IconComponent
-                style={{ fontSize: '24px', color }}
+                style={{ fontSize: '20px', color }}
                 className="group-hover:scale-110 transition-transform duration-300"
               />
             )}
           </div>
           <div className="mb-3 text-right">
-            <div className="text-2xl font-bold text-gray-800 group-hover:text-gray-900 transition-colors">
+            <div className="text-xl font-bold text-gray-800 group-hover:text-gray-900 transition-colors">
               {formatDisplayValue(value)}
             </div>
             {trend && <TrendIndicator trend={trend} />}
