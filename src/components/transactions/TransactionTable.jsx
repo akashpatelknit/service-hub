@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback, useEffect } from 'react';
+import { useState, useCallback } from 'react';
 import {
   Card,
   Table,
@@ -12,16 +12,11 @@ import {
   Badge,
   Dropdown,
   Modal,
-  Statistic,
-  Row,
-  Col,
   Typography,
-  Divider,
   InputNumber,
   Switch,
   Drawer,
   Form,
-  Alert,
   Progress,
   Avatar,
 } from 'antd';
@@ -30,22 +25,16 @@ import {
   FilterOutlined,
   ExportOutlined,
   ReloadOutlined,
-  SettingOutlined,
   EyeOutlined,
   DownloadOutlined,
-  DollarCircleOutlined,
   UserOutlined,
-  CalendarOutlined,
-  BankOutlined,
-  SafetyOutlined,
-  WarningOutlined,
   CheckCircleOutlined,
-  ClockCircleOutlined,
   StopOutlined,
 } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { capitalize, debounce } from 'lodash';
 import { useTransactions } from '@/hooks/queries/useTransactionQueries';
+import TransactionStats from '@/components/stats/TransactionStats';
 
 const { RangePicker } = DatePicker;
 const { Text, Title } = Typography;
@@ -63,12 +52,13 @@ const TransactionsTable = () => {
   const [selectedRowKeys, setSelectedRowKeys] = useState([]);
   const [transactionDetailVisible, setTransactionDetailVisible] = useState(false);
   const [selectedTransaction, setSelectedTransaction] = useState(null);
-  const [columnSettings, setColumnSettings] = useState({});
 
   const { data, isLoading, refetch } = useTransactions(filters);
   const transactions = data?.transactions || [];
   const pagination = data?.pagination || {};
   const statistics = data?.statistics || {};
+
+  console.log('advancedFiltersVisible', advancedFiltersVisible);
 
   // Debounced search function
   const debouncedSearch = useCallback(
@@ -339,17 +329,10 @@ const TransactionsTable = () => {
     <Drawer
       title="Advanced Filters"
       placement="right"
-      width={400}
+      width={500}
       onClose={() => setAdvancedFiltersVisible(false)}
       open={advancedFiltersVisible}
-      extra={
-        <Space>
-          <Button onClick={clearFilters}>Clear All</Button>
-          <Button type="primary" onClick={() => setAdvancedFiltersVisible(false)}>
-            Apply Filters
-          </Button>
-        </Space>
-      }
+      extra={<Button onClick={clearFilters}>Clear All</Button>}
     >
       <Form layout="vertical">
         <Form.Item label="Status">
@@ -515,84 +498,9 @@ const TransactionsTable = () => {
     </Drawer>
   );
 
-  // Statistics cards
-  const StatisticsCards = () => (
-    <Row gutter={16} style={{ marginBottom: 16 }}>
-      <Col span={4}>
-        <Card size="small">
-          <Statistic
-            title="Total Volume"
-            value={statistics.volume?.totalVolume || 0}
-            prefix={<DollarCircleOutlined />}
-            precision={0}
-            valueStyle={{ fontSize: '16px' }}
-          />
-        </Card>
-      </Col>
-      <Col span={4}>
-        <Card size="small">
-          <Statistic
-            title="Successful"
-            value={statistics.successful || 0}
-            suffix={`/ ${statistics.total || 0}`}
-            valueStyle={{ fontSize: '16px', color: '#52c41a' }}
-          />
-        </Card>
-      </Col>
-      <Col span={4}>
-        <Card size="small">
-          <Statistic
-            title="Failed"
-            value={statistics.failed || 0}
-            valueStyle={{ fontSize: '16px', color: '#ff4d4f' }}
-          />
-        </Card>
-      </Col>
-      <Col span={4}>
-        <Card size="small">
-          <Statistic
-            title="Pending"
-            value={statistics.pending || 0}
-            valueStyle={{ fontSize: '16px', color: '#faad14' }}
-          />
-        </Card>
-      </Col>
-      <Col span={4}>
-        <Card size="small">
-          <Statistic
-            title="KYC Payments"
-            value={statistics.kyc || 0}
-            prefix={<SafetyOutlined />}
-            valueStyle={{ fontSize: '16px' }}
-          />
-        </Card>
-      </Col>
-      <Col span={4}>
-        <Card size="small">
-          <Statistic
-            title="Flagged"
-            value={statistics.flagged || 0}
-            prefix={<WarningOutlined />}
-            valueStyle={{ fontSize: '16px', color: '#ff4d4f' }}
-          />
-        </Card>
-      </Col>
-    </Row>
-  );
-
-  // Row selection
-  const rowSelection = {
-    selectedRowKeys,
-    onChange: setSelectedRowKeys,
-    getCheckboxProps: (record) => ({
-      disabled: record.status === 'processing',
-    }),
-  };
-
   return (
-    <div>
-      <StatisticsCards />
-
+    <div className="space-y-4">
+      <TransactionStats statistics={statistics} />
       <Card
         title={
           <Space>
@@ -651,36 +559,13 @@ const TransactionsTable = () => {
             <Button icon={<ReloadOutlined />} onClick={refetch} />
           </Space>
         }
+        styles={{ body: { padding: 0 } }}
       >
-        {/* Active filters display */}
-        {Object.keys(filters).length > 4 && (
-          <Alert
-            message={
-              <Space wrap>
-                <Text>Active filters:</Text>
-                {Object.entries(filters)
-                  .filter(([key, value]) => !['page', 'limit', 'sortBy', 'sortOrder'].includes(key) && value)
-                  .map(([key, value]) => (
-                    <Tag key={key} closable onClose={() => handleFilterChange(key, undefined)}>
-                      {key}: {Array.isArray(value) ? value.join(', ') : value}
-                    </Tag>
-                  ))}
-              </Space>
-            }
-            type="info"
-            style={{ marginBottom: 16 }}
-            showIcon
-            closable
-            onClose={clearFilters}
-          />
-        )}
-
         <Table
           columns={columns}
           dataSource={transactions}
           rowKey="_id"
           loading={isLoading}
-          rowSelection={rowSelection}
           scroll={{ x: 1400 }}
           size="middle"
           pagination={{
@@ -693,11 +578,6 @@ const TransactionsTable = () => {
             pageSizeOptions: ['10', '20', '50', '100'],
           }}
           onChange={handleTableChange}
-          rowClassName={(record) => {
-            if (record.riskAssessment?.isFlagged) return 'flagged-row';
-            if (record.status === 'failed') return 'failed-row';
-            return '';
-          }}
         />
       </Card>
 
@@ -709,10 +589,11 @@ const TransactionsTable = () => {
         open={transactionDetailVisible}
         onCancel={() => setTransactionDetailVisible(false)}
         footer={null}
-        width={800}
+        width={500}
+        styles={{ header: { paddingLeft: 16 } }}
       >
         {selectedTransaction && (
-          <div>
+          <div className="p-4">
             {/* Transaction detail content would go here */}
             <p>Transaction ID: {selectedTransaction.references?.referenceId}</p>
             <p>Amount: {selectedTransaction.formattedAmount}</p>
@@ -721,18 +602,6 @@ const TransactionsTable = () => {
           </div>
         )}
       </Modal>
-
-      <style jsx>{`
-        .flagged-row {
-          background-color: #fff2e8 !important;
-        }
-        .failed-row {
-          background-color: #fff1f0 !important;
-        }
-        .ant-table-tbody > tr.ant-table-row:hover > td {
-          background-color: #e6f7ff !important;
-        }
-      `}</style>
     </div>
   );
 };
