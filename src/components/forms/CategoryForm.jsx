@@ -4,6 +4,10 @@ import { SaveOutlined, ReloadOutlined } from '@ant-design/icons';
 
 import { useCreateCategory, useUpdateCategory } from '@/hooks/mutations/useCategoryMutation';
 import { AvatarUpload } from '@/components/AntdImageUploader';
+import ImageUploader from '@/components/common/ImageUploader';
+import SingleImageUploader from '@/components/common/time/SingleImageUploader';
+import { useMutate } from '@/hooks/useMutate';
+import { ENDPOINTS } from '@/apis/endpoints';
 
 const { TextArea } = Input;
 
@@ -33,7 +37,6 @@ const CategoryForm = ({
   onCancel,
   showFooter = true,
   layout = 'vertical',
-  className = '',
   disabled = false,
 }) => {
   const [form] = Form.useForm();
@@ -41,7 +44,7 @@ const CategoryForm = ({
 
   const { mutateAsync: createCategory, isPending: isCreating } = useCreateCategory();
   const { mutateAsync: editCategory, isPending: isUpdating } = useUpdateCategory();
-
+  const { mutateAsync: uploadProductImage } = useMutate('POST', { invalidateKeys: ['service-templates'] });
   const isLoading = isCreating || isUpdating;
   const isEditMode = Boolean(category?._id);
 
@@ -75,8 +78,6 @@ const CategoryForm = ({
       try {
         const categoryData = { ...values, image };
 
-        console.log('Submitting category data:', categoryData);
-
         let result;
         if (isEditMode) {
           result = await editCategory({ categoryData, categoryId: category._id });
@@ -101,7 +102,6 @@ const CategoryForm = ({
         const errorMsg = error.message || modalConfig.errorMessage;
         message.error(errorMsg);
 
-        // Call error callback
         if (onError) {
           onError(error, isEditMode);
         }
@@ -121,10 +121,6 @@ const CategoryForm = ({
       onCancel();
     }
   }, [onCancel]);
-
-  const handleAvatarUpload = useCallback((url) => {
-    setImage(url);
-  }, []);
 
   const handleFinish = useCallback(
     (values) => {
@@ -175,7 +171,19 @@ const CategoryForm = ({
         </Form.Item>
 
         <Form.Item label="Category Image">
-          <AvatarUpload onUploadSuccess={handleAvatarUpload} defaultImage={image} disabled={disabled || isLoading} />
+          <SingleImageUploader
+            existingImage={image}
+            onUpload={(formData) =>
+              uploadProductImage({
+                endpoint: ENDPOINTS.IMAGES.UPLOAD_SINGLE,
+                data: formData,
+              })
+            }
+            onChangeImage={(updated) => {
+              console.log(updated);
+              setImage(updated);
+            }}
+          />
         </Form.Item>
 
         {showFooter && (

@@ -6,7 +6,7 @@ import useProductContainer from '@/hooks/products/useProductContainer';
 import { useDataFetch } from '@/hooks/useData';
 import { Button, Drawer } from 'antd';
 
-import { FilterOutlined } from '@ant-design/icons';
+import { FilterOutlined, PlusOutlined } from '@ant-design/icons';
 
 const ProductContainer = () => {
   const { columns, isOpen, toggleModal, selectedProduct, setSelectedProduct } = useProductContainer();
@@ -24,7 +24,7 @@ const ProductContainer = () => {
         actions={
           <div className="space-x-2">
             <Button type="primary" onClick={toggleModal}>
-              Add Product
+              <PlusOutlined /> Add Product
             </Button>
             <Button icon={<FilterOutlined />}>Filter</Button>
           </div>

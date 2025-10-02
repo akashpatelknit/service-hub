@@ -58,8 +58,6 @@ const TransactionsTable = () => {
   const pagination = data?.pagination || {};
   const statistics = data?.statistics || {};
 
-  console.log('advancedFiltersVisible', advancedFiltersVisible);
-
   // Debounced search function
   const debouncedSearch = useCallback(
     debounce((searchValue) => {

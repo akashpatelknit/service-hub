@@ -4,7 +4,6 @@ import { useNavigate } from 'react-router-dom';
 import { message, Typography, Tag, Switch, Space, Button, Tooltip, Dropdown, Menu, Avatar, Badge } from 'antd';
 import {
   EditOutlined,
-  EyeOutlined,
   MoreOutlined,
   AppstoreOutlined,
   CheckCircleOutlined,
@@ -18,7 +17,7 @@ import { useUpdateCategory, useDeleteCategory } from '@/hooks/mutations/useCateg
 
 const { Text } = Typography;
 
-const useCategoryContainer = () => {
+const useCategoryContainer = (refetch) => {
   const navigate = useNavigate();
   const [isOpen, toggleModal] = useModalHandler();
   const [selectedCategory, setSelectedCategory] = useState(null);
@@ -75,6 +74,7 @@ const useCategoryContainer = () => {
         categoryData: { isActive: newStatus },
         categoryId: category._id,
       });
+      refetch();
       message.success('Status updated successfully');
     } catch (error) {
       message.error('Failed to update status');
@@ -91,6 +91,7 @@ const useCategoryContainer = () => {
         categoryId: category._id,
       });
       message.success('Featured status updated successfully');
+      refetch();
     } catch (error) {
       message.error('Failed to update featured status');
     }
@@ -101,6 +102,7 @@ const useCategoryContainer = () => {
     try {
       await deleteCategory(categoryId);
       message.success('Category deleted successfully');
+      refetch();
     } catch (error) {
       message.error('Failed to delete category');
     }
@@ -189,20 +191,16 @@ const useCategoryContainer = () => {
       key: 'isActive',
       width: 120,
       render: (value, record) => (
-        <div className="flex flex-col items-center gap-2">
-          <Switch
-            checked={value}
-            disabled={isUpdating}
-            loading={isUpdating && selectedCategory?._id === record._id}
-            onChange={(checked) => handleStatusToggle(record, checked)}
-            checkedChildren="Active"
-            unCheckedChildren="Inactive"
-          />
-          <Badge
-            status={value ? 'success' : 'error'}
-            text={<Text className="text-xs">{value ? 'Live' : 'Hidden'}</Text>}
-          />
-        </div>
+        <Switch
+          checked={value}
+          disabled={isUpdating}
+          onChange={(checked) => {
+            record.isActive = checked;
+            handleStatusToggle(record, checked);
+          }}
+          checkedChildren="Active"
+          unCheckedChildren="Inactive"
+        />
       ),
     },
     {
@@ -312,6 +310,7 @@ const useCategoryContainer = () => {
     isOpen,
     toggleModal,
     selectedCategory,
+    setSelectedCategory,
     searchText,
     statusFilter,
     typeFilter,

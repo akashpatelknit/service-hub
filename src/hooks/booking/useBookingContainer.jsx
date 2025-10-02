@@ -21,6 +21,7 @@ import {
   SyncOutlined,
   BellOutlined,
   WarningOutlined,
+  DeleteOutlined,
 } from '@ant-design/icons';
 import useModalHandler from '@/hooks/useModal';
 import { useMutate } from '@/hooks/useMutate';
@@ -79,13 +80,6 @@ const useBookingContainer = () => {
       description: 'Service completed',
     },
     cancelled: {
-      color: 'error',
-      icon: <CloseCircleOutlined />,
-      label: 'Cancelled',
-      priority: 5,
-      description: 'Booking cancelled',
-    },
-    canceled: {
       color: 'error',
       icon: <CloseCircleOutlined />,
       label: 'Cancelled',
@@ -326,7 +320,6 @@ const useBookingContainer = () => {
     navigate(`/bookings/${booking._id}/refund`);
   };
 
-  // Get action menu items
   const getActionMenuItems = (record) => {
     const menuItems = [
       {
@@ -334,12 +327,6 @@ const useBookingContainer = () => {
         icon: <EyeOutlined />,
         label: 'View Details',
         onClick: () => handleViewDetails(record),
-      },
-      {
-        key: 'edit',
-        icon: <EditOutlined />,
-        label: 'Edit Booking',
-        onClick: () => handleEditBooking(record),
       },
       {
         type: 'divider',
@@ -360,54 +347,10 @@ const useBookingContainer = () => {
       },
     ];
 
-    // Add vendor contact options if vendor exists
-    if (record.vendor) {
-      menuItems.push(
-        {
-          key: 'contact-vendor',
-          icon: <ShopOutlined />,
-          label: 'Call Vendor',
-          onClick: () => handleContactVendor(record),
-          disabled: !record.vendor?.phoneNumber,
-        },
-        {
-          key: 'email-vendor',
-          icon: <MailOutlined />,
-          label: 'Email Vendor',
-          onClick: () => handleEmailVendor(record),
-          disabled: !record.vendor?.email,
-        }
-      );
-    } else {
-      menuItems.push({
-        key: 'assign-vendor',
-        icon: <UserOutlined />,
-        label: 'Assign Vendor',
-        onClick: () => handleAssignVendor(record),
-      });
-    }
+    menuItems.push({
+      type: 'divider',
+    });
 
-    menuItems.push(
-      {
-        type: 'divider',
-      },
-      {
-        key: 'reschedule',
-        icon: <CalendarOutlined />,
-        label: 'Reschedule',
-        onClick: () => handleReschedule(record),
-        disabled: record.status === 'completed' || record.status === 'cancelled',
-      },
-      {
-        key: 'send-reminder',
-        icon: <BellOutlined />,
-        label: 'Send Reminder',
-        onClick: () => handleSendReminder(record),
-        disabled: record.status === 'completed' || record.status === 'cancelled',
-      }
-    );
-
-    // Status update submenu
     const statusSubmenu = {
       key: 'update-status',
       icon: <SyncOutlined />,
@@ -422,22 +365,13 @@ const useBookingContainer = () => {
         })),
     };
 
-    // Payment status update submenu
-    const paymentSubmenu = {
-      key: 'update-payment',
-      icon: <DollarOutlined />,
-      label: 'Update Payment',
-      children: Object.keys(paymentStatusConfig)
-        .filter((status) => status !== record.paymentStatus)
-        .map((status) => ({
-          key: `payment-${status}`,
-          label: paymentStatusConfig[status].label,
-          icon: paymentStatusConfig[status].icon,
-          onClick: () => handleUpdatePaymentStatus(record, status),
-        })),
+    const deleteBooking = {
+      key: 'delete-booking',
+      icon: <DeleteOutlined />,
+      label: 'Delete Booking',
     };
 
-    menuItems.push(statusSubmenu, paymentSubmenu);
+    menuItems.push(statusSubmenu, deleteBooking);
 
     menuItems.push(
       {
@@ -457,12 +391,6 @@ const useBookingContainer = () => {
         onClick: () => handleGenerateInvoice(record),
       },
       {
-        key: 'duplicate',
-        icon: <CopyOutlined />,
-        label: 'Duplicate Booking',
-        onClick: () => handleDuplicate(record),
-      },
-      {
         type: 'divider',
       },
       {
@@ -470,12 +398,6 @@ const useBookingContainer = () => {
         icon: <HistoryOutlined />,
         label: 'View History',
         onClick: () => handleViewHistory(record),
-      },
-      {
-        key: 'add-notes',
-        icon: <FileTextOutlined />,
-        label: 'Add Notes',
-        onClick: () => handleAddNotes(record),
       }
     );
 
@@ -608,17 +530,17 @@ const useBookingContainer = () => {
       dataIndex: 'location',
       render: (location) => `${location?.address}`,
     },
-    {
-      title: 'Actions',
-      key: 'actions',
-      width: 80,
-      fixed: 'right',
-      render: (_, record) => (
-        <Dropdown menu={{ items: getActionMenuItems(record) }} trigger={['click']} placement="bottomRight">
-          <Button type="text" icon={<MoreOutlined />} className="flex items-center justify-center" />
-        </Dropdown>
-      ),
-    },
+    // {
+    //   title: 'Actions',
+    //   key: 'actions',
+    //   width: 80,
+    //   fixed: 'right',
+    //   render: (_, record) => (
+    //     <Dropdown menu={{ items: getActionMenuItems(record) }} trigger={['click']} placement="bottomRight">
+    //       <Button type="text" icon={<MoreOutlined />} className="flex items-center justify-center" />
+    //     </Dropdown>
+    //   ),
+    // },
   ];
 
   // Advanced filtering logic

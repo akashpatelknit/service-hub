@@ -4,9 +4,11 @@ import DataTable from '@/components/table/DataTable';
 import useBookingContainer from '@/hooks/booking/useBookingContainer';
 import { useDataFetch } from '@/hooks/useData';
 import { Badge, Button, Input, Space } from 'antd';
-import { useState, useCallback, useMemo } from 'react';
+import { useState, useCallback, useMemo, useEffect } from 'react';
 
-import { FilterOutlined, SearchOutlined, ClearOutlined } from '@ant-design/icons';
+import { FilterOutlined, SearchOutlined, ClearOutlined, PlusOutlined, ReloadOutlined } from '@ant-design/icons';
+import PageHeader from '@/components/common/PageHeader';
+import ServicePerformanceCard from '@/components/ServicePerformanceCard';
 
 const BookingContainer = ({ bookingType }) => {
   const [isVisible, setIsVisible] = useState(false);
@@ -20,8 +22,17 @@ const BookingContainer = ({ bookingType }) => {
 
   const { columns } = useBookingContainer();
 
+  useEffect(() => {
+    setFilters({
+      ...filters,
+      status: bookingType,
+    });
+  }, [bookingType]);
+
+  console.log('bookingType', bookingType, filters);
+
   // Include pagination parameters in the API call
-  const { data, loading } = useDataFetch(ENDPOINTS.BOOKINGS.INDEX, {
+  const { data, loading, refetch } = useDataFetch(ENDPOINTS.BOOKINGS.INDEX, {
     params: {
       ...filters,
       page: currentPage,
@@ -125,6 +136,18 @@ const BookingContainer = ({ bookingType }) => {
 
   return (
     <div className="space-y-4">
+      <PageHeader
+        title="Bookings Management"
+        subtitle="Manage service bookings, pricing, and availability"
+        actions={
+          <Space>
+            <Button icon={<ReloadOutlined />} onClick={refetch} loading={loading}>
+              Refresh
+            </Button>
+          </Space>
+        }
+      />
+      <ServicePerformanceCard />
       <div className="flex items-center justify-between gap-4">
         <div className="flex-1 max-w-md">
           <Input

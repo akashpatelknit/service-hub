@@ -2,39 +2,49 @@ import CategoryStats from '@/components/stats/CategoryStats';
 import PageHeader from '@/components/common/PageHeader';
 import DataTable from '@/components/table/DataTable';
 import useCategoryContainer from '@/hooks/category/useCategoryContainer';
-import { useCategories } from '@/hooks/queries/useCategory';
 import { Button, Drawer, Space } from 'antd';
-import { FilterOutlined } from '@ant-design/icons';
+import { FilterOutlined, PlusOutlined } from '@ant-design/icons';
 import CategoryForm from '@/components/forms/CategoryForm';
+import { useDataFetch } from '@/hooks/useData';
+import { ENDPOINTS } from '@/apis/endpoints';
 
 const CategoryContainer = ({ type }) => {
-  const { columns, toggleModal, isOpen, selectedCategory, setSelectedCategory, getFilteredCategories, getStatistics } =
-    useCategoryContainer();
+  const {
+    data,
+    isLoading: loading,
+    refetch,
+  } = useDataFetch(ENDPOINTS.CATEGORIES.ALL_CATEGORIES, {
+    params: {
+      level: 1,
+      type,
+    },
+  });
 
-  const { data, isLoading: loading } = useCategories({ level: 1, type });
+  const { columns, toggleModal, isOpen, selectedCategory, getStatistics, setSelectedCategory } =
+    useCategoryContainer(refetch);
+
   const categories = data?.categories || [];
 
-  const tableData = getFilteredCategories(categories);
   const stats = getStatistics(categories);
 
   return (
     <div className="space-y-4">
       <PageHeader
-        title="Category Management"
+        title={<span className="capitalize">{type} Category Management</span>}
         subtitle={`Manage your ${type?.toLowerCase() || 'categories'}`}
         actions={
           <Space>
-            <Button type="primary" onClick={toggleModal}>
-              Add Category
-            </Button>
             <Button icon={<FilterOutlined />}>Filter</Button>
+            <Button type="primary" onClick={toggleModal}>
+              <PlusOutlined /> Add Category
+            </Button>
           </Space>
         }
       />
 
       <CategoryStats stats={stats} />
 
-      <DataTable tableData={tableData} columns={columns} loading={loading} isScroll={false} />
+      <DataTable tableData={categories} columns={columns} loading={loading} isScroll={false} />
 
       <Drawer
         title={selectedCategory ? 'Edit Category' : 'Create New Category'}
@@ -48,6 +58,8 @@ const CategoryContainer = ({ type }) => {
           category={selectedCategory}
           onSuccess={() => {
             toggleModal();
+            setSelectedCategory(null);
+            refetch();
           }}
           showFooter={true}
           className="p-4"

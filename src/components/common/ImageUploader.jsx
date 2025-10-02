@@ -6,7 +6,6 @@ const ImageUploader = ({ existingImages = [], onUpload, onChangeImages, onRemove
   const [fileList, setFileList] = useState([]);
   const [uploading, setUploading] = useState(false);
   const [images, setImages] = useState(existingImages);
-  console.log('images', images);
   const [messageApi, contextHolder] = antdMessage.useMessage();
 
   useEffect(() => {

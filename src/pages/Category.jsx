@@ -1,9 +1,9 @@
 import CategoryContainer from '@/containers/CategoryContainer';
 
-const Category = () => {
+const Category = ({ type }) => {
   return (
     <div>
-      <CategoryContainer />
+      <CategoryContainer type={type} />
     </div>
   );
 };

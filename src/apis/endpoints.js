@@ -117,6 +117,7 @@ export const ENDPOINTS = {
   },
   IMAGES: {
     UPLOAD_MULTIPLE: '/images/upload/multiple',
+    UPLOAD_SINGLE: '/images/upload/single',
     UPLOAD_PRODUCT_IMAGES: (productId) => `/products/${productId}/images`,
   },
   BANNER: {

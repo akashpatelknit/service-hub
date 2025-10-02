@@ -38,12 +38,13 @@ import Booking from '@/pages/Booking';
 import Coupons from '@/pages/Coupons';
 import UserDetailsPage from '@/components/user/UserDetailsPage';
 import Category from '@/pages/Category';
-import Subcategory from '@/features/Dashboard/Category/modules/Subcategory';
+// import Subcategory from '@/features/Dashboard/Category/modules/Subcategory';
 import Membership from '@/pages/Membership';
 import Plans from '@/pages/Plans';
 import AddOns from '@/pages/AddOns';
 import ServiceTemplates from '@/pages/ServiceTemplates';
 import Service from '@/pages/Service';
+import SubCategory from '@/pages/SubCategory';
 
 const App = () => {
   return (
@@ -81,8 +82,9 @@ const App = () => {
             <Route path="/reports" element={<Reports />} />
             <Route path="/real-time-monitoring" element={<RealTime />} />
             {/* // Category Routes - CATEGOTY MANAGEMENT  */}
-            <Route path="/categories" element={<Category />} />
-            <Route path="/categories/:categoryId" element={<Subcategory />} />
+            <Route path="/service/categories" element={<Category type="service" />} />
+            <Route path="/product/categories" element={<Category type="product" />} />
+            <Route path="/categories/:categoryId" element={<SubCategory />} />
             <Route path="/categories/:categoryId/:subcategoryId" element={<AvailableService />} />
             <Route path="/categories" element={<Category />} />
             {/* // Product  Routes - PRODUCT MANAGEMENT  */}

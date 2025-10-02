@@ -76,12 +76,12 @@ export const navigationItems = [
         to: '/services/requested',
         icon: 'ClockCircleOutlined',
       },
-      // {
-      //   key: 'add-service',
-      //   label: 'Add New Service',
-      //   to: '/service-template/add',
-      //   icon: 'PlusCircleOutlined',
-      // },
+      {
+        key: 'service-categories',
+        label: 'Categories',
+        to: '/service/categories',
+        icon: 'TagsOutlined',
+      },
       {
         key: 'addons',
         label: 'AddOns',
@@ -105,7 +105,7 @@ export const navigationItems = [
       {
         key: 'product-categories',
         label: 'Categories',
-        to: '/categories',
+        to: '/product/categories',
         icon: 'TagsOutlined',
       },
       {
