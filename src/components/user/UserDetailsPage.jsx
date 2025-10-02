@@ -20,37 +20,20 @@ import {
   Rate,
 } from 'antd';
 import {
-  BiArrowBack,
   BiEdit,
   BiPhone,
   BiMessage,
   BiBlock,
   BiCheck,
   BiX,
-  BiMapPin,
   BiCalendar,
   BiMoney,
   BiStar,
-  BiTime,
-  BiUser,
-  BiShield,
-  BiGift,
   BiHistory,
 } from 'react-icons/bi';
-import {
-  FiMail,
-  FiSmartphone,
-  FiUsers,
-  FiCreditCard,
-  FiGift,
-  FiActivity,
-  FiTrendingUp,
-  FiMapPin,
-  FiCalendar,
-} from 'react-icons/fi';
+import { FiMail, FiSmartphone, FiGift, FiActivity } from 'react-icons/fi';
 import {
   MdOutlineVerified,
-  MdOutlineWarning,
   MdOutlineLocationOn,
   MdOutlineCleaningServices,
   MdOutlinePlumbing,
@@ -62,23 +45,21 @@ import {
   MdOutlinePendingActions,
 } from 'react-icons/md';
 import { useParams } from 'react-router-dom';
-import { useUserById } from '../../hooks/queries/useUserQueries';
 import { useDataFetch } from '@/hooks/useData';
 import { ENDPOINTS } from '@/apis/endpoints';
 import Address from '@/components/common/Address';
+import DataTable from '@/components/table/DataTable';
+import BackButton from '@/components/common/BackButton';
 
-const { Title, Text, Paragraph } = Typography;
+const { Title, Text } = Typography;
 const { TabPane } = Tabs;
 
-const UserDetailsPage = ({ userId, onBack }) => {
+const UserDetailsPage = () => {
   const params = useParams();
   const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [editModalVisible, setEditModalVisible] = useState(false);
   const [activeTab, setActiveTab] = useState('overview');
 
   const { data: userInfo, isLoading } = useDataFetch(ENDPOINTS.USER.USER_BY_ID(params?.id));
-  console.log('userInfo', userInfo);
 
   useEffect(() => {
     setUser(userInfo);
@@ -96,12 +77,6 @@ const UserDetailsPage = ({ userId, onBack }) => {
     handyman: <MdOutlineHandyman className="text-orange-600" />,
   };
 
-  const statusIcons = {
-    completed: <MdOutlineCheckCircle className="text-green-600" />,
-    cancelled: <MdOutlineCancel className="text-red-600" />,
-    pending: <MdOutlinePendingActions className="text-yellow-600" />,
-  };
-
   const getVerificationStatus = () => {
     if (user.isVerified && user.isEmailVerified && user.isMobileVerified) {
       return { status: 'success', text: 'Fully Verified', color: 'green' };
@@ -116,16 +91,7 @@ const UserDetailsPage = ({ userId, onBack }) => {
     {
       title: 'Service',
       key: 'service',
-      render: (_, record) => (
-        <div className="flex items-center gap-3">
-          {serviceIcons[record.serviceType]}
-          <div>
-            <Text className="font-medium">{record.serviceName}</Text>
-            <br />
-            <Text className="text-gray-500 text-sm">{record.serviceType}</Text>
-          </div>
-        </div>
-      ),
+      render: (_, record) => <Text className="font-medium">{record?.serviceTemplate?.title}</Text>,
     },
     {
       title: 'Date & Time',
@@ -143,25 +109,17 @@ const UserDetailsPage = ({ userId, onBack }) => {
       key: 'vendor',
       render: (_, record) => (
         <div>
-          <Text className="font-medium">{record.vendorName}</Text>
-          <br />
-          <div className="flex items-center gap-1">
-            <BiStar className="text-yellow-500" size={14} />
-            <Text className="text-sm">{record.vendorRating}</Text>
-          </div>
+          <Text className="font-medium capitalize">
+            {record.vendor?.firstName} {record?.vendor?.lastName}
+          </Text>
         </div>
       ),
     },
     {
       title: 'Amount',
-      dataIndex: 'amount',
-      key: 'amount',
-      render: (amount) => <Text className="font-semibold">₹{amount}</Text>,
-    },
-    {
-      title: 'Rating',
-      key: 'rating',
-      render: (_, record) => <Rate disabled defaultValue={record.userRating} className="text-sm" />,
+      dataIndex: 'pricing',
+      key: 'pricing',
+      render: (amount, record) => <Text className="font-semibold">₹{record?.pricing?.totalAmount}</Text>,
     },
     {
       title: 'Status',
@@ -177,7 +135,8 @@ const UserDetailsPage = ({ userId, onBack }) => {
   const verificationStatus = getVerificationStatus();
 
   return (
-    <div className="w-full min-h-screen">
+    <div className="w-full min-h-screen space-y-4">
+      <BackButton />
       {/* User Profile Header */}
       <Card className="mb-6 " style={{ borderRadius: '12px' }}>
         <Row gutter={[24, 24]} align="middle">
@@ -207,12 +166,9 @@ const UserDetailsPage = ({ userId, onBack }) => {
                 <Title level={2} className="!mb-1">
                   {user.firstName} {user.middleName} {user.lastName}
                 </Title>
-                <Text className="text-gray-600">@{user.userName}</Text>
-                {user.role === 'premium' && (
-                  <Tag color="gold" className="ml-2">
-                    Premium Member
-                  </Tag>
-                )}
+                <Tag color="gold" className="ml-2">
+                  {user?.membership.plan.name}
+                </Tag>
               </div>
 
               <div className="space-y-2">
@@ -245,11 +201,11 @@ const UserDetailsPage = ({ userId, onBack }) => {
               <Col span={12}>
                 <Statistic
                   title="Total Bookings"
-                  value={user.totalBookings}
+                  value={user.bookings.length}
                   prefix={<BiStar className="text-yellow-500" />}
                 />
               </Col>
-              <Col span={12}>
+              {/* <Col span={12}>
                 <Statistic title="Total Spent" value={user.totalSpent} prefix="₹" precision={0} />
               </Col>
               <Col span={12}>
@@ -257,7 +213,7 @@ const UserDetailsPage = ({ userId, onBack }) => {
               </Col>
               <Col span={12}>
                 <Statistic title="Referral Rewards" value={user.referralReward} prefix="₹" precision={0} />
-              </Col>
+              </Col> */}
             </Row>
           </Col>
         </Row>
@@ -370,21 +326,12 @@ const UserDetailsPage = ({ userId, onBack }) => {
 
           {/* Booking History Tab */}
           <TabPane tab="Booking History" key="bookings">
-            <div className="mb-4">
-              <Alert
-                message="Booking Summary"
-                description={`Total ${user.bookings.length} bookings completed with an average rating of 4.7 stars`}
-                type="info"
-                showIcon
-                className="mb-4"
-              />
-            </div>
-            <Table
+            <DataTable
               columns={bookingColumns}
-              dataSource={user.bookings}
+              tableData={user.bookings}
               rowKey="_id"
               pagination={{ pageSize: 10 }}
-              scroll={{ x: 800 }}
+              isScroll={false}
             />
           </TabPane>
 
@@ -412,90 +359,10 @@ const UserDetailsPage = ({ userId, onBack }) => {
                       </Space>
                     }
                   >
-                    {/* <div className="space-y-2">
-                      <Text className="block">{address.street}</Text>
-                      <Text className="text-gray-600">
-                        {address.area}, {address.city}
-                      </Text>
-                      <Text className="text-gray-600">
-                        {address.state} - {address.pincode}
-                      </Text>
-                    </div> */}
                     <Address address={address} />
                   </Card>
                 </Col>
               ))}
-            </Row>
-          </TabPane>
-
-          {/* Device & Security Tab */}
-          <TabPane tab="Device & Security" key="security">
-            <Row gutter={[24, 24]}>
-              <Col xs={24} lg={12}>
-                <Card title="Registered Devices" size="small" style={{ borderRadius: '8px' }}>
-                  <List
-                    dataSource={user.fcmTokens}
-                    renderItem={(token) => (
-                      <List.Item>
-                        <List.Item.Meta
-                          avatar={
-                            <Avatar
-                              icon={<FiSmartphone />}
-                              style={{
-                                backgroundColor: token.isActive ? '#52c41a' : '#d9d9d9',
-                              }}
-                            />
-                          }
-                          title={
-                            <div className="flex items-center gap-2">
-                              <Text>{token.deviceName}</Text>
-                              {token.isActive ? (
-                                <Badge status="success" text="Active" />
-                              ) : (
-                                <Badge status="default" text="Inactive" />
-                              )}
-                            </div>
-                          }
-                          description={
-                            <div>
-                              <Text className="text-sm text-gray-600">
-                                Platform: {token.platform.charAt(0).toUpperCase() + token.platform.slice(1)}
-                              </Text>
-                              <br />
-                              <Text className="text-xs text-gray-500">
-                                Last used: {new Date(token.lastUsed).toLocaleString()}
-                              </Text>
-                            </div>
-                          }
-                        />
-                      </List.Item>
-                    )}
-                  />
-                </Card>
-              </Col>
-
-              <Col xs={24} lg={12}>
-                <Card title="Login History" size="small" style={{ borderRadius: '8px' }}>
-                  <List
-                    dataSource={user.loginHistory}
-                    renderItem={(login, index) => (
-                      <List.Item>
-                        <List.Item.Meta
-                          avatar={<Avatar icon={<BiHistory />} />}
-                          title={login.device}
-                          description={
-                            <div>
-                              <Text className="text-sm">{new Date(login.date).toLocaleString()}</Text>
-                              <br />
-                              <Text className="text-xs text-gray-500">Location: {login.location}</Text>
-                            </div>
-                          }
-                        />
-                      </List.Item>
-                    )}
-                  />
-                </Card>
-              </Col>
             </Row>
           </TabPane>
 
@@ -511,7 +378,7 @@ const UserDetailsPage = ({ userId, onBack }) => {
                 </Button>
               }
             >
-              {user.supportTickets.length > 0 ? (
+              {/* {user.supportTickets.length > 0 ? (
                 <List
                   dataSource={user.supportTickets}
                   renderItem={(ticket) => (
@@ -555,7 +422,7 @@ const UserDetailsPage = ({ userId, onBack }) => {
                 <div className="text-center py-8">
                   <Text className="text-gray-500">No support tickets found</Text>
                 </div>
-              )}
+              )} */}
             </Card>
           </TabPane>
         </Tabs>

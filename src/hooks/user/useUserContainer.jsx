@@ -116,7 +116,6 @@ const useUserContainer = () => {
   };
 
   const columns = [
-    // User Profile
     {
       title: 'User Profile',
       key: 'profile',
@@ -292,56 +291,15 @@ const useUserContainer = () => {
       title: 'Membership',
       key: 'membership',
       width: 120,
-      render: (_, record) => (
-        <div className="space-y-1 text-center">
-          {record.membership ? (
+      render: (value, record) => (
+        <div className="space-y-1 ">
+          {record.membership && (
             <div>
               <CrownOutlined className="text-yellow-500 mb-1" />
               <Tag color="gold" size="small">
-                PREMIUM
+                {record?.membership?.plan?.name}
               </Tag>
             </div>
-          ) : (
-            <div>
-              <UserOutlined className="text-gray-400 mb-1" />
-              <Tag color="default" size="small">
-                BASIC
-              </Tag>
-            </div>
-          )}
-          {record.wallet && (
-            <div className="flex items-center gap-1 justify-center">
-              <WalletOutlined className="text-green-500 text-xs" />
-              <Text className="text-xs">Wallet</Text>
-            </div>
-          )}
-        </div>
-      ),
-    },
-
-    // Device Info
-    {
-      title: 'Device',
-      key: 'device',
-      width: 120,
-      render: (_, record) => (
-        <div className="space-y-1">
-          {record.fcmToken?.platform && (
-            <div className="flex items-center gap-1">
-              <MobileOutlined className="text-blue-500 text-xs" />
-              <Text className="text-xs capitalize">{record.fcmToken.platform}</Text>
-            </div>
-          )}
-          {record.fcmToken?.deviceName && (
-            <Text className="text-xs text-gray-500 truncate">{record.fcmToken.deviceName}</Text>
-          )}
-          {record.fcmToken?.isActive !== undefined && (
-            <Tag color={record.fcmToken.isActive ? 'green' : 'red'} size="small">
-              {record.fcmToken.isActive ? 'ONLINE' : 'OFFLINE'}
-            </Tag>
-          )}
-          {record.fcmToken?.lastUsed && (
-            <Text className="text-xs text-gray-500">Last: {dayjs(record.fcmToken.lastUsed).fromNow()}</Text>
           )}
         </div>
       ),
@@ -368,14 +326,14 @@ const useUserContainer = () => {
               }}
             />
           </Tooltip>
-          <Tooltip title="Send Notification">
+          {/* <Tooltip title="Send Notification">
             <Button
               icon={<BellOutlined />}
               size="small"
               type="text"
               onClick={() => navigate(`/notifications/send/${record._id}`)}
             />
-          </Tooltip>
+          </Tooltip> */}
           <DeleteWithConfirmation
             title="user"
             onConfirm={() => mutate({ endpoint: `/user/delete/${record._id}` })}

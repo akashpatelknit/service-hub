@@ -1,6 +1,5 @@
 import { Avatar, Card, Flex, Table, Image, Input, Button } from 'antd';
 import React, { useEffect, useState } from 'react';
-import { ProfileImageColumn } from '../../../components/common/Columns';
 
 import { DollarOutlined } from '@ant-design/icons';
 import VendorServiceTable from '../../../components/tables/VendorServiceTable';

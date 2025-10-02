@@ -3,9 +3,7 @@ import {
   ShoppingOutlined,
   CheckCircleOutlined,
   ClockCircleOutlined,
-  StarOutlined,
   DollarOutlined,
-  EyeOutlined,
   ShoppingCartOutlined,
   InboxOutlined,
 } from '@ant-design/icons';
@@ -33,7 +31,7 @@ const ProductStats = ({ stats = null, loading = false, onCardClick = null }) => 
     {
       icon: ShoppingOutlined,
       title: 'Total Products',
-      value: currentStats.total,
+      value: currentStats.totalProducts,
       color: '#1976D2',
       subtitle: 'All Items',
       badge: 'Inventory',
@@ -43,7 +41,7 @@ const ProductStats = ({ stats = null, loading = false, onCardClick = null }) => 
     {
       icon: CheckCircleOutlined,
       title: 'Active Products',
-      value: currentStats.active,
+      value: currentStats.activeProducts,
       color: '#52c41a',
       subtitle: 'Available',
       badge: 'Live',
@@ -54,7 +52,7 @@ const ProductStats = ({ stats = null, loading = false, onCardClick = null }) => 
     {
       icon: ClockCircleOutlined,
       title: 'Inactive Products',
-      value: currentStats.inactive,
+      value: currentStats.totalSales,
       color: '#fa8c16',
       subtitle: 'Hidden',
       badge: 'Draft',
@@ -63,13 +61,12 @@ const ProductStats = ({ stats = null, loading = false, onCardClick = null }) => 
     },
     {
       icon: InboxOutlined,
-      title: 'Out of Stock',
-      value: currentStats.outOfStock,
+      title: 'Low Stock',
+      value: currentStats.lowStockProducts,
       color: '#ff4d4f',
-      subtitle: 'Unavailable',
+      subtitle: 'Low',
       badge: 'Alert',
       badgeColor: 'red',
-      trend: { value: 12.5, type: 'down' },
       onClick: onCardClick ? () => onCardClick('outOfStock') : null,
     },
     // {

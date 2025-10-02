@@ -16,6 +16,15 @@ const ProductContainer = () => {
 
   const tableData = data?.products || [];
 
+  const stats = {
+    activeProducts: data?.activeProducts || 0,
+    lowStockProducts: data?.lowStockProducts || 0,
+    totalSales: data?.totalSales || 0,
+    totalProducts: data?.totalProducts || 0,
+    totalPages: data?.totalPages || 0,
+    currentPage: data?.currentPage || 0,
+  };
+
   return (
     <div className="space-y-4">
       <PageHeader
@@ -30,7 +39,7 @@ const ProductContainer = () => {
           </div>
         }
       />
-      <ProductStats />
+      <ProductStats stats={stats} />
       <DataTable tableData={tableData} columns={columns} loading={isLoading} />
 
       <Drawer

@@ -4,50 +4,25 @@ import DataTable from '@/components/table/DataTable';
 import useUserContainer from '@/hooks/user/useUserContainer';
 import { useDataFetch } from '@/hooks/useData';
 import { useMutate } from '@/hooks/useMutate';
+import { Button, Space, Statistic, Card, Row, Col, Dropdown, Menu, Input, Select, message, Modal } from 'antd';
 import {
-  Button,
-  Space,
-  Statistic,
-  Card,
-  Row,
-  Col,
-  Tag,
-  Dropdown,
-  Menu,
-  Input,
-  Select,
-  message,
-  Modal,
-  Form,
-  Tooltip,
-} from 'antd';
-import {
-  PlusOutlined,
   UserOutlined,
-  TeamOutlined,
   CheckCircleOutlined,
-  CloseCircleOutlined,
   CrownOutlined,
-  DownloadOutlined,
   FilterOutlined,
   SearchOutlined,
-  MailOutlined,
   BellOutlined,
   ExportOutlined,
   UserAddOutlined,
   ReloadOutlined,
-  BarChartOutlined,
   StarOutlined,
-  GiftOutlined,
-  WalletOutlined,
-  MobileOutlined,
 } from '@ant-design/icons';
 
 const { Search } = Input;
 const { Option } = Select;
 
 const UserContainer = () => {
-  const { columns, selectedUser, setSelectedUser } = useUserContainer();
+  const { columns } = useUserContainer();
 
   const { data, loading, refetch } = useDataFetch(ENDPOINTS.USER.INDEX, {
     invalidateKey: 'users',
@@ -136,15 +111,6 @@ const UserContainer = () => {
       action: 'export',
     });
   };
-
-  // Filter options
-  const roleFilters = [
-    { text: 'Admin', value: 'admin' },
-    { text: 'Manager', value: 'manager' },
-    { text: 'Vendor', value: 'vendor' },
-    { text: 'User', value: 'user' },
-    { text: 'Premium', value: 'premium' },
-  ];
 
   const verificationFilters = [
     { text: 'Fully Verified', value: 'verified' },
@@ -235,146 +201,11 @@ const UserContainer = () => {
         </Col>
       </Row>
 
-      {/* Secondary Statistics */}
-      {/* <Row gutter={[16, 16]} className="mb-6">
-        <Col xs={24} md={12}>
-          <Card
-            title="Verification Status"
-            size="small"
-            extra={
-              <Tooltip title="Click to view detailed verification analytics">
-                <Button size="small" icon={<BarChartOutlined />} type="link" />
-              </Tooltip>
-            }
-          >
-            <Row gutter={[8, 8]}>
-              <Col span={8}>
-                <div className="text-center">
-                  <div className="text-lg font-bold text-green-600">{stats.verified}</div>
-                  <div className="text-xs text-gray-500">Verified</div>
-                </div>
-              </Col>
-              <Col span={8}>
-                <div className="text-center">
-                  <div className="text-lg font-bold text-orange-600">{stats.partiallyVerified}</div>
-                  <div className="text-xs text-gray-500">Partial</div>
-                </div>
-              </Col>
-              <Col span={8}>
-                <div className="text-center">
-                  <div className="text-lg font-bold text-red-600">{stats.unverified}</div>
-                  <div className="text-xs text-gray-500">Unverified</div>
-                </div>
-              </Col>
-            </Row>
-          </Card>
-        </Col>
-        <Col xs={24} md={12}>
-          <Card
-            title="Referral Performance"
-            size="small"
-            extra={
-              <Tooltip title="Total referral earnings across all users">
-                <Tag color="green">₹{stats.totalReferralRewards}</Tag>
-              </Tooltip>
-            }
-          >
-            <Row gutter={[8, 8]}>
-              <Col span={8}>
-                <div className="text-center">
-                  <div className="text-lg font-bold text-blue-600">{stats.activeReferrers}</div>
-                  <div className="text-xs text-gray-500">Active Referrers</div>
-                </div>
-              </Col>
-              <Col span={8}>
-                <div className="text-center">
-                  <div className="text-lg font-bold text-purple-600">{stats.totalReferrals}</div>
-                  <div className="text-xs text-gray-500">Total Referrals</div>
-                </div>
-              </Col>
-              <Col span={8}>
-                <div className="text-center">
-                  <div className="text-lg font-bold text-orange-600">{stats.averageReferrals}</div>
-                  <div className="text-xs text-gray-500">Avg/User</div>
-                </div>
-              </Col>
-            </Row>
-          </Card>
-        </Col>
-      </Row> */}
-
-      {/* Role and Device Breakdown */}
-      {/* <Row gutter={[16, 16]} className="mb-6">
-        <Col xs={24} md={12}>
-          <Card title="User Roles" size="small">
-            <Space wrap>
-              <Tag icon={<CrownOutlined />} color="red">
-                Admin: {stats.roleBreakdown.admin}
-              </Tag>
-              <Tag icon={<TeamOutlined />} color="orange">
-                Manager: {stats.roleBreakdown.manager}
-              </Tag>
-              <Tag icon={<StarOutlined />} color="blue">
-                Vendor: {stats.roleBreakdown.vendor}
-              </Tag>
-              <Tag icon={<UserOutlined />} color="green">
-                User: {stats.roleBreakdown.user}
-              </Tag>
-              <Tag icon={<CrownOutlined />} color="purple">
-                Premium: {stats.roleBreakdown.premium}
-              </Tag>
-            </Space>
-          </Card>
-        </Col>
-        <Col xs={24} md={12}>
-          <Card title="Device Platforms" size="small">
-            <Space wrap>
-              <Tag icon={<MobileOutlined />} color="green">
-                Android: {stats.deviceBreakdown.android}
-              </Tag>
-              <Tag icon={<MobileOutlined />} color="blue">
-                iOS: {stats.deviceBreakdown.ios}
-              </Tag>
-              <Tag icon={<MobileOutlined />} color="default">
-                Unknown: {stats.deviceBreakdown.unknown}
-              </Tag>
-            </Space>
-          </Card>
-        </Col>
-      </Row> */}
-
-      {/* Additional Quick Stats */}
-      {/* <div className="mb-4">
-        <Space wrap>
-          <Tag icon={<WalletOutlined />} color="green">
-            {stats.withWallet} Users with Wallet
-          </Tag>
-          <Tag icon={<GiftOutlined />} color="purple">
-            {stats.activeReferrers} Active Referrers
-          </Tag>
-          <Tag icon={<CheckCircleOutlined />} color="blue">
-            {Math.round((stats.verified / stats.total) * 100)}% Verification Rate
-          </Tag>
-          <Tag icon={<CrownOutlined />} color="gold">
-            {Math.round((stats.premium / stats.total) * 100)}% Premium Users
-          </Tag>
-        </Space>
-      </div> */}
-
       {/* Search and Filters */}
       <Row gutter={[16, 16]} className="mb-4">
         <Col xs={24} md={8}>
           <Search placeholder="Search by name, email, or phone" allowClear size="middle" prefix={<SearchOutlined />} />
         </Col>
-        {/* <Col xs={24} md={4}>
-          <Select placeholder="Filter by Role" allowClear style={{ width: '100%' }} size="middle">
-            {roleFilters.map((role) => (
-              <Option key={role.value} value={role.value}>
-                {role.text}
-              </Option>
-            ))}
-          </Select>
-        </Col> */}
         <Col xs={24} md={4}>
           <Select placeholder="Verification Status" allowClear style={{ width: '100%' }} size="middle">
             {verificationFilters.map((filter) => (
@@ -382,13 +213,6 @@ const UserContainer = () => {
                 {filter.text}
               </Option>
             ))}
-          </Select>
-        </Col>
-        <Col xs={24} md={4}>
-          <Select placeholder="Device Platform" allowClear style={{ width: '100%' }} size="middle">
-            <Option value="android">Android</Option>
-            <Option value="ios">iOS</Option>
-            <Option value="unknown">Unknown</Option>
           </Select>
         </Col>
         <Col xs={24} md={4}>

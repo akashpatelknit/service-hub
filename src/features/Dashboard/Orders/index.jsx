@@ -26,9 +26,6 @@ const Orders = () => {
         subtitle="View and manage all customer orders"
         actions={
           <div className="space-x-2">
-            {/* <Button type="primary" icon={<PlusOutlined />} onClick={() => console.log('Create order')}>
-              Create Order
-            </Button> */}
             <Button icon={<FilterOutlined />}>Filter</Button>
           </div>
         }

@@ -88,13 +88,7 @@ const OrderTable = ({ dateRange, setDateRange, loading }) => {
       return matchesSearch;
     }) || [];
 
-  const stats = {
-    total: filteredData.length,
-    pending: filteredData.filter((order) => order.orderStatus === 'pending').length,
-    confirmed: filteredData.filter((order) => order.orderStatus === 'confirmed').length,
-    delivered: filteredData.filter((order) => order.orderStatus === 'delivered').length,
-    totalRevenue: filteredData.reduce((sum, order) => sum + order.totalAmount, 0),
-  };
+  const stats = data?.statistics;
 
   const getStatusIcon = (status) => {
     const icons = {
@@ -296,17 +290,6 @@ const OrderTable = ({ dateRange, setDateRange, loading }) => {
       render: (_, record) => (
         <Space direction="vertical" size="small" className="w-full">
           <Space size="small">
-            {/* <Tooltip title="View Order">
-              <Button
-                size="small"
-                onClick={() => navigate(`/order/${record._id}`)}
-                icon={<EyeOutlined />}
-                className="text-blue-600"
-              />
-            </Tooltip> */}
-            {/* <Tooltip title="Edit Order">
-              <Button size="small" icon={<EditOutlined />} className="text-green-600" />
-            </Tooltip> */}
             <Dropdown
               overlay={
                 <Menu>
@@ -345,12 +328,12 @@ const OrderTable = ({ dateRange, setDateRange, loading }) => {
   ];
 
   return (
-    <div className="w-full space-y-6">
+    <div className="w-full space-y-4">
       <Row gutter={[16, 16]}>
         <StatCard
           icon={ShoppingCartOutlined}
           title="Total Orders"
-          value={1250}
+          value={stats?.total || 0}
           color="#1976D2"
           badge={'Overall'}
           // subtitle="Overall"
@@ -359,7 +342,7 @@ const OrderTable = ({ dateRange, setDateRange, loading }) => {
         <StatCard
           icon={ClockCircleOutlined}
           title="Pending Orders"
-          value={45}
+          value={stats?.pending || 0}
           color="#fa8c16"
           badge="In Progress"
           badgeColor="orange"
@@ -370,7 +353,7 @@ const OrderTable = ({ dateRange, setDateRange, loading }) => {
         <StatCard
           icon={CheckCircleOutlined}
           title="Delivered Orders"
-          value={980}
+          value={stats?.delivered || 0}
           color="#52c41a"
           badge="Completed"
           badgeColor="green"
@@ -380,7 +363,7 @@ const OrderTable = ({ dateRange, setDateRange, loading }) => {
         <StatCard
           icon={<span style={{ fontWeight: 'bold' }}>₹</span>}
           title="Total Revenue"
-          value={125000.5}
+          value={stats?.revenue || 0}
           color="#52c41a"
           badge="Earnings"
           badgeColor="green"
@@ -391,68 +374,61 @@ const OrderTable = ({ dateRange, setDateRange, loading }) => {
       </Row>
 
       {/* Filters and Search */}
-      <Card className="mb-4" style={{ borderRadius: '8px' }}>
-        <Row gutter={[16, 16]} align="middle">
-          <Col xs={24} sm={12} md={8} lg={6}>
-            <Search
-              placeholder="Search orders..."
-              value={searchText}
-              onChange={(e) => setSearchText(e.target.value)}
-              prefix={<SearchOutlined />}
-              allowClear
-            />
-          </Col>
-          <Col xs={12} sm={6} md={4} lg={3}>
-            <Select
-              placeholder="Order Status"
-              style={{ width: '100%' }}
-              value={filters.orderStatus}
-              allowClear
-              onChange={(value) => setFilters({ ...filters, orderStatus: value })}
-            >
-              <Option value="all">All Status</Option>
-              <Option value="pending">Pending</Option>
-              <Option value="confirmed">Confirmed</Option>
-              <Option value="shipped">Shipped</Option>
-              <Option value="delivered">Delivered</Option>
-              <Option value="cancelled">Cancelled</Option>
-            </Select>
-          </Col>
-          <Col xs={12} sm={6} md={4} lg={3}>
-            <Select
-              placeholder="Payment Status"
-              style={{ width: '100%' }}
-              value={filters.paymentStatus}
-              allowClear
-              onChange={(value) => setFilters({ ...filters, paymentStatus: value })}
-            >
-              <Option value="all">All Payments</Option>
-              <Option value="paid">Paid</Option>
-              <Option value="pending">Pending</Option>
-              <Option value="failed">Failed</Option>
-              <Option value="refunded">Refunded</Option>
-            </Select>
-          </Col>
-          <Col xs={24} sm={12} md={8} lg={6}>
-            <DateRange
-              dateRange={dateRange}
-              setDateRange={(range) => {
-                setDateRange(range);
-                setFilters({
-                  ...filters,
-                  dateFrom: range[0] ? dayjs(range[0]).startOf('day').toISOString() : '',
-                  dateTo: range[1] ? dayjs(range[1]).endOf('day').toISOString() : '',
-                });
-              }}
-            />
-          </Col>
-          <Col xs={24} sm={12} md={4} lg={3}>
-            <Button icon={<FilterOutlined />} style={{ width: '100%' }} className="flex items-center justify-center">
-              Advanced
-            </Button>
-          </Col>
-        </Row>
-      </Card>
+      <Row gutter={[16, 16]} align="middle">
+        <Col xs={24} sm={12} md={8} lg={6}>
+          <Search
+            placeholder="Search orders..."
+            value={searchText}
+            onChange={(e) => setSearchText(e.target.value)}
+            prefix={<SearchOutlined />}
+            allowClear
+          />
+        </Col>
+        <Col xs={12} sm={6} md={4} lg={3}>
+          <Select
+            placeholder="Order Status"
+            style={{ width: '100%' }}
+            value={filters.orderStatus}
+            allowClear
+            onChange={(value) => setFilters({ ...filters, orderStatus: value })}
+          >
+            <Option value="all">All Status</Option>
+            <Option value="pending">Pending</Option>
+            <Option value="confirmed">Confirmed</Option>
+            <Option value="shipped">Shipped</Option>
+            <Option value="delivered">Delivered</Option>
+            <Option value="cancelled">Cancelled</Option>
+          </Select>
+        </Col>
+        <Col xs={12} sm={6} md={4} lg={3}>
+          <Select
+            placeholder="Payment Status"
+            style={{ width: '100%' }}
+            value={filters.paymentStatus}
+            allowClear
+            onChange={(value) => setFilters({ ...filters, paymentStatus: value })}
+          >
+            <Option value="all">All Payments</Option>
+            <Option value="paid">Paid</Option>
+            <Option value="pending">Pending</Option>
+            <Option value="failed">Failed</Option>
+            <Option value="refunded">Refunded</Option>
+          </Select>
+        </Col>
+        <Col xs={24} sm={12} md={8} lg={6}>
+          <DateRange
+            dateRange={dateRange}
+            setDateRange={(range) => {
+              setDateRange(range);
+              setFilters({
+                ...filters,
+                dateFrom: range[0] ? dayjs(range[0]).startOf('day').toISOString() : '',
+                dateTo: range[1] ? dayjs(range[1]).endOf('day').toISOString() : '',
+              });
+            }}
+          />
+        </Col>
+      </Row>
 
       {/* Orders Table */}
       <Card
@@ -461,9 +437,6 @@ const OrderTable = ({ dateRange, setDateRange, loading }) => {
             <span className="text-[#1976D2] text-[16px] font-semibold">Order Management</span>
             <Space>
               <Badge count={filteredData.length} showZero color="#1976D2" />
-              <Button icon={<ExportOutlined />} size="small">
-                Export
-              </Button>
             </Space>
           </div>
         }

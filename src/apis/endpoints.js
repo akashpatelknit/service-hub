@@ -1,6 +1,6 @@
 export const ENDPOINTS = {
   USER: {
-    INDEX: '/users/all',
+    INDEX: '/user/all',
     USER_STATS: '/users/stats',
     CURRENT_USER_PROFILE: '/users/profile',
     USER_BY_ID: (id) => `/users/${id}`,
@@ -74,13 +74,13 @@ export const ENDPOINTS = {
   },
 
   WALLETS: {
-    CREATE_WALLET: '/wallet',
+    CREATE_WALLET: '/wallets',
     MY_WALLET: '/my-wallet',
-    WALLET_BY_ID: (id) => `/wallet/${id}`,
-    ADD_MONEY: (id) => `/wallet/${id}/add-money`,
-    DEDUCT_MONEY: (id) => `/wallet/${id}/deduct-money`,
-    ALL_WALLETS: '/wallet/all',
-    WALLET_STATS: '/wallet/stats',
+    WALLET_BY_ID: (id) => `/wallets/${id}`,
+    ADD_MONEY: (id) => `/wallets/${id}/add-money`,
+    DEDUCT_MONEY: (id) => `/wallets/${id}/deduct-money`,
+    ALL_WALLETS: '/wallets/all',
+    WALLET_STATS: '/wallets/stats',
   },
 
   BANK_ACCOUNTS: {
