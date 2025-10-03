@@ -30,11 +30,17 @@ import {
   UserOutlined,
   CheckCircleOutlined,
   StopOutlined,
+  ArrowDownOutlined,
+  ArrowUpOutlined,
+  LockOutlined,
+  UnlockOutlined,
 } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { capitalize, debounce } from 'lodash';
 import { useTransactions } from '@/hooks/queries/useTransactionQueries';
 import TransactionStats from '@/components/stats/TransactionStats';
+import DataTable from '@/components/table/DataTable';
+import PageHeader from '@/components/common/PageHeader';
 
 const { RangePicker } = DatePicker;
 const { Text, Title } = Typography;
@@ -79,17 +85,13 @@ const TransactionsTable = () => {
     }));
   };
 
-  // Handle table changes (pagination, sorting)
-  const handleTableChange = (paginationInfo, filtersInfo, sorter) => {
+  const handlePaginationChange = ({ page, limit }) => {
     setFilters((prev) => ({
       ...prev,
-      page: paginationInfo.current,
-      limit: paginationInfo.pageSize,
-      sortBy: sorter.field || 'createdAt',
-      sortOrder: sorter.order === 'ascend' ? 'asc' : 'desc',
+      page,
+      limit,
     }));
   };
-
   // Clear all filters
   const clearFilters = () => {
     setFilters({
@@ -121,25 +123,6 @@ const TransactionsTable = () => {
     return colors[status] || 'default';
   };
 
-  // Risk level color mapping
-  const getRiskColor = (riskLevel) => {
-    const colors = {
-      high: 'red',
-      medium: 'orange',
-      low: 'green',
-    };
-    return colors[riskLevel] || 'default';
-  };
-
-  // Transaction type icon
-  const getTransactionIcon = (type) => {
-    return type === 'credit' ? (
-      <CheckCircleOutlined style={{ color: '#52c41a' }} />
-    ) : (
-      <StopOutlined style={{ color: '#ff4d4f' }} />
-    );
-  };
-
   // Column definitions
   const columns = [
     {
@@ -163,10 +146,12 @@ const TransactionsTable = () => {
         <Space>
           <Avatar size="small" icon={<UserOutlined />} />
           <div>
-            <div style={{ fontWeight: 500 }}>{userInfo?.name || 'Guest'}</div>
-            <Text type="secondary" style={{ fontSize: '12px' }}>
-              {record.user?.userType}
-            </Text>
+            <div style={{ fontWeight: 500 }}>
+              {record.user?.userType === 'Admin' ? record?.user?.userId?.fullName : userInfo?.name || 'Guest'}{' '}
+              <Text type="secondary" style={{ fontSize: '12px' }}>
+                ({record.user?.userType})
+              </Text>
+            </div>
           </div>
         </Space>
       ),
@@ -175,25 +160,30 @@ const TransactionsTable = () => {
       title: 'Amount',
       dataIndex: 'amount',
       key: 'amount',
-      width: 120,
+      width: 150,
       sorter: true,
-      render: (amount, record) => (
-        <div>
-          <Space>
-            {getTransactionIcon(record.transactionType)}
-            <Text strong style={{ color: record.transactionType === 'credit' ? '#52c41a' : '#ff4d4f' }}>
+      render: (amount, record) => {
+        const config = {
+          credit: { color: 'green', icon: <ArrowDownOutlined />, label: 'Credit' },
+          debit: { color: 'red', icon: <ArrowUpOutlined />, label: 'Debit' },
+          freeze: { color: 'orange', icon: <LockOutlined />, label: 'Freeze' },
+          unfreeze: { color: 'blue', icon: <UnlockOutlined />, label: 'Unfreeze' },
+        };
+        return (
+          <div className="flex items-center gap-2">
+            <Text
+              strong
+              style={{ color: record.transactionType === 'credit' ? '#52c41a' : '#ff4d4f' }}
+              className="whitespace-nowrap"
+            >
               {record.formattedAmount}
             </Text>
-          </Space>
-          {record.totalFees > 0 && (
-            <div>
-              <Text type="secondary" style={{ fontSize: '11px' }}>
-                Fees: ₹{record.totalFees}
-              </Text>
-            </div>
-          )}
-        </div>
-      ),
+            <Tag color={config[record.transactionType]?.color} icon={config[record.transactionType]?.icon}>
+              {config[record.transactionType]?.label}
+            </Tag>
+          </div>
+        );
+      },
     },
     {
       title: 'Status',
@@ -203,11 +193,11 @@ const TransactionsTable = () => {
       render: (status, record) => (
         <Space direction="vertical" size={2}>
           <Tag color={getStatusColor(status)}>{capitalize(status)}</Tag>
-          {record.paymentStatusBadge !== status && (
+          {/* {record.paymentStatusBadge !== status && (
             <Tag size="small" color={getStatusColor(record.paymentStatusBadge)}>
               {capitalize(record.paymentStatusBadge)}
             </Tag>
-          )}
+          )} */}
         </Space>
       ),
     },
@@ -219,16 +209,6 @@ const TransactionsTable = () => {
       render: (paymentDetails) => (
         <div>
           <div>{capitalize(paymentDetails.method?.replace('_', ' '))}</div>
-          {paymentDetails.gateway && (
-            <Text type="secondary" style={{ fontSize: '11px' }}>
-              via {capitalize(paymentDetails.gateway)}
-            </Text>
-          )}
-          {paymentDetails.last4 && (
-            <Text type="secondary" style={{ fontSize: '11px' }}>
-              •••• {paymentDetails.last4}
-            </Text>
-          )}
         </div>
       ),
     },
@@ -236,7 +216,7 @@ const TransactionsTable = () => {
       title: 'Purpose',
       dataIndex: 'transactionFor',
       key: 'transactionFor',
-      width: 140,
+      width: 150,
       render: (purpose, record) => (
         <div>
           <Tag color={record.isKYCTransaction ? 'blue' : 'default'}>{capitalize(purpose?.replace('_', ' '))}</Tag>
@@ -258,30 +238,6 @@ const TransactionsTable = () => {
             </div>
           )}
         </div>
-      ),
-    },
-    {
-      title: 'Risk & Flags',
-      dataIndex: 'riskAssessment',
-      key: 'risk',
-      width: 120,
-      render: (risk, record) => (
-        <Space direction="vertical" size={2}>
-          {risk?.riskScore !== undefined && (
-            <div>
-              <Progress
-                percent={risk.riskScore}
-                size="small"
-                strokeColor={getRiskColor(record.riskLevel)}
-                showInfo={false}
-              />
-              <Text style={{ fontSize: '11px' }}>
-                {risk.riskScore}% {record.riskLevel}
-              </Text>
-            </div>
-          )}
-          {risk?.isFlagged && <Badge status="error" text={<Text style={{ fontSize: '11px' }}>Flagged</Text>} />}
-        </Space>
       ),
     },
     {
@@ -498,6 +454,20 @@ const TransactionsTable = () => {
 
   return (
     <div className="space-y-4">
+      <PageHeader
+        title="Transaction Management"
+        subtitle="Monitor and manage all financial transactions, payments, and wallet activities"
+        actions={
+          <Space>
+            <Button icon={<ReloadOutlined />} onClick={refetch} loading={isLoading}>
+              Refresh
+            </Button>
+            <Button type="primary" icon={<DownloadOutlined />}>
+              Export
+            </Button>
+          </Space>
+        }
+      />
       <TransactionStats statistics={statistics} />
       <Card
         title={
@@ -559,23 +529,13 @@ const TransactionsTable = () => {
         }
         styles={{ body: { padding: 0 } }}
       >
-        <Table
+        <DataTable
           columns={columns}
-          dataSource={transactions}
+          tableData={transactions}
           rowKey="_id"
           loading={isLoading}
-          scroll={{ x: 1400 }}
-          size="middle"
-          pagination={{
-            current: pagination.currentPage,
-            pageSize: pagination.limit,
-            total: pagination.totalTransactions,
-            showSizeChanger: true,
-            showQuickJumper: true,
-            showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} transactions`,
-            pageSizeOptions: ['10', '20', '50', '100'],
-          }}
-          onChange={handleTableChange}
+          pagination={pagination}
+          onPaginationChange={handlePaginationChange}
         />
       </Card>
 

@@ -164,10 +164,10 @@ const UserDetailsPage = () => {
             <div className="space-y-3">
               <div>
                 <Title level={2} className="!mb-1">
-                  {user.firstName} {user.middleName} {user.lastName}
+                  {user?.firstName} {user?.middleName} {user?.lastName}
                 </Title>
                 <Tag color="gold" className="ml-2">
-                  {user?.membership.plan.name}
+                  {user?.membership?.plan?.name}
                 </Tag>
               </div>
 

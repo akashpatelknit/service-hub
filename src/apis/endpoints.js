@@ -159,4 +159,7 @@ export const ENDPOINTS = {
     SOFT_DELETE: (id = ':id') => `/addon/${id}`, // DELETE (soft delete)
     HARD_DELETE: (id = ':id') => `/addon/${id}/hard`, // DELETE (hard delete)
   },
+  SETTINGS: {
+    INDEX: `/settings`,
+  },
 };

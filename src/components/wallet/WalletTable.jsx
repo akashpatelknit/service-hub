@@ -1,23 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import {
-  Button,
-  Card,
-  Input,
-  Select,
-  Table,
-  Tag,
-  Tooltip,
-  Avatar,
-  Dropdown,
-  Typography,
-  Space,
-  Switch,
-  Badge,
-  Progress,
-  Statistic,
-  Row,
-  Col,
-} from 'antd';
+import { Button, Input, Select, Table, Tag, Tooltip, Avatar, Dropdown, Typography, Space, Progress } from 'antd';
 import {
   SearchOutlined,
   EyeOutlined,
@@ -27,34 +9,35 @@ import {
   UserOutlined,
   ShopOutlined,
   CrownOutlined,
-  DollarOutlined,
   StopOutlined,
   CheckCircleOutlined,
   ExclamationCircleOutlined,
-  CloseCircleOutlined,
   ReloadOutlined,
-  ExportOutlined,
-  FilterOutlined,
   LockOutlined,
   UnlockOutlined,
+  DownloadOutlined,
 } from '@ant-design/icons';
-import { Navigate, useNavigate } from 'react-router-dom';
-import { useAllWallets } from '../../hooks/queries/useWallet';
-import { isArray } from 'lodash';
+import { useNavigate } from 'react-router-dom';
+import PageHeader from '@/components/common/PageHeader';
+import { useDataFetch } from '@/hooks/useData';
+import { ENDPOINTS } from '@/apis/endpoints';
+import DataTable from '@/components/table/DataTable';
 
 const { Text } = Typography;
 const { Option } = Select;
 
-const WalletTable = ({ tableData = [], loading = false, walletType = 'all', title = 'Wallet Management' }) => {
+const WalletTable = ({ loading = false, walletType = 'all', title = 'Wallet Management' }) => {
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [currencyFilter, setCurrencyFilter] = useState('all');
   const [userTypeFilter, setUserTypeFilter] = useState('all');
 
-  const { data: walletData, isLoading } = useAllWallets({ userType: walletType });
+  const { data, isLoading, refetch } = useDataFetch(ENDPOINTS.WALLETS.ALL_WALLETS, {
+    params: { userType: walletType },
+  });
 
-  const data = isArray(walletData) ? walletData : [];
+  const walletData = data?.wallets || [];
 
   // Status configurations
   const statusConfig = {
@@ -278,7 +261,7 @@ const WalletTable = ({ tableData = [], loading = false, walletType = 'all', titl
 
   // Filter data based on walletType and other filters
   const filteredData = useMemo(() => {
-    let filtered = data;
+    let filtered = walletData;
 
     // Filter by wallet type
     if (walletType !== 'all') {
@@ -339,22 +322,22 @@ const WalletTable = ({ tableData = [], loading = false, walletType = 'all', titl
   const hasActiveFilters = search || statusFilter !== 'all' || currencyFilter !== 'all' || userTypeFilter !== 'all';
 
   return (
-    <Card
-      title={
-        <div className="flex items-center justify-between">
-          <Text strong className="text-lg text-gray-800">
-            {title}
-          </Text>
+    <div className="space-y-4">
+      <PageHeader
+        title="Wallet Management"
+        subtitle="Monitor user wallets, balances, transactions, and financial activities"
+        actions={
           <Space>
-            <Button icon={<ReloadOutlined />}>Refresh</Button>
-            <Button icon={<ExportOutlined />}>Export</Button>
+            <Button icon={<ReloadOutlined />} onClick={refetch} loading={loading}>
+              Refresh
+            </Button>
+            <Button type="primary" icon={<DownloadOutlined />}>
+              Export
+            </Button>
           </Space>
-        </div>
-      }
-      className="shadow-sm"
-      styles={{ body: { padding: 0 } }}
-    >
-      {/* Filters */}
+        }
+      />
+
       <div className="px-4 py-3 bg-gray-50 border-b border-gray-200">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3">
           <div className="lg:col-span-2">
@@ -399,23 +382,15 @@ const WalletTable = ({ tableData = [], loading = false, walletType = 'all', titl
       </div>
 
       {/* Table */}
-      <Table
+      <DataTable
         columns={columns}
-        dataSource={filteredData}
-        rowKey="_id"
+        tableData={filteredData}
         loading={isLoading}
         scroll={{ x: 1200 }}
-        pagination={{
-          total: filteredData.length,
-          pageSize: 10,
-          showSizeChanger: true,
-          showQuickJumper: true,
-          showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} wallets`,
-          style: { marginRight: 16, marginBottom: 16, marginTop: 16 },
-        }}
+        pagination={data?.pagination}
         size="middle"
       />
-    </Card>
+    </div>
   );
 };
 

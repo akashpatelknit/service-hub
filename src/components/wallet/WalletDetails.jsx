@@ -21,9 +21,9 @@ import {
   Tabs,
   Timeline,
   Badge,
+  Spin,
 } from 'antd';
 import {
-  WalletOutlined,
   UserOutlined,
   ShopOutlined,
   CrownOutlined,
@@ -33,100 +33,28 @@ import {
   LockOutlined,
   UnlockOutlined,
   EditOutlined,
-  HistoryOutlined,
   ExclamationCircleOutlined,
   CheckCircleOutlined,
   StopOutlined,
   TransactionOutlined,
 } from '@ant-design/icons';
+import { useParams } from 'react-router-dom';
+import { useDataFetch } from '@/hooks/useData';
+import { ENDPOINTS } from '@/apis/endpoints';
+import BackButton from '@/components/common/BackButton';
 
 const { Title, Text } = Typography;
 const { TabPane } = Tabs;
 
 const WalletDetails = ({ walletId = '1' }) => {
+  const params = useParams();
   const [loading, setLoading] = useState(false);
   const [editLimitsVisible, setEditLimitsVisible] = useState(false);
   const [adjustBalanceVisible, setAdjustBalanceVisible] = useState(false);
   const [form] = Form.useForm();
 
-  // Mock wallet data
-  const walletData = {
-    _id: '1',
-    userId: {
-      _id: 'user1',
-      firstName: 'John',
-      lastName: 'Doe',
-      email: 'john@example.com',
-      phoneNumber: '+1234567890',
-      profileImage: null,
-    },
-    userType: 'User',
-    balance: 15750.5,
-    frozenBalance: 1250.0,
-    currency: 'INR',
-    status: 'active',
-    settings: {
-      dailyLimit: 50000,
-      monthlyLimit: 500000,
-      autoFreeze: false,
-    },
-    spending: {
-      daily: { amount: 5500, date: '2025-08-10' },
-      monthly: { amount: 85000, month: 7, year: 2025 },
-    },
-    recentTransactions: ['tx1', 'tx2', 'tx3', 'tx4', 'tx5'],
-    createdAt: '2025-01-15T10:00:00Z',
-    updatedAt: '2025-08-10T15:30:00Z',
-  };
-
-  // Mock transaction data
-  const transactions = [
-    {
-      _id: 'tx1',
-      type: 'credit',
-      amount: 2500.0,
-      description: 'Payment received from booking #BK123',
-      status: 'completed',
-      createdAt: '2025-08-10T14:30:00Z',
-      balanceAfter: 15750.5,
-    },
-    {
-      _id: 'tx2',
-      type: 'debit',
-      amount: 500.0,
-      description: 'Service fee deduction',
-      status: 'completed',
-      createdAt: '2025-08-10T12:15:00Z',
-      balanceAfter: 13250.5,
-    },
-    {
-      _id: 'tx3',
-      type: 'debit',
-      amount: 1000.0,
-      description: 'Bank transfer to HDFC Bank',
-      status: 'pending',
-      createdAt: '2025-08-10T10:00:00Z',
-      balanceAfter: 13750.5,
-    },
-    {
-      _id: 'tx4',
-      type: 'credit',
-      amount: 5000.0,
-      description: 'Wallet top-up via UPI',
-      status: 'completed',
-      createdAt: '2025-08-09T16:45:00Z',
-      balanceAfter: 14750.5,
-    },
-    {
-      _id: 'tx5',
-      type: 'freeze',
-      amount: 1250.0,
-      description: 'Amount frozen due to dispute',
-      status: 'completed',
-      createdAt: '2025-08-09T11:20:00Z',
-      balanceAfter: 9750.5,
-    },
-  ];
+  const { data: walletData, isLoading } = useDataFetch(ENDPOINTS.WALLETS.WALLET_BY_ID(params.id));
+  console.log('walletdata', walletData);
 
   // User type configurations
   const userTypeConfig = {
@@ -141,6 +69,15 @@ const WalletDetails = ({ walletId = '1' }) => {
     frozen: { color: 'red', label: 'Frozen', icon: <StopOutlined /> },
   };
 
+  // Early return if loading or no data
+  if (isLoading || !walletData) {
+    return (
+      <div className="flex justify-center items-center h-96">
+        <Spin size="large" tip="Loading wallet details..." />
+      </div>
+    );
+  }
+
   const availableBalance = walletData.balance - walletData.frozenBalance;
   const dailyUsagePercentage = ((walletData.spending.daily.amount / walletData.settings.dailyLimit) * 100).toFixed(1);
   const monthlyUsagePercentage = (
@@ -150,40 +87,26 @@ const WalletDetails = ({ walletId = '1' }) => {
 
   const transactionColumns = [
     {
-      title: 'Type',
-      dataIndex: 'type',
-      key: 'type',
-      width: 100,
-      render: (type) => {
-        const config = {
-          credit: { color: 'green', icon: <ArrowDownOutlined />, label: 'Credit' },
-          debit: { color: 'red', icon: <ArrowUpOutlined />, label: 'Debit' },
-          freeze: { color: 'orange', icon: <LockOutlined />, label: 'Freeze' },
-          unfreeze: { color: 'blue', icon: <UnlockOutlined />, label: 'Unfreeze' },
-        };
-        return (
-          <Tag color={config[type]?.color} icon={config[type]?.icon}>
-            {config[type]?.label}
-          </Tag>
-        );
-      },
+      title: 'Transaction ID',
+      dataIndex: '_id',
+      key: '_id',
+      width: 180,
+      render: (id) => (
+        <Text code className="text-xs">
+          {id}
+        </Text>
+      ),
     },
     {
       title: 'Amount',
       dataIndex: 'amount',
       key: 'amount',
       width: 120,
-      render: (amount, record) => (
-        <Text strong className={record.type === 'credit' ? 'text-green-600' : 'text-red-600'}>
-          {record.type === 'credit' ? '+' : '-'}₹{amount.toLocaleString()}
+      render: (amount) => (
+        <Text strong className="text-green-600">
+          +₹{amount.toLocaleString()}
         </Text>
       ),
-    },
-    {
-      title: 'Description',
-      dataIndex: 'description',
-      key: 'description',
-      ellipsis: true,
     },
     {
       title: 'Status',
@@ -191,23 +114,16 @@ const WalletDetails = ({ walletId = '1' }) => {
       key: 'status',
       width: 100,
       render: (status) => (
-        <Tag color={status === 'completed' ? 'green' : status === 'pending' ? 'orange' : 'red'}>
+        <Tag color={status === 'success' ? 'green' : status === 'pending' ? 'orange' : 'red'}>
           {status.charAt(0).toUpperCase() + status.slice(1)}
         </Tag>
       ),
     },
     {
-      title: 'Balance After',
-      dataIndex: 'balanceAfter',
-      key: 'balanceAfter',
-      width: 130,
-      render: (balance) => <Text className="text-gray-600">₹{balance.toLocaleString()}</Text>,
-    },
-    {
       title: 'Date',
       dataIndex: 'createdAt',
       key: 'createdAt',
-      width: 120,
+      width: 180,
       render: (date) => (
         <div>
           <div className="text-sm">{new Date(date).toLocaleDateString()}</div>
@@ -236,6 +152,12 @@ const WalletDetails = ({ walletId = '1' }) => {
       onOk: () => {
         console.log('Freeze wallet:', walletId);
       },
+      styles: {
+        header: { padding: 16 },
+        body: { padding: 16 },
+      },
+
+      centered: true,
     });
   };
 
@@ -251,9 +173,14 @@ const WalletDetails = ({ walletId = '1' }) => {
     });
   };
 
+  // Get user display name and email
+  const userName = walletData.userId?.name || walletData.userId?.email?.split('@')[0] || 'Unknown User';
+  const userEmail = walletData.userId?.email || 'N/A';
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Header */}
+      <BackButton />
       <Card>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
@@ -261,13 +188,14 @@ const WalletDetails = ({ walletId = '1' }) => {
               size={64}
               icon={userTypeConfig[walletData.userType]?.icon}
               style={{ backgroundColor: userTypeConfig[walletData.userType]?.color }}
+              src={walletData?.userId?.selfieImage}
             />
             <div>
               <Title level={3} className="!mb-1">
-                {walletData.userId.firstName} {walletData.userId.lastName}
+                {userName}
               </Title>
               <Text type="secondary" className="text-lg">
-                {walletData.userId.email}
+                {userEmail}
               </Text>
               <div className="flex items-center gap-2 mt-2">
                 <Tag color={userTypeConfig[walletData.userType]?.color}>
@@ -332,7 +260,7 @@ const WalletDetails = ({ walletId = '1' }) => {
           <Card>
             <Statistic
               title="Recent Transactions"
-              value={walletData.recentTransactions.length}
+              value={walletData.recentTransactions?.length || 0}
               valueStyle={{ fontSize: '24px' }}
               suffix={<TransactionOutlined />}
             />
@@ -349,8 +277,8 @@ const WalletDetails = ({ walletId = '1' }) => {
               <Descriptions.Item label="Currency">
                 <Tag color="blue">{walletData.currency}</Tag>
               </Descriptions.Item>
-              <Descriptions.Item label="User ID">{walletData.userId._id}</Descriptions.Item>
-              <Descriptions.Item label="Phone">{walletData.userId.phoneNumber}</Descriptions.Item>
+              <Descriptions.Item label="User ID">{walletData.userId?._id || walletData.userId?.id}</Descriptions.Item>
+              <Descriptions.Item label="User Email">{userEmail}</Descriptions.Item>
               <Descriptions.Item label="Created">
                 {new Date(walletData.createdAt).toLocaleDateString()}
               </Descriptions.Item>
@@ -359,8 +287,8 @@ const WalletDetails = ({ walletId = '1' }) => {
               </Descriptions.Item>
               <Descriptions.Item label="Auto Freeze">
                 <Badge
-                  status={walletData.settings.autoFreeze ? 'success' : 'default'}
-                  text={walletData.settings.autoFreeze ? 'Enabled' : 'Disabled'}
+                  status={walletData.settings?.autoFreeze ? 'success' : 'default'}
+                  text={walletData.settings?.autoFreeze ? 'Enabled' : 'Disabled'}
                 />
               </Descriptions.Item>
               <Descriptions.Item label="Status">
@@ -379,10 +307,13 @@ const WalletDetails = ({ walletId = '1' }) => {
                   <Text>Daily Usage</Text>
                   <Text>{dailyUsagePercentage}%</Text>
                 </div>
-                <Progress percent={dailyUsagePercentage} status={dailyUsagePercentage > 80 ? 'exception' : 'normal'} />
+                <Progress
+                  percent={parseFloat(dailyUsagePercentage)}
+                  status={dailyUsagePercentage > 80 ? 'exception' : 'normal'}
+                />
                 <div className="flex justify-between text-sm text-gray-500 mt-1">
-                  <span>₹{walletData.spending.daily.amount.toLocaleString()}</span>
-                  <span>₹{walletData.settings.dailyLimit.toLocaleString()}</span>
+                  <span>₹{walletData.spending?.daily?.amount?.toLocaleString() || 0}</span>
+                  <span>₹{walletData.settings?.dailyLimit?.toLocaleString() || 0}</span>
                 </div>
               </div>
               <div>
@@ -391,12 +322,12 @@ const WalletDetails = ({ walletId = '1' }) => {
                   <Text>{monthlyUsagePercentage}%</Text>
                 </div>
                 <Progress
-                  percent={monthlyUsagePercentage}
+                  percent={parseFloat(monthlyUsagePercentage)}
                   status={monthlyUsagePercentage > 80 ? 'exception' : 'normal'}
                 />
                 <div className="flex justify-between text-sm text-gray-500 mt-1">
-                  <span>₹{walletData.spending.monthly.amount.toLocaleString()}</span>
-                  <span>₹{walletData.settings.monthlyLimit.toLocaleString()}</span>
+                  <span>₹{walletData.spending?.monthly?.amount?.toLocaleString() || 0}</span>
+                  <span>₹{walletData.settings?.monthlyLimit?.toLocaleString() || 0}</span>
                 </div>
               </div>
             </div>
@@ -410,7 +341,7 @@ const WalletDetails = ({ walletId = '1' }) => {
           <TabPane tab="Recent Transactions" key="transactions">
             <Table
               columns={transactionColumns}
-              dataSource={transactions}
+              dataSource={walletData.recentTransactions || []}
               rowKey="_id"
               pagination={{
                 pageSize: 10,
@@ -422,58 +353,21 @@ const WalletDetails = ({ walletId = '1' }) => {
           </TabPane>
           <TabPane tab="Activity Timeline" key="timeline">
             <Timeline
-              items={[
-                {
-                  color: 'green',
-                  children: (
-                    <div>
-                      <Text strong>Payment Received</Text>
-                      <div className="text-green-600">+₹2,500.00</div>
-                      <Text type="secondary">Aug 10, 2025 2:30 PM</Text>
+              items={(walletData.recentTransactions || []).map((transaction) => ({
+                color: transaction.status === 'success' ? 'green' : 'orange',
+                children: (
+                  <div>
+                    <Text strong>Transaction</Text>
+                    <div className={transaction.status === 'success' ? 'text-green-600' : 'text-orange-600'}>
+                      ₹{transaction.amount.toLocaleString()}
                     </div>
-                  ),
-                },
-                {
-                  color: 'red',
-                  children: (
-                    <div>
-                      <Text strong>Service Fee Deducted</Text>
-                      <div className="text-red-600">-₹500.00</div>
-                      <Text type="secondary">Aug 10, 2025 12:15 PM</Text>
-                    </div>
-                  ),
-                },
-                {
-                  color: 'orange',
-                  children: (
-                    <div>
-                      <Text strong>Bank Transfer Initiated</Text>
-                      <div className="text-orange-600">₹1,000.00 (Pending)</div>
-                      <Text type="secondary">Aug 10, 2025 10:00 AM</Text>
-                    </div>
-                  ),
-                },
-                {
-                  color: 'blue',
-                  children: (
-                    <div>
-                      <Text strong>Wallet Top-up</Text>
-                      <div className="text-green-600">+₹5,000.00</div>
-                      <Text type="secondary">Aug 9, 2025 4:45 PM</Text>
-                    </div>
-                  ),
-                },
-                {
-                  color: 'orange',
-                  children: (
-                    <div>
-                      <Text strong>Amount Frozen</Text>
-                      <div className="text-orange-600">₹1,250.00 frozen</div>
-                      <Text type="secondary">Aug 9, 2025 11:20 AM</Text>
-                    </div>
-                  ),
-                },
-              ]}
+                    <Text type="secondary">
+                      {new Date(transaction.createdAt).toLocaleDateString()}{' '}
+                      {new Date(transaction.createdAt).toLocaleTimeString()}
+                    </Text>
+                  </div>
+                ),
+              }))}
             />
           </TabPane>
         </Tabs>
@@ -486,15 +380,20 @@ const WalletDetails = ({ walletId = '1' }) => {
         onCancel={() => setEditLimitsVisible(false)}
         footer={null}
         width={500}
+        styles={{
+          header: { padding: 16 },
+          body: { padding: 16 },
+        }}
+        centered={true}
       >
         <Form
           form={form}
           layout="vertical"
           onFinish={handleEditLimits}
           initialValues={{
-            dailyLimit: walletData.settings.dailyLimit,
-            monthlyLimit: walletData.settings.monthlyLimit,
-            autoFreeze: walletData.settings.autoFreeze,
+            dailyLimit: walletData.settings?.dailyLimit,
+            monthlyLimit: walletData.settings?.monthlyLimit,
+            autoFreeze: walletData.settings?.autoFreeze,
           }}
         >
           <Form.Item
@@ -545,6 +444,11 @@ const WalletDetails = ({ walletId = '1' }) => {
         onCancel={() => setAdjustBalanceVisible(false)}
         footer={null}
         width={500}
+        styles={{
+          header: { padding: 16 },
+          body: { padding: 16 },
+        }}
+        centered={true}
       >
         <Alert
           message="Balance Adjustment"

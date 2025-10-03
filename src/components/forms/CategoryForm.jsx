@@ -1,10 +1,7 @@
 import { useEffect, useState, useCallback, useMemo } from 'react';
 import { Form, Input, Select, Switch, Button, Flex, message, Spin } from 'antd';
 import { SaveOutlined, ReloadOutlined } from '@ant-design/icons';
-
 import { useCreateCategory, useUpdateCategory } from '@/hooks/mutations/useCategoryMutation';
-import { AvatarUpload } from '@/components/AntdImageUploader';
-import ImageUploader from '@/components/common/ImageUploader';
 import SingleImageUploader from '@/components/common/time/SingleImageUploader';
 import { useMutate } from '@/hooks/useMutate';
 import { ENDPOINTS } from '@/apis/endpoints';

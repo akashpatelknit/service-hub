@@ -8,21 +8,22 @@ const DataTable = ({
   pagination = null,
   onPaginationChange = () => {},
   isScroll = true,
+  size = 'middle',
 }) => {
   const paginationConfig = pagination
     ? {
         current: pagination.currentPage,
-        total: pagination.totalBookings,
-        pageSize: pagination.limit,
+        total: pagination.total,
+        pageSize: pagination.limit || 10, // Add fallback
         showSizeChanger: true,
         showQuickJumper: true,
         showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`,
         pageSizeOptions: ['5', '10', '20', '50', '100'],
         onChange: (page, pageSize) => {
-          onPaginationChange({ page, pageSize });
+          onPaginationChange({ page, limit: pageSize }); // Change to 'limit'
         },
-        onShowSizeChange: (current, size) => {
-          onPaginationChange({ page: 1, pageSize: size }); // Reset to first page when changing page size
+        onShowSizeChange: (current, pageSize) => {
+          onPaginationChange({ page: 1, limit: pageSize }); // Change to 'limit'
         },
       }
     : {
@@ -45,11 +46,11 @@ const DataTable = ({
         columns={columns}
         dataSource={tableData}
         rowKey="_id"
-        size="middle"
         loading={loading}
         pagination={paginationConfig}
         scroll={isScroll && { x: 1400 }}
         bordered={true}
+        size={size}
       />
     </Card>
   );

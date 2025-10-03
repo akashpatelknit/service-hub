@@ -97,11 +97,10 @@ const LiveBookingOperations = () => {
       key: 'status',
       width: 130,
       render: (status) => (
-        <Badge
-          status="processing"
-          color={statusConfig[status].color}
-          text={<span className="text-[#252C58] font-medium text-xs ml-1">{status}</span>}
-        />
+        <div className="flex items-center gap-2">
+          <Badge status="processing" color={statusConfig[status]?.color} />
+          <span className="text-[#252C58] font-medium text-xs ml-1 capitalize">{status}</span>
+        </div>
       ),
     },
     {

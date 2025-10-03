@@ -1,6 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
-  Table,
   Button,
   Card,
   Input,
@@ -19,46 +18,38 @@ import {
   Progress,
 } from 'antd';
 import {
-  PlusOutlined,
   SearchOutlined,
   UserOutlined,
   TeamOutlined,
-  FilterOutlined,
-  ExportOutlined,
   EyeOutlined,
-  EditOutlined,
   CheckCircleOutlined,
   PhoneOutlined,
   MailOutlined,
   CalendarOutlined,
   DollarOutlined,
   SafetyOutlined,
-  EnvironmentOutlined,
   WifiOutlined,
   MoreOutlined,
+  ReloadOutlined,
 } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
 
-import DateRange from '../../../../../components/DateRange';
-import { useAllVendors } from '../../../../../hooks/queries/useVendorQueries';
-import { isArray } from 'lodash';
-import { useUpdateVendorInformation } from '../../../../../hooks/mutations/useVendorMutations';
 import Address from '@/components/common/Address';
+import DataTable from '@/components/table/DataTable';
+import { useDataFetch } from '@/hooks/useData';
+import { ENDPOINTS } from '@/apis/endpoints';
+import VendorStats from '@/components/stats/VendorStats';
+import VendorFilters from '@/components/filters/VendorFilters';
+import PageHeader from '@/components/common/PageHeader';
 
 dayjs.extend(relativeTime);
-const { Title, Text } = Typography;
-const { Search } = Input;
-const { Option } = Select;
+const { Text } = Typography;
 
 const VendorList = () => {
   const navigate = useNavigate();
-  const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState('all');
-  const [verificationFilter, setVerificationFilter] = useState('verified');
-  const [availabilityFilter, setAvailabilityFilter] = useState('all');
   const [dateRange, setDateRange] = useState([dayjs().subtract(100, 'day').startOf('day'), dayjs().endOf('day')]);
 
   const [filters, setFilters] = useState({
@@ -66,80 +57,57 @@ const VendorList = () => {
     limit: 10,
     sortBy: 'createdAt',
     sortOrder: 'desc',
-    orderStatus: 'all',
-    paymentStatus: 'all',
-    userType: 'all',
-    userId: '',
-    dateFrom: '',
-    dateTo: '',
+    dateFrom: dayjs().subtract(100, 'day').startOf('day').toISOString(),
+    dateTo: dayjs().endOf('day').toISOString(),
     search: '',
+    status: '',
+    verification: '',
   });
 
-  const { data, isLoading: loading } = useAllVendors();
-  const {} = useUpdateVendorInformation();
+  const {
+    data,
+    isLoading: loading,
+    refetch,
+  } = useDataFetch(ENDPOINTS.VENDORS.ALL_VENDORS, {
+    params: filters,
+  });
 
-  const vendors = isArray(data) ? data : [];
-
-  const filteredData = useMemo(() => {
-    let filtered = vendors;
-
-    // Search filter
-    if (search.length > 0) {
-      filtered = filtered.filter((item) => {
-        return (
-          item.firstName.toLowerCase().includes(search.toLowerCase()) ||
-          item.lastName.toLowerCase().includes(search.toLowerCase()) ||
-          item.email.toLowerCase().includes(search.toLowerCase()) ||
-          item.phoneNumber.toLowerCase().includes(search.toLowerCase()) ||
-          item.referralCode?.toLowerCase().includes(search.toLowerCase())
-        );
-      });
-    }
-
-    // Status filter
-    if (statusFilter !== 'all') {
-      filtered = filtered.filter((item) => {
-        if (statusFilter === 'blocked') return item.isBlocked;
-        if (statusFilter === 'active') return !item.isBlocked;
-        if (statusFilter === 'available') return item.isAvailable;
-        if (statusFilter === 'unavailable') return !item.isAvailable;
-        return true;
-      });
-    }
-
-    // Verification filter
-    if (verificationFilter !== 'all') {
-      filtered = filtered.filter((item) => {
-        if (verificationFilter === 'verified') return item.isVerified;
-        if (verificationFilter === 'kyc_verified') return item.isKYCVerified;
-        if (verificationFilter === 'email_verified') return item.isEmailVerified;
-        if (verificationFilter === 'mobile_verified') return item.isMobileVerified;
-        if (verificationFilter === 'pending') return !item.isVerified;
-        return true;
-      });
-    }
-
-    // Availability filter
-    if (availabilityFilter !== 'all') {
-      filtered = filtered.filter((item) => {
-        if (availabilityFilter === 'online') return item.isOnline;
-        if (availabilityFilter === 'offline') return !item.isOnline;
-        return true;
-      });
-    }
-
-    return filtered;
-  }, [search, vendors, statusFilter, verificationFilter, availabilityFilter]);
+  const vendors = data?.vendors || [];
 
   // Calculate statistics
   const stats = {
-    total: vendors.length,
-    active: vendors.filter((vendor) => !vendor.isBlocked).length,
-    blocked: vendors.filter((vendor) => vendor.isBlocked).length,
+    total: data?.statistics?.total,
+    active: data?.statistics?.active,
+    blocked: data?.statistics?.blocked,
     verified: vendors.filter((vendor) => vendor.isVerified).length,
-    kycVerified: vendors.filter((vendor) => vendor.isKYCVerified).length,
+    kycVerified: data?.statistics?.kycVerified,
     online: vendors.filter((vendor) => vendor.isOnline).length,
     available: vendors.filter((vendor) => vendor.isAvailable).length,
+  };
+
+  const handleFilterChange = (newFilters) => {
+    setFilters((prev) => ({
+      ...prev,
+      ...newFilters,
+    }));
+  };
+
+  const handleDateRangeChange = (dates) => {
+    setDateRange(dates);
+    setFilters((prev) => ({
+      ...prev,
+      dateFrom: dates && dates[0] ? dates[0].toISOString() : '',
+      dateTo: dates && dates[1] ? dates[1].toISOString() : '',
+      page: 1,
+    }));
+  };
+
+  const handlePaginationChange = ({ page, limit }) => {
+    setFilters((prev) => ({
+      ...prev,
+      page,
+      limit,
+    }));
   };
 
   const getVerificationStatus = (vendor) => {
@@ -183,17 +151,17 @@ const VendorList = () => {
       render: (_, record) => (
         <div className="flex items-center gap-3">
           <div className="relative">
-            <Avatar size={48} className="border-2 border-gray-200" icon={<UserOutlined />} src={record?.avatar}>
-              {record.firstName?.[0]}
-              {record.lastName?.[0]}
+            <Avatar size={48} className="border-2 border-gray-200" icon={<UserOutlined />} src={record?.selfieImage}>
+              {record?.firstName?.[0]}
+              {record?.lastName?.[0]}
             </Avatar>
-            {record.isVerified && (
+            {record?.isVerified && (
               <CheckCircleOutlined
                 className="absolute -bottom-1 -right-1 text-green-600 bg-white rounded-full"
                 style={{ fontSize: '16px' }}
               />
             )}
-            {record.isOnline && <Badge status="success" className="absolute -top-1 -right-1" title="Online" />}
+            {record?.isOnline && <Badge status="success" className="absolute -top-1 -right-1" title="Online" />}
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-1">
@@ -304,13 +272,8 @@ const VendorList = () => {
       width: 160,
       render: (_, record) => (
         <div className="space-y-2">
-          <div className="flex items-center gap-2">
-            <Tag color={record.isBlocked ? 'red' : 'green'} className="mb-1">
-              {record.isBlocked ? 'BLOCKED' : 'ACTIVE'}
-            </Tag>
-          </div>
-
-          <div className="flex items-center gap-2">
+          <div className="flex items-center">
+            <Tag color={record.isBlocked ? 'red' : 'green'}>{record.isBlocked ? 'BLOCKED' : 'ACTIVE'}</Tag>
             <Tag color={record.isAvailable ? 'green' : 'orange'} size="small">
               {record.isAvailable ? 'Available' : 'Unavailable'}
             </Tag>
@@ -320,10 +283,6 @@ const VendorList = () => {
             <WifiOutlined className={record.isOnline ? 'text-green-600' : 'text-gray-400'} size={12} />
             <Text className="text-xs">{record.isOnline ? 'Online' : 'Offline'}</Text>
           </div>
-
-          {record.lastSeen && (
-            <Text className="text-xs text-gray-500 block">Last: {dayjs(record.lastSeen).format('DD MMM, HH:mm')}</Text>
-          )}
         </div>
       ),
     },
@@ -338,42 +297,50 @@ const VendorList = () => {
       ),
     },
     {
-      title: 'Referral & Rewards',
-      key: 'referral',
-      width: 150,
-      render: (_, record) => (
+      title: 'Wallet',
+      key: 'wallet',
+      width: 180,
+      render: (_, { wallet }) => (
         <div className="space-y-2">
-          {record.referralReward > 0 && (
-            <div className="flex items-center gap-1">
-              <DollarOutlined className="text-green-600" size={12} />
-              <Text className="text-sm font-semibold">₹{record.referralReward}</Text>
+          <div className="flex justify-between items-center">
+            <span className="text-sm text-gray-600">Balance:</span>
+            <span className="font-semibold">
+              {wallet?.currency} {wallet?.balance?.toLocaleString()}
+            </span>
+          </div>
+
+          {wallet?.frozenBalance > 0 && (
+            <div className="flex justify-between items-center">
+              <span className="text-sm text-gray-600">Frozen:</span>
+              <span className="text-orange-600">
+                {wallet?.currency} {wallet?.frozenBalance?.toLocaleString()}
+              </span>
             </div>
           )}
 
-          {record.referredUsers && record.referredUsers.length > 0 && (
-            <Text className="text-xs text-blue-600 block">Referred: {record.referredUsers.length}</Text>
-          )}
-
-          {record.referredBy && <Text className="text-xs text-gray-600 block">Referred by someone</Text>}
-
-          {record.referralCode && (
-            <Text className="text-xs text-purple-600 font-mono block">Code: {record.referralCode}</Text>
-          )}
+          <div className="flex justify-between items-center">
+            <span className="text-sm text-gray-600">Status:</span>
+            <span
+              className={`text-xs px-2 py-1 rounded ${
+                wallet?.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
+              }`}
+            >
+              {wallet?.status}
+            </span>
+          </div>
         </div>
       ),
     },
     {
       title: 'Registration',
       key: 'registration',
-      width: 120,
+      width: 140,
       render: (_, record) => (
         <div className="space-y-1">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 whitespace-nowrap">
             <CalendarOutlined className="text-gray-500" size={12} />
             <Text className="text-sm">{dayjs(record.createdAt).format('DD MMM YYYY')}</Text>
           </div>
-          <Text className="text-xs text-gray-500 block">{dayjs(record.createdAt).fromNow()}</Text>
-
           {record.dob && (
             <Text className="text-xs text-gray-600 block">DOB: {dayjs(record.dob).format('DD/MM/YYYY')}</Text>
           )}
@@ -389,12 +356,7 @@ const VendorList = () => {
         <Space direction="vertical" size="small" className="w-full">
           <Space size="small">
             <Tooltip title="View Profile">
-              <Button
-                size="small"
-                icon={<EyeOutlined />}
-                onClick={() => navigate(`/vendor/${record._id}`)}
-                className="text-blue-600"
-              />
+              <Button size="small" icon={<EyeOutlined />} onClick={() => navigate(`/vendor/${record._id}`)} />
             </Tooltip>
             <Dropdown
               overlay={
@@ -402,13 +364,16 @@ const VendorList = () => {
                   <Menu.Item key="profile" onClick={() => navigate(`/vendor/${record?._id}`)}>
                     View Full Profile
                   </Menu.Item>
-                  <Menu.Item key="services">Manage Services</Menu.Item>
+                  {/* <Menu.Item key="services">Manage Services</Menu.Item> */}
                   <Menu.Item key="kyc">KYC Details</Menu.Item>
-                  <Menu.Item key="wallet">Wallet & Payments</Menu.Item>
-                  <Menu.Divider />
-                  <Menu.Item key="contact" className="text-blue-600">
-                    Contact Vendor
+                  <Menu.Item
+                    key="wallet"
+                    disabled={!record?.wallet?._id}
+                    onClick={() => navigate(`/wallets/${record?.wallet?._id}`)}
+                  >
+                    Wallet & Payments
                   </Menu.Item>
+                  <Menu.Divider />
                   {record.isBlocked ? (
                     <Menu.Item key="unblock" className="text-green-600">
                       Unblock Vendor
@@ -433,191 +398,34 @@ const VendorList = () => {
   return (
     <div className="w-full space-y-4 min-h-screen">
       {/* Header Section */}
-      <div className="flex justify-between items-start">
-        <div>
-          <Title level={2} className="!mb-1 !text-[#1976D2] flex items-center gap-3">
-            <TeamOutlined style={{ fontSize: '28px' }} />
-            Vendor Management
-          </Title>
-          <Text className="text-gray-600 text-base">
-            Manage service providers, verification status, and platform access
-          </Text>
-        </div>
-      </div>
-
-      {/* Statistics Cards */}
-      <Row gutter={[16, 16]}>
-        <Col xs={24} sm={12} lg={4}>
-          <Card className="hover:shadow-lg transition-shadow duration-300" style={{ borderRadius: '8px' }}>
-            <Statistic
-              title="Total Vendors"
-              value={stats.total}
-              prefix={<TeamOutlined className="text-blue-600" />}
-              valueStyle={{ color: '#1976D2' }}
-            />
-          </Card>
-        </Col>
-        <Col xs={24} sm={12} lg={4}>
-          <Card className="hover:shadow-lg transition-shadow duration-300" style={{ borderRadius: '8px' }}>
-            <Statistic
-              title="Active Vendors"
-              value={stats.active}
-              prefix={<CheckCircleOutlined className="text-green-600" />}
-              valueStyle={{ color: '#52c41a' }}
-            />
-          </Card>
-        </Col>
-        <Col xs={24} sm={12} lg={4}>
-          <Card className="hover:shadow-lg transition-shadow duration-300" style={{ borderRadius: '8px' }}>
-            <Statistic
-              title="Verified"
-              value={stats.verified}
-              prefix={<SafetyOutlined className="text-green-600" />}
-              valueStyle={{ color: '#52c41a' }}
-            />
-          </Card>
-        </Col>
-        <Col xs={24} sm={12} lg={4}>
-          <Card className="hover:shadow-lg transition-shadow duration-300" style={{ borderRadius: '8px' }}>
-            <Statistic
-              title="KYC Verified"
-              value={stats.kycVerified}
-              prefix={<SafetyOutlined className="text-purple-600" />}
-              valueStyle={{ color: '#722ed1' }}
-            />
-          </Card>
-        </Col>
-        <Col xs={24} sm={12} lg={4}>
-          <Card className="hover:shadow-lg transition-shadow duration-300" style={{ borderRadius: '8px' }}>
-            <Statistic
-              title="Online Now"
-              value={stats.online}
-              prefix={<WifiOutlined className="text-green-600" />}
-              valueStyle={{ color: '#52c41a' }}
-            />
-          </Card>
-        </Col>
-        <Col xs={24} sm={12} lg={4}>
-          <Card className="hover:shadow-lg transition-shadow duration-300" style={{ borderRadius: '8px' }}>
-            <Statistic
-              title="Available"
-              value={stats.available}
-              prefix={<CheckCircleOutlined className="text-blue-600" />}
-              valueStyle={{ color: '#1976D2' }}
-            />
-          </Card>
-        </Col>
-      </Row>
-
-      {/* Filters and Search */}
-      <Card className="mb-4" style={{ borderRadius: '8px' }}>
-        <Row gutter={[16, 16]} align="middle">
-          <Col xs={24} sm={12} md={8} lg={6}>
-            <Search
-              placeholder="Search vendors..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              prefix={<SearchOutlined />}
-              allowClear
-            />
-          </Col>
-          <Col xs={12} sm={6} md={4} lg={3}>
-            <Select placeholder="Status" style={{ width: '100%' }} value={statusFilter} onChange={setStatusFilter}>
-              <Option value="all">All Status</Option>
-              <Option value="active">Active</Option>
-              <Option value="blocked">Blocked</Option>
-              <Option value="available">Available</Option>
-              <Option value="unavailable">Unavailable</Option>
-            </Select>
-          </Col>
-          <Col xs={12} sm={6} md={4} lg={3}>
-            <Select
-              placeholder="Verification"
-              style={{ width: '100%' }}
-              value={verificationFilter}
-              onChange={setVerificationFilter}
-            >
-              <Option value="all">All Verification</Option>
-              <Option value="verified">Verified</Option>
-              <Option value="kyc_verified">KYC Verified</Option>
-              <Option value="email_verified">Email Verified</Option>
-              <Option value="mobile_verified">Mobile Verified</Option>
-              <Option value="pending">Pending</Option>
-            </Select>
-          </Col>
-          <Col xs={12} sm={6} md={4} lg={3}>
-            <Select
-              placeholder="Availability"
-              style={{ width: '100%' }}
-              value={availabilityFilter}
-              onChange={setAvailabilityFilter}
-            >
-              <Option value="all">All Availability</Option>
-              <Option value="online">Online</Option>
-              <Option value="offline">Offline</Option>
-            </Select>
-          </Col>
-          <Col xs={24} sm={12} md={8} lg={6}>
-            <DateRange dateRange={dateRange} setDateRange={setDateRange} />
-          </Col>
-        </Row>
-      </Card>
-
-      {/* Vendors Table */}
-      <Card
-        title={
-          <div className="flex items-center justify-between">
-            <span className="text-[#1976D2] text-[16px] font-semibold">Vendor List</span>
-            <Space>
-              <Badge count={filteredData.length} showZero color="#1976D2" />
-              <Text className="text-sm text-gray-500">{loading ? 'Loading...' : 'Vendors loaded'}</Text>
-            </Space>
-          </div>
+      <PageHeader
+        title=" Vendor Management"
+        subtitle="Manage service providers, verification status, and platform access"
+        actions={
+          <Space>
+            <Button icon={<ReloadOutlined />} onClick={refetch} loading={loading}>
+              Refresh
+            </Button>
+          </Space>
         }
-        className="hover:shadow-lg transition-shadow duration-300"
-        style={{
-          borderRadius: '12px',
-          border: '1px solid #e0e0e0',
-          overflow: 'hidden',
-        }}
-        styles={{
-          body: { padding: 0 },
-          header: { padding: '16px', borderBottom: '1px solid #f0f0f0' },
-        }}
-      >
-        <Table
-          columns={vendorColumns}
-          dataSource={filteredData}
-          rowKey="_id"
-          loading={loading}
-          size="middle"
-          pagination={{
-            showSizeChanger: true,
-            showQuickJumper: true,
-            showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} vendors`,
-            pageSize: 10,
-            pageSizeOptions: ['10', '20', '50', '100'],
-          }}
-          scroll={{ x: 1600 }}
-          className="homekrew-vendor-table"
-          rowClassName={(record) =>
-            `hover:bg-blue-50 transition-colors duration-200 ${
-              record.isBlocked ? 'bg-red-50' : record.isVerified ? 'bg-green-50' : ''
-            }`
-          }
-        />
-      </Card>
+      />
 
-      {/* Quick Actions Panel */}
-      {/* <Card className="fixed bottom-4 right-4 shadow-lg z-50" style={{ borderRadius: '8px' }}>
-        <Space>
-          <Button size="small" type="primary">
-            Bulk Actions
-          </Button>
-          <Button size="small">Export Selected</Button>
-          <Button size="small">Send Notification</Button>
-        </Space>
-      </Card> */}
+      <VendorStats stats={stats} />
+
+      <VendorFilters
+        filters={filters}
+        onFilterChange={handleFilterChange}
+        dateRange={dateRange}
+        onDateRangeChange={handleDateRangeChange}
+      />
+
+      <DataTable
+        columns={vendorColumns}
+        tableData={vendors}
+        loading={loading}
+        pagination={data?.pagination}
+        onPaginationChange={handlePaginationChange}
+      />
     </div>
   );
 };

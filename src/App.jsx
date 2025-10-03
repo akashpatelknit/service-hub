@@ -15,7 +15,6 @@ import { Notification } from './pages/Notification';
 import RouteChangeHandler from './lib/RouteChangeHandler';
 import User from './pages/User';
 
-import { Setting } from './pages/Setting';
 import Transactions from './pages/Transactions';
 import { Orders } from './pages/Order';
 import ServiceBookingTable from './features/Dashboard/Orders/modules/ServiceBooking';
@@ -45,6 +44,7 @@ import AddOns from '@/pages/AddOns';
 import ServiceTemplates from '@/pages/ServiceTemplates';
 import Service from '@/pages/Service';
 import SubCategory from '@/pages/SubCategory';
+import Setting from '@/pages/Setting';
 
 const App = () => {
   return (
@@ -110,7 +110,7 @@ const App = () => {
             <Route path="/transactions/analytics" element={<Transactions />} />
             {/* // Financial Management Routes - WALLET MANAGEMENT */}
             <Route path="/wallets" element={<WalletTable walletType="all" />} />,
-            <Route path="/wallets/users" element={<WalletTable walletType="User" />} />,
+            {/* <Route path="/wallets/users" element={<WalletTable walletType="User" />} />, */}
             <Route path="/wallets/vendors" element={<WalletTable walletType="Vendor" />} />,
             <Route path="/wallets/admins" element={<WalletTable walletType="Admin" />} />,
             <Route path="/wallets/frozen" element={<WalletTable walletType="frozen" />} />,

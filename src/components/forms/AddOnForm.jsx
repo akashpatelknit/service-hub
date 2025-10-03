@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Form,
   Input,
@@ -87,8 +87,7 @@ const AddOnForm = ({
   }, [initialValues, mode, form]);
 
   // Watch form values for preview and slug generation
-  const handleValuesChange = (changedValues, allValues) => {
-    // Auto-generate slug when name changes
+  const handleValuesChange = (changedValues) => {
     if (changedValues.name) {
       const generatedSlug = changedValues.name
         .toLowerCase()

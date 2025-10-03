@@ -211,12 +211,12 @@ export const navigationItems = [
       //   to: '/wallets',
       //   icon: 'WalletOutlined',
       // },
-      {
-        key: 'user-wallets',
-        label: 'User Wallets',
-        to: '/wallets/users',
-        icon: 'UserOutlined',
-      },
+      // {
+      //   key: 'user-wallets',
+      //   label: 'User Wallets',
+      //   to: '/wallets/users',
+      //   icon: 'UserOutlined',
+      // },
       {
         key: 'vendor-wallets',
         label: 'Vendor Wallets',
@@ -313,70 +313,70 @@ export const navigationItems = [
   },
 
   // Communications
-  {
-    key: 'communications',
-    label: 'Communications',
-    icon: 'BellOutlined',
-    children: [
-      {
-        key: 'notifications',
-        label: 'All Notifications',
-        to: '/notifications',
-        icon: 'BellOutlined',
-      },
-      {
-        key: 'send-notification',
-        label: 'Send Notification',
-        to: '/notifications/send',
-        icon: 'MessageOutlined',
-      },
-      {
-        key: 'message-templates',
-        label: 'Templates',
-        to: '/notifications/templates',
-        icon: 'FileTextOutlined',
-      },
-    ],
-  },
+  // {
+  //   key: 'communications',
+  //   label: 'Communications',
+  //   icon: 'BellOutlined',
+  //   children: [
+  //     {
+  //       key: 'notifications',
+  //       label: 'All Notifications',
+  //       to: '/notifications',
+  //       icon: 'BellOutlined',
+  //     },
+  //     {
+  //       key: 'send-notification',
+  //       label: 'Send Notification',
+  //       to: '/notifications/send',
+  //       icon: 'MessageOutlined',
+  //     },
+  //     {
+  //       key: 'message-templates',
+  //       label: 'Templates',
+  //       to: '/notifications/templates',
+  //       icon: 'FileTextOutlined',
+  //     },
+  //   ],
+  // },
 
   // Analytics & Reports
-  {
-    key: 'analytics',
-    label: 'Analytics',
-    icon: 'BarChartOutlined',
-    children: [
-      {
-        key: 'business-overview',
-        label: 'Business Overview',
-        to: '/analytics/overview',
-        icon: 'BarChartOutlined',
-      },
-      {
-        key: 'revenue-analytics',
-        label: 'Revenue Analytics',
-        to: '/transactions/analytics',
-        icon: 'LineChartOutlined',
-      },
-      {
-        key: 'vendor-analytics',
-        label: 'Vendor Performance',
-        to: '/analytics/vendors',
-        icon: 'ShopOutlined',
-      },
-      {
-        key: 'user-analytics',
-        label: 'User Insights',
-        to: '/analytics/users',
-        icon: 'UserOutlined',
-      },
-      {
-        key: 'financial-reports',
-        label: 'Financial Reports',
-        to: '/analytics/financial',
-        icon: 'DollarOutlined',
-      },
-    ],
-  },
+  // {
+  //   key: 'analytics',
+  //   label: 'Analytics',
+  //   icon: 'BarChartOutlined',
+  //   children: [
+  //     {
+  //       key: 'business-overview',
+  //       label: 'Business Overview',
+  //       to: '/analytics/overview',
+  //       icon: 'BarChartOutlined',
+  //     },
+  //     {
+  //       key: 'revenue-analytics',
+  //       label: 'Revenue Analytics',
+  //       to: '/transactions/analytics',
+  //       icon: 'LineChartOutlined',
+  //     },
+  //     {
+  //       key: 'vendor-analytics',
+  //       label: 'Vendor Performance',
+  //       to: '/analytics/vendors',
+  //       icon: 'ShopOutlined',
+  //     },
+  //     {
+  //       key: 'user-analytics',
+  //       label: 'User Insights',
+  //       to: '/analytics/users',
+  //       icon: 'UserOutlined',
+  //     },
+  //     {
+  //       key: 'financial-reports',
+  //       label: 'Financial Reports',
+  //       to: '/analytics/financial',
+  //       icon: 'DollarOutlined',
+  //     },
+  //   ],
+  // },
   {
     key: 'banner',
     label: 'Banner',
@@ -395,12 +395,12 @@ export const navigationItems = [
         to: '/membership/user',
         icon: 'UserOutlined',
       },
-      {
-        key: 'vendor-membership',
-        label: 'Vendor Membership',
-        to: '/membership/vendor',
-        icon: 'ShoppingCartOutlined',
-      },
+      // {
+      //   key: 'vendor-membership',
+      //   label: 'Vendor Membership',
+      //   to: '/membership/vendor',
+      //   icon: 'ShoppingCartOutlined',
+      // },
       {
         key: 'plans',
         label: 'Membership Plans',
@@ -415,25 +415,26 @@ export const navigationItems = [
     key: 'settings',
     label: 'Settings',
     icon: 'SettingOutlined',
-    children: [
-      {
-        key: 'general-settings',
-        label: 'General',
-        to: '/settings/general',
-        icon: 'SettingOutlined',
-      },
-      {
-        key: 'payment-settings',
-        label: 'Payments',
-        to: '/settings/payments',
-        icon: 'CreditCardOutlined',
-      },
-      {
-        key: 'app-settings',
-        label: 'App Configuration',
-        to: '/settings/app',
-        icon: 'AppstoreOutlined',
-      },
-    ],
+    to: '/settings',
+    // children: [
+    //   {
+    //     key: 'general-settings',
+    //     label: 'General',
+    //     to: '/settings/general',
+    //     icon: 'SettingOutlined',
+    //   },
+    //   {
+    //     key: 'payment-settings',
+    //     label: 'Payments',
+    //     to: '/settings/payments',
+    //     icon: 'CreditCardOutlined',
+    //   },
+    //   {
+    //     key: 'app-settings',
+    //     label: 'App Configuration',
+    //     to: '/settings/app',
+    //     icon: 'AppstoreOutlined',
+    //   },
+    // ],
   },
 ];

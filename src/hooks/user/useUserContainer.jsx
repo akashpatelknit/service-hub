@@ -315,7 +315,7 @@ const useUserContainer = () => {
           <Tooltip title="View Profile">
             <Button icon={<EyeOutlined />} size="small" type="text" onClick={() => navigate(`/users/${record._id}`)} />
           </Tooltip>
-          <Tooltip title="Edit User">
+          {/* <Tooltip title="Edit User">
             <Button
               icon={<EditOutlined />}
               size="small"
@@ -325,7 +325,7 @@ const useUserContainer = () => {
                 toggleModal();
               }}
             />
-          </Tooltip>
+          </Tooltip> */}
           {/* <Tooltip title="Send Notification">
             <Button
               icon={<BellOutlined />}
