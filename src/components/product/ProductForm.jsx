@@ -60,7 +60,6 @@ const ProductAddForm = ({ productDetails, type = 'add', onSubmit }) => {
 
       const res = await handleSubmit(formData);
       onSubmit();
-      // form.resetFields();
       setKeywords([]);
       setFileList([]);
     });
@@ -282,8 +281,15 @@ const ProductAddForm = ({ productDetails, type = 'add', onSubmit }) => {
               </Form.Item>
 
               <div className="grid grid-cols-2 gap-4">
-                <Form.Item name="discountPrice" label="Discount Price" className="mb-0">
-                  <InputNumber className="w-full" min={0} precision={2} placeholder="0.00" addonBefore="$" />
+                <Form.Item name="discountPrice" label="Price After Discount" className="mb-0">
+                  <InputNumber
+                    className="w-full"
+                    min={0}
+                    precision={2}
+                    placeholder="0.00"
+                    addonBefore="$"
+                    disabled={true}
+                  />
                 </Form.Item>
 
                 <Form.Item name="discountPercentage" label="Discount %" className="mb-0">
@@ -419,6 +425,18 @@ const ProductAddForm = ({ productDetails, type = 'add', onSubmit }) => {
       layout="vertical"
       form={form}
       onFinish={onFinish}
+      onValuesChange={(changedValues, allValues) => {
+        const { price, discountPercentage } = allValues;
+
+        if (price && discountPercentage >= 0) {
+          const discounted = price - (price * discountPercentage) / 100;
+          form.setFieldsValue({
+            discountPrice: Number(discounted.toFixed(2)),
+          });
+        } else {
+          form.setFieldsValue({ discountPrice: 0 });
+        }
+      }}
       initialValues={{
         isActive: false,
         status: 'inStock',

@@ -1,13 +1,11 @@
 import useModalHandler from '@/hooks/useModal';
-import { Switch, Avatar, Button, message, Space, Tag, Tooltip, Typography, Dropdown, Menu } from 'antd';
+import { Switch, Avatar, Button, message, Space, Tag, Tooltip, Typography, Dropdown, Menu, Badge } from 'antd';
 import {
   EditOutlined,
   EyeOutlined,
   PlusOutlined,
   SettingOutlined,
   MoreOutlined,
-  ClockCircleOutlined,
-  DollarOutlined,
   CheckCircleOutlined,
   CloseCircleOutlined,
   StarOutlined,
@@ -37,6 +35,17 @@ const useServiceTemplateContainer = (refetch) => {
     },
   });
 
+  const { mutate: deleteService } = useMutate('DELETE', {
+    invalidateKeys: ['service-templates'],
+    onSuccess: () => {
+      message.success('Service deleted successfully');
+      refetch();
+    },
+    onError: (error) => {
+      message.error(error.message || 'Failed to deleted Service');
+    },
+  });
+
   const columns = [
     {
       title: 'Service Details',
@@ -46,24 +55,36 @@ const useServiceTemplateContainer = (refetch) => {
       render: (_, record) => (
         <div className="py-2">
           <div className="flex items-start gap-3">
-            <Avatar
-              size={45}
-              icon={<SettingOutlined />}
-              src={record?.primaryImage?.url}
-              style={{ backgroundColor: '#1890ff', flexShrink: 0 }}
-              shape="square"
-            />
+            <div className="relative">
+              <Avatar
+                size={45}
+                icon={<SettingOutlined />}
+                src={record?.primaryImage?.url}
+                style={{ backgroundColor: '#1890ff', flexShrink: 0 }}
+                shape="square"
+              />
+              {record.isFeatured && (
+                <Badge status="success" className="absolute -top-1 -right-1" title="Featured Category" />
+              )}
+            </div>
             <div className="flex-1 min-w-0">
-              <Text
-                className="text-[#1976D2] font-semibold cursor-pointer hover:underline block mb-1"
-                onClick={() => navigate(`/services-template/${record._id}`)}
-              >
-                {record.title}
-              </Text>
+              <div className="flex items-center gap-2">
+                <Text
+                  className="text-[#1976D2] font-semibold cursor-pointer hover:underline block mb-1"
+                  onClick={() => navigate(`/services-template/${record._id}`)}
+                >
+                  {record.title}
+                </Text>
+                {record.isFeatured && (
+                  <Tag color="gold" className="text-xs">
+                    Featured
+                  </Tag>
+                )}
+              </div>
               <div className="mb-2">
                 <CategoryTagList record={record} />
               </div>
-              {record.tags && record.tags.length > 0 && (
+              {/* {record.tags && record.tags.length > 0 && (
                 <div className="flex flex-wrap gap-1">
                   {record.tags.slice(0, 2).map((tag, i) => (
                     <Tag key={i} color="purple" size="small">
@@ -78,7 +99,7 @@ const useServiceTemplateContainer = (refetch) => {
                     </Tooltip>
                   )}
                 </div>
-              )}
+              )} */}
             </div>
           </div>
         </div>
@@ -90,7 +111,6 @@ const useServiceTemplateContainer = (refetch) => {
       width: 120,
       render: (_, record) => (
         <div>
-          <DollarOutlined className="text-green-500 mb-1" style={{ fontSize: '18px' }} />
           <div className="text-lg font-bold text-green-600">
             ₹{record.pricingGuidelines?.basePrice?.toLocaleString() || 0}
           </div>
@@ -99,25 +119,25 @@ const useServiceTemplateContainer = (refetch) => {
       ),
       sorter: (a, b) => (a.pricingGuidelines?.basePrice || 0) - (b.pricingGuidelines?.basePrice || 0),
     },
-    {
-      title: 'Duration',
-      key: 'duration',
-      width: 140,
-      render: (_, record) => {
-        const duration = record.estimatedDuration;
-        const hasValidDuration = duration?.min && duration?.max;
+    // {
+    //   title: 'Duration',
+    //   key: 'duration',
+    //   width: 140,
+    //   render: (_, record) => {
+    //     const duration = record.estimatedDuration;
+    //     const hasValidDuration = duration?.min && duration?.max;
 
-        return (
-          <div className="text-left">
-            <ClockCircleOutlined className="text-blue-500 mb-1" style={{ fontSize: '18px' }} />
-            <div className="text-sm font-semibold text-gray-700">
-              {hasValidDuration ? `${duration.min}-${duration.max}` : '--'}
-            </div>
-            <Text className="text-xs text-gray-500">{hasValidDuration ? duration.unit : 'Not set'}</Text>
-          </div>
-        );
-      },
-    },
+    //     return (
+    //       <div className="text-left">
+    //         <ClockCircleOutlined className="text-blue-500 mb-1" style={{ fontSize: '18px' }} />
+    //         <div className="text-sm font-semibold text-gray-700">
+    //           {hasValidDuration ? `${duration.min}-${duration.max}` : '--'}
+    //         </div>
+    //         <Text className="text-xs text-gray-500">{hasValidDuration ? duration.unit : 'Not set'}</Text>
+    //       </div>
+    //     );
+    //   },
+    // },
     {
       title: 'Supported Brands',
       key: 'brands',
@@ -187,6 +207,16 @@ const useServiceTemplateContainer = (refetch) => {
         />
       ),
     },
+    {
+      title: 'Addons',
+      key: 'status',
+      width: 120,
+      render: (_, record) => (
+        <div className="text-center">
+          <Tag className="text-sm">{record.serviceAddOns?.length || 0} Addons</Tag>
+        </div>
+      ),
+    },
 
     {
       title: 'Created',
@@ -254,8 +284,29 @@ const useServiceTemplateContainer = (refetch) => {
                 >
                   AddOns
                 </Menu.Item>
+                <Menu.Item
+                  key="analytics"
+                  icon={<StarOutlined />}
+                  onClick={() => {
+                    updateStatus({
+                      endpoint: ENDPOINTS.SERVICE_TEMPLATES.UPDATE_TEMPLATE(record._id),
+                      data: { isFeatured: !record.isFeatured },
+                    });
+                  }}
+                >
+                  {record.isFeatured ? 'Unmark' : 'Mark'} as Featured
+                </Menu.Item>
                 <Menu.Divider />
-                <Menu.Item key="delete" danger icon={<CloseCircleOutlined />}>
+                <Menu.Item
+                  key="delete"
+                  danger
+                  icon={<CloseCircleOutlined />}
+                  onClick={() => {
+                    deleteService({
+                      endpoint: ENDPOINTS.SERVICE_TEMPLATES.DELETE_TEMPLATE(record._id),
+                    });
+                  }}
+                >
                   Delete
                 </Menu.Item>
               </Menu>

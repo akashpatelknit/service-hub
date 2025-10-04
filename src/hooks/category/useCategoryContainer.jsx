@@ -132,9 +132,9 @@ const useCategoryContainer = (refetch) => {
     {
       title: 'Category',
       key: 'category',
-      width: 350,
+      width: 450,
       render: (_, record) => (
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 max-w-3xl">
           <div className="relative">
             <Avatar
               src={record.image}
@@ -161,9 +161,7 @@ const useCategoryContainer = (refetch) => {
                 </Tag>
               )}
             </div>
-            <Text className="text-gray-600 text-sm block truncate">
-              {record.description || 'No description available'}
-            </Text>
+            <Text className="text-gray-600 text-sm block">{record.description || 'No description available'}</Text>
             <div className="flex items-center gap-2 mt-1">
               <Text className="text-xs text-gray-500">Slug: {record.slug}</Text>
             </div>
@@ -189,7 +187,7 @@ const useCategoryContainer = (refetch) => {
       title: 'Status',
       dataIndex: 'isActive',
       key: 'isActive',
-      width: 120,
+      width: 150,
       render: (value, record) => (
         <Switch
           checked={value}
@@ -206,7 +204,7 @@ const useCategoryContainer = (refetch) => {
     {
       title: 'Actions',
       key: 'actions',
-      width: 120,
+      width: 150,
       render: (_, record) => (
         <Space direction="vertical" size="small" className="w-full">
           <Space size="small">

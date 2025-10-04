@@ -43,9 +43,7 @@ const CategoryContainer = ({ type }) => {
       />
 
       <CategoryStats stats={stats} />
-
       <DataTable tableData={categories} columns={columns} loading={loading} isScroll={false} />
-
       <Drawer
         title={selectedCategory ? 'Edit Category' : 'Create New Category'}
         open={isOpen}

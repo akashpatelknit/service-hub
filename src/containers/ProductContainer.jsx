@@ -7,22 +7,32 @@ import { useDataFetch } from '@/hooks/useData';
 import { Button, Drawer } from 'antd';
 
 import { FilterOutlined, PlusOutlined } from '@ant-design/icons';
+import { useState } from 'react';
+import { ENDPOINTS } from '@/apis/endpoints';
 
 const ProductContainer = () => {
-  const { columns, isOpen, toggleModal, selectedProduct, setSelectedProduct } = useProductContainer();
-  const { data, isLoading, refetch } = useDataFetch('/products', {
-    invalidateKey: 'products',
+  const [filters, setFilters] = useState({
+    page: 1,
+    limit: 10,
+    sortBy: 'createdAt',
+    sortOrder: 'desc',
   });
 
+  const { data, isLoading, refetch } = useDataFetch(ENDPOINTS.PRODUCTS.ALL_PRODUCTS, {
+    invalidateKey: 'products',
+    params: filters,
+  });
+  const { columns, isOpen, toggleModal, selectedProduct, setSelectedProduct } = useProductContainer(refetch);
   const tableData = data?.products || [];
 
-  const stats = {
-    activeProducts: data?.activeProducts || 0,
-    lowStockProducts: data?.lowStockProducts || 0,
-    totalSales: data?.totalSales || 0,
-    totalProducts: data?.totalProducts || 0,
-    totalPages: data?.totalPages || 0,
-    currentPage: data?.currentPage || 0,
+  const stats = data?.statistics;
+
+  const handlePaginationChange = ({ page, limit }) => {
+    setFilters((prev) => ({
+      ...prev,
+      page,
+      limit,
+    }));
   };
 
   return (
@@ -32,15 +42,21 @@ const ProductContainer = () => {
         subtitle="Manage your product listings"
         actions={
           <div className="space-x-2">
+            <Button icon={<FilterOutlined />}>Filter</Button>
             <Button type="primary" onClick={toggleModal}>
               <PlusOutlined /> Add Product
             </Button>
-            <Button icon={<FilterOutlined />}>Filter</Button>
           </div>
         }
       />
       <ProductStats stats={stats} />
-      <DataTable tableData={tableData} columns={columns} loading={isLoading} />
+      <DataTable
+        tableData={tableData}
+        columns={columns}
+        loading={isLoading}
+        pagination={data?.pagination}
+        onPaginationChange={handlePaginationChange}
+      />
 
       <Drawer
         title="Create New Product"

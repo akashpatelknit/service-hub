@@ -1,5 +1,5 @@
 import useModalHandler from '@/hooks/useModal';
-import { Button, Space, Typography, Avatar, Tag, Tooltip, Dropdown, Menu, Image, Switch } from 'antd';
+import { Button, Space, Typography, Avatar, Tag, Tooltip, Dropdown, Menu, Image, Switch, message, Badge } from 'antd';
 
 import {
   EditOutlined,
@@ -8,21 +8,31 @@ import {
   InboxOutlined,
   BarChartOutlined,
   EyeInvisibleOutlined,
-  SendOutlined,
   CopyOutlined,
   MoreOutlined,
 } from '@ant-design/icons';
 import DeleteWithConfirmation from '@/components/DeleteWithConfirmation';
 import { useState } from 'react';
 import { useMutate } from '@/hooks/useMutate';
+import { ENDPOINTS } from '@/apis/endpoints';
 
 const { Text } = Typography;
 
-const useProductContainer = () => {
+const useProductContainer = (refetch) => {
   const [isOpen, toggleModal] = useModalHandler();
   const [selectedProduct, setSelectedProduct] = useState(null);
   const { mutate } = useMutate('DELETE', {
     invalidateKeys: 'products',
+  });
+  const { mutate: update } = useMutate('PUT', {
+    invalidateKeys: 'products',
+    onSuccess: () => {
+      message.success('Products updated successfully');
+      refetch();
+    },
+    onError: (error) => {
+      message.error(error.message || 'Failed to updated products');
+    },
   });
   const getStatusColor = (status) => {
     const colors = {
@@ -53,7 +63,7 @@ const useProductContainer = () => {
     {
       title: 'Product',
       key: 'product',
-      width: 250,
+      width: 300,
       fixed: 'left',
       render: (_, record) => (
         <div className="flex items-center gap-3">
@@ -70,14 +80,24 @@ const useProductContainer = () => {
             ) : (
               <Avatar size={48} shape="square" className="border border-gray-200" icon={<InboxOutlined />} />
             )}
+            {record.isFeatured && (
+              <Badge status="success" className="absolute -top-1 -right-1" title="Featured Product" />
+            )}
           </div>
           <div className="flex-1 min-w-0">
-            <Text
-              className="text-[#1976D2] font-medium cursor-pointer hover:underline block truncate"
-              onClick={() => navigate(`/products/${record._id}`)}
-            >
-              {record.name}
-            </Text>
+            <div className="flex items-center gap-2">
+              <Text
+                className="text-[#1976D2] font-medium cursor-pointer hover:underline block truncate"
+                onClick={() => navigate(`/products/${record._id}`)}
+              >
+                {record.name}
+              </Text>
+              {record.isFeatured && (
+                <Tag color="gold" className="text-xs">
+                  Featured
+                </Tag>
+              )}
+            </div>
             <Text className="text-xs text-gray-500">SKU: {record.sku}</Text>
           </div>
         </div>
@@ -210,48 +230,27 @@ const useProductContainer = () => {
         </Tag>
       ),
     },
-
-    // Visibility
-    {
-      title: 'Visibility',
-      key: 'visibility',
-      width: 90,
-      render: (_, record) => (
-        <div className="flex items-center justify-center">
-          {record.visibility === 'public' ? (
-            <EyeOutlined className="text-blue-600" />
-          ) : (
-            <EyeInvisibleOutlined className="text-gray-600" />
-          )}
-        </div>
-      ),
-    },
-
-    // Active Status
     {
       title: 'Active',
       key: 'active',
       width: 80,
       render: (_, record) => (
         <div className="flex justify-center">
-          <Switch size="small" checked={record.isActive} />
+          <Switch
+            checked={record.isActive}
+            onClick={(checked) => {
+              record.isActive = checked;
+              update({
+                endpoint: ENDPOINTS.PRODUCTS.PRODUCT_BY_ID(record._id),
+                data: { isActive: checked },
+              });
+            }}
+            checkedChildren="ON"
+            unCheckedChildren="OFF"
+          />
         </div>
       ),
     },
-
-    // Inventory Count
-    {
-      title: 'Inventory',
-      key: 'inventory',
-      width: 90,
-      render: (_, record) => (
-        <div className="text-center">
-          {record.inventoryCount && <Text className="text-sm">{record.inventoryCount}</Text>}
-        </div>
-      ),
-    },
-
-    // Quick Actions
     {
       title: 'Quick Actions',
       key: 'quickActions',
@@ -296,14 +295,30 @@ const useProductContainer = () => {
         <Dropdown
           overlay={
             <Menu>
-              <Menu.Item key="duplicate" icon={<CopyOutlined />}>
-                Duplicate
+              <Menu.Item
+                key="edit"
+                icon={<EditOutlined />}
+                onClick={() => {
+                  setSelectedProduct(record);
+                  toggleModal();
+                }}
+              >
+                Edit
               </Menu.Item>
               <Menu.Item key="archive" icon={<InboxOutlined />}>
                 Archive
               </Menu.Item>
-              <Menu.Item key="publish" icon={<SendOutlined />}>
-                {record.publishStatus === 'published' ? 'Unpublish' : 'Publish'}
+              <Menu.Item
+                key="featured"
+                icon={<StarOutlined />}
+                onClick={() => {
+                  update({
+                    endpoint: ENDPOINTS.PRODUCTS.PRODUCT_BY_ID(record._id),
+                    data: { isFeatured: !record.isFeatured },
+                  });
+                }}
+              >
+                {record.isFeatured ? 'Unmark' : 'Mark'} as Featured
               </Menu.Item>
               <Menu.Item
                 key="visibility"

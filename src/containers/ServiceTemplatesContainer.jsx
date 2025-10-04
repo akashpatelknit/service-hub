@@ -13,12 +13,25 @@ import { useEffect, useState } from 'react';
 import CreateServiceTemplate from '@/components/services/CreateServiceTemplate';
 
 const ServiceTemplatesContainer = () => {
-  const { data, isLoading, refetch } = useDataFetch(ENDPOINTS.SERVICE_TEMPLATES.ALL_TEMPLATES);
+  const [filters, setFilters] = useState({
+    page: 1,
+    limit: 10,
+    sortBy: 'createdAt',
+    sortOrder: 'desc',
+  });
+
+  const { data, isLoading, refetch } = useDataFetch(ENDPOINTS.SERVICE_TEMPLATES.ALL_TEMPLATES, {
+    params: filters,
+    invalidateKey: 'service-templates',
+  });
+
   const { columns, toggleModal, isOpen, selectedTemplate, setSelectedTemplate, isAddOnOpen, toggleAddOn } =
     useServiceTemplateContainer(refetch);
+
   const { data: addonData, loading: addonLoading } = useDataFetch(ENDPOINTS.ADDON.INDEX, {
     invalidateKey: 'addons',
   });
+
   const { mutate } = useMutate('POST', {
     onSuccess: () => {
       message.success('Add-on assign successfully');
@@ -39,8 +52,8 @@ const ServiceTemplatesContainer = () => {
   }, [selectedTemplate]);
 
   const stats = {
-    total: tableData.length,
-    active: tableData.filter((t) => t.isActive).length,
+    total: data?.statistics?.total || 0,
+    active: data?.statistics?.active || 0,
     inactive: tableData.filter((t) => !t.isActive).length,
     avgPrice:
       tableData.length > 0
@@ -67,6 +80,14 @@ const ServiceTemplatesContainer = () => {
     toggleAddOn();
   };
 
+  const handlePaginationChange = ({ page, limit }) => {
+    setFilters((prev) => ({
+      ...prev,
+      page,
+      limit,
+    }));
+  };
+
   return (
     <div className="space-y-4">
       <PageHeader
@@ -86,7 +107,15 @@ const ServiceTemplatesContainer = () => {
 
       <ServiceTemplatesStats stats={stats} />
 
-      <DataTable tableData={tableData} columns={columns} loading={isLoading} isScroll={false} />
+      <DataTable
+        tableData={tableData}
+        columns={columns}
+        loading={isLoading}
+        isScroll={false}
+        size="small"
+        pagination={data?.pagination}
+        onPaginationChange={handlePaginationChange}
+      />
 
       <Drawer
         title={selectedTemplate ? 'Update Service Template' : 'Add Service Template'}

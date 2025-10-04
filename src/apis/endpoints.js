@@ -98,8 +98,8 @@ export const ENDPOINTS = {
     ALL_PRODUCTS: '/products',
     PRODUCT_BY_ID: (id) => `/products/${id}`,
     ADD_PRODUCT: '/product/add',
-    UPDATE_PRODUCT: (id) => `/product/update/${id}`,
-    DELETE_PRODUCT: (id) => `/product/delete/${id}`,
+    UPDATE_PRODUCT: (id) => `/products/${id}`,
+    DELETE_PRODUCT: (id) => `/products/${id}`,
   },
 
   ORDERS: {
