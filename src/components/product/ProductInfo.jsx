@@ -1,9 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import { useState } from 'react';
 import {
   Card,
   Avatar,
   Typography,
-  Button,
   Tag,
   Row,
   Col,
@@ -14,183 +13,40 @@ import {
   Statistic,
   Badge,
   Tooltip,
-  Modal,
   Rate,
   Descriptions,
   Alert,
   List,
   Divider,
   Empty,
-  Switch,
-  message,
   Image,
-  Carousel,
-  InputNumber,
-  Breadcrumb,
 } from 'antd';
 import {
-  ArrowLeftOutlined,
   EditOutlined,
-  DeleteOutlined,
-  EyeOutlined,
-  ShoppingCartOutlined,
-  HeartOutlined,
-  ShareAltOutlined,
   StarOutlined,
   TagOutlined,
-  DollarOutlined,
   InboxOutlined,
   CheckCircleOutlined,
   CloseCircleOutlined,
   ExclamationCircleOutlined,
-  HomeOutlined,
   AppstoreOutlined,
   BarChartOutlined,
   UserOutlined,
-  CalendarOutlined,
-  CopyOutlined,
-  GiftOutlined,
 } from '@ant-design/icons';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { useProductById } from '@/hooks/queries/useProductQueries';
+import BackButton from '@/components/common/BackButton';
+import dayjs from 'dayjs';
 
 const { Title, Text, Paragraph } = Typography;
 const { TabPane } = Tabs;
 
-const ProductDetailsPage = ({ productId, onBack }) => {
+const ProductDetailsPage = () => {
   const params = useParams();
-  const navigate = useNavigate();
-  // const [product, setProduct] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [editModalVisible, setEditModalVisible] = useState(false);
-  const [activeTab, setActiveTab] = useState('overview');
+  const [activeTab, setActiveTab] = useState('details');
   const [selectedImage, setSelectedImage] = useState(0);
-  const [quantity, setQuantity] = useState(1);
 
   const { data: product, isLoading } = useProductById(params.id);
-
-  console.log('product', product);
-  // Mock detailed p  roduct data based on your schema
-  const mockProductDetails = {
-    _id: '64a7b8c9d1e2f3g4h5i6j7k8',
-    name: 'Samsung Galaxy S24 Ultra',
-    description:
-      'The Samsung Galaxy S24 Ultra represents the pinnacle of smartphone technology, featuring an advanced camera system, powerful processor, and premium design. Perfect for professionals and tech enthusiasts who demand the best.',
-    shortDescription: 'Premium flagship smartphone with advanced camera system and S Pen functionality.',
-    price: 124999,
-    discountPrice: 109999,
-    discountPercentage: 12,
-    category: {
-      _id: 'cat1',
-      name: 'Smartphones',
-      slug: 'smartphones',
-    },
-    inventoryCount: 150,
-    stock: 45,
-    sku: 'SGS24U-256-BLK',
-    isDeleted: false,
-    isActive: true,
-    status: 'inStock',
-    publishStatus: 'published',
-    visibility: 'public',
-    manufacturer: {
-      name: 'Samsung Electronics',
-      brand: 'Samsung',
-      generalDescription:
-        'Leading global technology company specializing in consumer electronics, semiconductors, and telecommunications equipment.',
-      generalShortDescription: 'Global leader in smartphone technology and innovation.',
-    },
-    productImages: [
-      {
-        url: 'https://images.samsung.com/is/image/samsung/p6pim/in/2401/gallery/in-galaxy-s24-s928-sm-s928bzkqins-thumb-539573186',
-      },
-      {
-        url: 'https://images.samsung.com/is/image/samsung/p6pim/in/2401/gallery/in-galaxy-s24-s928-sm-s928bzkqins-thumb-539573187',
-      },
-      {
-        url: 'https://images.samsung.com/is/image/samsung/p6pim/in/2401/gallery/in-galaxy-s24-s928-sm-s928bzkqins-thumb-539573188',
-      },
-      {
-        url: 'https://images.samsung.com/is/image/samsung/p6pim/in/2401/gallery/in-galaxy-s24-s928-sm-s928bzkqins-thumb-539573189',
-      },
-      {
-        url: 'https://images.samsung.com/is/image/samsung/p6pim/in/2401/gallery/in-galaxy-s24-s928-sm-s928bzkqins-thumb-539573189',
-      },
-    ],
-    images: [
-      {
-        url: 'https://images.samsung.com/is/image/samsung/p6pim/in/2401/gallery/in-galaxy-s24-s928-sm-s928bzkqins-thumb-539573186',
-      },
-      {
-        url: 'https://images.samsung.com/is/image/samsung/p6pim/in/2401/gallery/in-galaxy-s24-s928-sm-s928bzkqins-thumb-539573187',
-      },
-    ],
-    keywords: ['smartphone', 'samsung', 'galaxy', 's24', 'ultra', 'premium', 'camera', 's-pen', '5G'],
-    totalRatings: 1247,
-    averageRating: 4.6,
-    totalSold: 892,
-    ratings: [
-      {
-        _id: 'rating1',
-        user: { name: 'Priya Sharma', avatar: null },
-        rating: 5,
-        comment: 'Excellent phone with amazing camera quality. The S Pen functionality is a game changer!',
-        date: '2024-08-01',
-      },
-      {
-        _id: 'rating2',
-        user: { name: 'Amit Patel', avatar: null },
-        rating: 4,
-        comment: 'Great performance and build quality. Battery life could be better.',
-        date: '2024-07-28',
-      },
-      {
-        _id: 'rating3',
-        user: { name: 'Sneha Reddy', avatar: null },
-        rating: 5,
-        comment: 'Best smartphone I have ever used. Worth every penny!',
-        date: '2024-07-25',
-      },
-    ],
-    specifications: {
-      display: '6.8" Dynamic AMOLED 2X, 120Hz',
-      processor: 'Snapdragon 8 Gen 3',
-      storage: '256GB UFS 4.0',
-      ram: '12GB LPDDR5X',
-      camera: '200MP + 50MP + 10MP + 12MP',
-      battery: '5000mAh with 45W fast charging',
-      os: 'Android 14 with One UI 6.1',
-      connectivity: '5G, Wi-Fi 7, Bluetooth 5.3',
-      dimensions: '162.3 x 79.0 x 8.6 mm',
-      weight: '232g',
-    },
-    variants: [
-      { storage: '256GB', price: 124999, discountPrice: 109999, stock: 45 },
-      { storage: '512GB', price: 134999, discountPrice: 119999, stock: 23 },
-      { storage: '1TB', price: 154999, discountPrice: 139999, stock: 12 },
-    ],
-    features: [
-      'S Pen functionality with Air Actions',
-      '200MP AI-enhanced camera system',
-      'Galaxy AI features',
-      '120Hz Dynamic AMOLED display',
-      'IP68 water resistance',
-      'Wireless charging and reverse charging',
-      'Knox security platform',
-      'DeX desktop experience',
-    ],
-    createdAt: '2024-01-15T08:00:00Z',
-    updatedAt: '2024-08-09T14:30:00Z',
-  };
-
-  // useEffect(() => {
-  //   // Simulate API call
-  //   setLoading(true);
-  //   setTimeout(() => {
-  //     setProduct(mockProductDetails);
-  //     setLoading(false);
-  //   }, 1000);
-  // }, [productId]);
 
   if (isLoading || !product) {
     return <div>Loading...</div>;
@@ -201,6 +57,7 @@ const ProductDetailsPage = ({ productId, onBack }) => {
       inStock: 'success',
       outOfStock: 'error',
       discontinued: 'default',
+      featured: 'purple',
     };
     return colors[status] || 'default';
   };
@@ -210,6 +67,7 @@ const ProductDetailsPage = ({ productId, onBack }) => {
       inStock: <CheckCircleOutlined className="text-green-600" />,
       outOfStock: <CloseCircleOutlined className="text-red-600" />,
       discontinued: <ExclamationCircleOutlined className="text-gray-600" />,
+      featured: <StarOutlined className="text-purple-600" />,
     };
     return icons[status] || <ExclamationCircleOutlined />;
   };
@@ -219,6 +77,7 @@ const ProductDetailsPage = ({ productId, onBack }) => {
       published: 'success',
       draft: 'warning',
       archived: 'default',
+      isFeatured: 'purple',
     };
     return colors[status] || 'default';
   };
@@ -228,10 +87,9 @@ const ProductDetailsPage = ({ productId, onBack }) => {
       title: 'Customer',
       dataIndex: 'user',
       key: 'user',
-      render: (user) => (
+      render: (_, record) => (
         <div className="flex items-center gap-2">
-          <Avatar icon={<UserOutlined />}>{user.name[0]}</Avatar>
-          <Text>{user.name}</Text>
+          <Text>{record?.userId?.name}</Text>
         </div>
       ),
     },
@@ -249,39 +107,16 @@ const ProductDetailsPage = ({ productId, onBack }) => {
     },
     {
       title: 'Date',
-      dataIndex: 'date',
-      key: 'date',
-      render: (date) => new Date(date).toLocaleDateString(),
+      dataIndex: 'createdAt',
+      key: 'createdAt',
+      render: (createdAt) => `${dayjs(createdAt).format('DD MMM, YYYY')}`,
     },
   ];
 
   return (
-    <div className="w-full min-h-screen bg-gray-50 p-6">
-      {/* Breadcrumb */}
-      <Breadcrumb className="mb-4">
-        <Breadcrumb.Item>
-          <HomeOutlined />
-        </Breadcrumb.Item>
-        <Breadcrumb.Item>
-          <span className="cursor-pointer text-blue-600 hover:underline" onClick={onBack}>
-            Products
-          </span>
-        </Breadcrumb.Item>
-        <Breadcrumb.Item>{product.category?.name}</Breadcrumb.Item>
-        <Breadcrumb.Item>{product.name}</Breadcrumb.Item>
-      </Breadcrumb>
+    <div className="space-y-4">
+      <BackButton />
 
-      {/* Header */}
-      <div className="flex items-center gap-4 mb-6">
-        <Button icon={<ArrowLeftOutlined />} onClick={() => navigate(-1)} className="flex items-center">
-          Back to Products
-        </Button>
-        <Title level={3} className="!mb-0 !text-[#1976D2]">
-          Product Details
-        </Title>
-      </div>
-
-      {/* Product Header Section */}
       <Row gutter={[24, 24]} className="mb-6">
         <Col xs={24} md={12} lg={10}>
           {/* Product Images */}
@@ -291,8 +126,8 @@ const ProductDetailsPage = ({ productId, onBack }) => {
                 <>
                   <Image
                     width="100%"
-                    height={400}
-                    src={product.productImages[selectedImage]?.url}
+                    height={350}
+                    src={product.productImages[selectedImage]}
                     alt={product.name}
                     className="rounded-lg object-cover"
                     style={{ objectFit: 'contain' }}
@@ -310,7 +145,7 @@ const ProductDetailsPage = ({ productId, onBack }) => {
                           <Image
                             width={60}
                             height={60}
-                            src={img.url}
+                            src={img}
                             alt={`${product.name} ${index + 1}`}
                             className="rounded object-cover"
                             preview={false}
@@ -341,10 +176,14 @@ const ProductDetailsPage = ({ productId, onBack }) => {
                   </Title>
                   {product.isActive && <Badge status="success" text="Active" />}
                 </div>
-                <div className="flex flex-wrap gap-2">
+                <Text className="text-gray-500">{product.description}</Text>
+                <div className="flex flex-wrap gap-2 mt-2">
                   <Tag color={getPublishStatusColor(product.publishStatus)}>{product.publishStatus.toUpperCase()}</Tag>
                   <Tag color={getStatusColor(product.status)} icon={getStatusIcon(product.status)}>
                     {product.status.toUpperCase()}
+                  </Tag>
+                  <Tag color={getStatusColor('featured')} icon={getStatusIcon('featured')}>
+                    {product.isFeatured ? 'FEATURED' : 'REGULAR'}
                   </Tag>
                   <Tag color={product.visibility === 'public' ? 'blue' : 'orange'}>
                     {product.visibility.toUpperCase()}
@@ -427,8 +266,8 @@ const ProductDetailsPage = ({ productId, onBack }) => {
 
               {/* Manufacturer */}
               <div className="bg-gray-50 p-4 rounded-lg">
-                <Text className="font-medium block mb-1">Brand: {product.manufacturer.brand}</Text>
-                <Text className="text-gray-600 text-sm">{product.manufacturer.generalShortDescription}</Text>
+                <Text className="font-medium block mb-1">Brand: {product?.manufacturer?.brand}</Text>
+                <Text className="text-gray-600 text-sm">{product?.manufacturer?.generalShortDescription}</Text>
               </div>
 
               {/* Keywords */}
@@ -444,31 +283,6 @@ const ProductDetailsPage = ({ productId, onBack }) => {
                   </div>
                 </div>
               )}
-
-              {/* Action Buttons */}
-              <div className="flex flex-wrap gap-3 pt-4 border-t">
-                <Button type="primary" size="large" icon={<EditOutlined />}>
-                  Edit Product
-                </Button>
-                <Button size="large" icon={<EyeOutlined />}>
-                  Preview
-                </Button>
-                <Button size="large" icon={<ShareAltOutlined />}>
-                  Share
-                </Button>
-                <Button size="large" icon={<CopyOutlined />}>
-                  Duplicate
-                </Button>
-                {product.isActive ? (
-                  <Button size="large" icon={<CloseCircleOutlined />} danger>
-                    Deactivate
-                  </Button>
-                ) : (
-                  <Button size="large" icon={<CheckCircleOutlined />} className="text-green-600">
-                    Activate
-                  </Button>
-                )}
-              </div>
             </div>
           </Card>
         </Col>
@@ -477,7 +291,6 @@ const ProductDetailsPage = ({ productId, onBack }) => {
       {/* Detailed Information Tabs */}
       <Card className="hover:shadow-lg transition-shadow duration-300" style={{ borderRadius: '12px' }}>
         <Tabs activeKey={activeTab} onChange={setActiveTab} size="large">
-          {/* Product Details Tab */}
           <TabPane tab="Product Details" key="details">
             <Row gutter={[24, 24]}>
               <Col xs={24} lg={12}>
@@ -688,6 +501,7 @@ const ProductDetailsPage = ({ productId, onBack }) => {
                     dataSource={product.ratings}
                     rowKey="_id"
                     pagination={{ pageSize: 5 }}
+                    size="small"
                   />
                 </Card>
               </Col>
@@ -799,7 +613,7 @@ const ProductDetailsPage = ({ productId, onBack }) => {
           </TabPane>
 
           {/* Settings Tab */}
-          <TabPane tab="Settings" key="settings">
+          {/* <TabPane tab="Settings" key="settings">
             <Row gutter={[24, 24]}>
               <Col xs={24} lg={12}>
                 <Card title="Product Status" size="small" style={{ borderRadius: '8px' }} className="mb-4">
@@ -928,7 +742,7 @@ const ProductDetailsPage = ({ productId, onBack }) => {
                 </Card>
               </Col>
             </Row>
-          </TabPane>
+          </TabPane> */}
         </Tabs>
       </Card>
     </div>

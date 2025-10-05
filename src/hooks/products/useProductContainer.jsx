@@ -15,11 +15,13 @@ import DeleteWithConfirmation from '@/components/DeleteWithConfirmation';
 import { useState } from 'react';
 import { useMutate } from '@/hooks/useMutate';
 import { ENDPOINTS } from '@/apis/endpoints';
+import { useNavigate } from 'react-router-dom';
 
 const { Text } = Typography;
 
 const useProductContainer = (refetch) => {
   const [isOpen, toggleModal] = useModalHandler();
+  const navigate = useNavigate();
   const [selectedProduct, setSelectedProduct] = useState(null);
   const { mutate } = useMutate('DELETE', {
     invalidateKeys: 'products',

@@ -89,8 +89,8 @@ const App = () => {
             <Route path="/categories" element={<Category />} />
             {/* // Product  Routes - PRODUCT MANAGEMENT  */}
             <Route path="/products" element={<Product />} />
-            {/* <Route path="/products/:id" element={<ProductInfo />} />
-            <Route path="/products/add" element={<AddProduct />} />
+            <Route path="/products/:id" element={<ProductInfo />} />
+            {/* <Route path="/products/add" element={<AddProduct />} />
             <Route path="/products/edit/:id" element={<EditProduct />} /> */}
             {/* // Service Templates  Routes - SERVICE TEMPLATES MANAGEMENT  */}
             <Route path="/service-template" element={<ServiceTemplates />} />
