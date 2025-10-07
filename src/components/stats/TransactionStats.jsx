@@ -10,7 +10,7 @@ import {
 } from '@ant-design/icons';
 
 const TransactionStats = ({ statistics }) => (
-  <Row gutter={[24, 24]}>
+  <Row gutter={[16, 16]}>
     {/* Total Volume */}
     <StatCard
       icon={DollarCircleOutlined}
@@ -65,7 +65,7 @@ const TransactionStats = ({ statistics }) => (
       badge="KYC"
       badgeColor="cyan"
     />
-{/* 
+    {/* 
     Flagged
     <StatCard
       icon={WarningOutlined}

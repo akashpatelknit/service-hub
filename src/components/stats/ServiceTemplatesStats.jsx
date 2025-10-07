@@ -4,7 +4,7 @@ import { CloseCircleOutlined, CheckCircleOutlined, SettingOutlined, ToolOutlined
 
 const ServiceTemplatesStats = ({ stats }) => {
   return (
-    <Row gutter={[24, 24]}>
+    <Row gutter={[16, 16]}>
       <StatCard
         icon={SettingOutlined}
         title="Total Templates"

@@ -17,6 +17,7 @@ import { useDataFetch } from '@/hooks/useData';
 import { ENDPOINTS } from '@/apis/endpoints';
 import dayjs from 'dayjs';
 import { IndianRupee } from 'lucide-react';
+import DataTable from '@/components/table/DataTable';
 
 const { Text } = Typography;
 
@@ -36,26 +37,22 @@ const LiveBookingOperations = () => {
 
   const columns = [
     {
-      title: 'Booking Details',
+      title: 'Service',
       key: 'booking',
       width: 220,
       render: (_, record) => (
         <div className="flex flex-col gap-1">
           <Text className="text-[#1976D2] font-medium text-sm">{record?.serviceType}</Text>
-          <div className="flex items-center gap-1 text-xs text-gray-500">
-            <BiTime size={12} />
-            <span>{record.slot}</span>
-          </div>
         </div>
       ),
     },
     {
-      title: 'Customer Info',
+      title: 'User',
       key: 'customer',
       width: 180,
       render: (_, record) => (
         <div className="flex flex-col gap-1">
-          <Text className="text-[#252C58] font-medium text-sm">{record.customerName}</Text>
+          <Text className="text-[#252C58] font-medium text-sm capitalize">{record.customerName}</Text>
           <div className="flex items-center gap-1 text-xs text-gray-500">
             <BiMapPin size={12} />
             <span className="truncate">{record.customerLocation}</span>
@@ -64,16 +61,12 @@ const LiveBookingOperations = () => {
       ),
     },
     {
-      title: 'Service Provider',
+      title: 'Vendor',
       key: 'vendor',
       width: 150,
       render: (_, record) => (
         <div className="flex flex-col gap-1">
-          <Text className="text-[#252C58] font-medium text-sm">{record.vendorName}</Text>
-          <div className="flex items-center gap-1">
-            <FiStar className="text-yellow-500" size={12} />
-            <Text className="text-xs text-gray-600">{record.vendorRating}</Text>
-          </div>
+          <Text className="text-[#252C58] font-medium text-sm capitalize">{record.vendorName}</Text>
         </div>
       ),
     },
@@ -83,6 +76,17 @@ const LiveBookingOperations = () => {
       key: 'time',
       width: 130,
       render: (scheduledTime) => <div className="flex flex-col">{dayjs(scheduledTime).format('DD/MM/YYYY')}</div>,
+    },
+    {
+      title: 'Slot',
+      key: 'booking',
+      width: 220,
+      render: (_, record) => (
+        <div className="flex items-center gap-1">
+          <BiTime size={12} />
+          <span>{record.slot}</span>
+        </div>
+      ),
     },
     {
       title: 'Amount',
@@ -103,48 +107,48 @@ const LiveBookingOperations = () => {
         </div>
       ),
     },
-    {
-      title: 'Actions',
-      key: 'actions',
-      width: 80,
-      render: (_, record) => (
-        <Space>
-          <Tooltip title="Call Customer">
-            <Button
-              type="text"
-              size="small"
-              icon={<BiPhone />}
-              className="flex items-center justify-center text-green-600"
-            />
-          </Tooltip>
-          <Tooltip title="Message">
-            <Button
-              type="text"
-              size="small"
-              icon={<BiMessage />}
-              className="flex items-center justify-center text-blue-600"
-            />
-          </Tooltip>
-          <Dropdown
-            overlay={
-              <Menu>
-                <Menu.Item key="view">View Details</Menu.Item>
-                <Menu.Item key="reassign">Reassign Vendor</Menu.Item>
-                <Menu.Item key="cancel">Cancel Booking</Menu.Item>
-              </Menu>
-            }
-            trigger={['click']}
-          >
-            <Button
-              type="text"
-              size="small"
-              icon={<BiDotsVerticalRounded />}
-              className="flex items-center justify-center"
-            />
-          </Dropdown>
-        </Space>
-      ),
-    },
+    // {
+    //   title: 'Actions',
+    //   key: 'actions',
+    //   width: 80,
+    //   render: (_, record) => (
+    //     <Space>
+    //       <Tooltip title="Call Customer">
+    //         <Button
+    //           type="text"
+    //           size="small"
+    //           icon={<BiPhone />}
+    //           className="flex items-center justify-center text-green-600"
+    //         />
+    //       </Tooltip>
+    //       <Tooltip title="Message">
+    //         <Button
+    //           type="text"
+    //           size="small"
+    //           icon={<BiMessage />}
+    //           className="flex items-center justify-center text-blue-600"
+    //         />
+    //       </Tooltip>
+    //       <Dropdown
+    //         overlay={
+    //           <Menu>
+    //             <Menu.Item key="view">View Details</Menu.Item>
+    //             <Menu.Item key="reassign">Reassign Vendor</Menu.Item>
+    //             <Menu.Item key="cancel">Cancel Booking</Menu.Item>
+    //           </Menu>
+    //         }
+    //         trigger={['click']}
+    //       >
+    //         <Button
+    //           type="text"
+    //           size="small"
+    //           icon={<BiDotsVerticalRounded />}
+    //           className="flex items-center justify-center"
+    //         />
+    //       </Dropdown>
+    //     </Space>
+    //   ),
+    // },
   ];
 
   return (
@@ -172,16 +176,13 @@ const LiveBookingOperations = () => {
         overflow: 'hidden',
       }}
     >
-      <Table
+      <DataTable
         columns={columns}
-        dataSource={liveBookingsData}
+        tableData={liveBookingsData}
         pagination={false}
         scroll={{ x: 1000 }}
         bordered={true}
         loading={isLoading}
-        rowClassName={(record) =>
-          `hover:bg-blue-50 transition-colors duration-200 ${record.status === 'in_progress' ? 'bg-purple-50' : ''}`
-        }
       />
     </Card>
   );

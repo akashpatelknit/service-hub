@@ -10,7 +10,7 @@ import {
 
 const ServiceStats = ({ stats }) => {
   return (
-    <Row gutter={[24, 24]}>
+    <Row gutter={[16, 16]}>
       <StatCard
         icon={AppstoreOutlined}
         title="Total Services"

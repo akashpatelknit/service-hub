@@ -12,7 +12,7 @@ const WithdrawalStats = ({ stats }) => {
   if (!stats) return null;
 
   return (
-    <Row gutter={[24, 24]}>
+    <Row gutter={[16, 16]}>
       {/* <StatCard
         icon={FundOutlined}
         title="Total Requests"

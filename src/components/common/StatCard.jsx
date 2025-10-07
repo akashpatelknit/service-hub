@@ -69,7 +69,7 @@ const StatCard = ({
 
   const cardContent = (
     <div
-      className={`group relative bg-gradient-to-br from-gray-50 to-white rounded-xl p-4 border border-gray-200 hover:shadow-lg transition-all duration-300 ${onClick ? 'cursor-pointer' : ''} ${className}`}
+      className={`group relative bg-gradient-to-br from-gray-50 to-white rounded-xl p-4 border border-gray-200 hover:shadow transition-all duration-300 ${onClick ? 'cursor-pointer' : ''} ${className}`}
       onClick={onClick}
     >
       {/* Loading overlay */}
@@ -83,7 +83,7 @@ const StatCard = ({
       <div className="relative mb-1">
         <div className="flex items-center justify-between">
           <div
-            className="w-10 h-10 rounded-xl flex items-center justify-center mb-2 shadow-lg group-hover:shadow-xl transition-all duration-300"
+            className="w-10 h-10 rounded-xl flex items-center justify-center mb-2 shadow group-hover:shadow transition-all duration-300"
             style={{
               backgroundColor: `${color}15`,
               border: `2px solid ${color}30`,

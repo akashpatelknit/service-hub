@@ -12,28 +12,6 @@ const { Title, Text } = Typography;
 const HomePage = () => {
   return (
     <div className="w-full flex flex-col gap-4 min-h-screen">
-      <div className="flex justify-between items-start">
-        <div>
-          <Title level={2} className="!mb-1 !text-[#1976D2] flex items-center gap-3">
-            <MdOutlineHome size={32} />
-            Overview
-          </Title>
-          <div className="flex items-center gap-4 mt-2">
-            <div className="flex items-center gap-2">
-              <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-              <Text className="text-sm text-gray-600">System Status: Online</Text>
-            </div>
-            <Text className="text-sm text-gray-500">Last updated: {new Date().toLocaleTimeString()}</Text>
-          </div>
-        </div>
-        <Space size="large">
-          <Button icon={<BiRefresh />} className="flex items-center">
-            Refresh Data
-          </Button>
-          <DateRange className="w-[250px]" />
-        </Space>
-      </div>
-
       <KeyPerformanceIndicators />
 
       <ServicePerformanceCard />

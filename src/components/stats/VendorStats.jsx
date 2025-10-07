@@ -4,7 +4,7 @@ import { TeamOutlined, CheckCircleOutlined, SafetyOutlined, WifiOutlined } from 
 
 const VendorStats = ({ stats }) => {
   return (
-    <Row gutter={[24, 24]}>
+    <Row gutter={[16, 16]}>
       {/* Total Vendors */}
       <StatCard
         icon={TeamOutlined}
