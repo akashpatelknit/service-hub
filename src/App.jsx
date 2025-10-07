@@ -45,6 +45,7 @@ import ServiceTemplates from '@/pages/ServiceTemplates';
 import Service from '@/pages/Service';
 import SubCategory from '@/pages/SubCategory';
 import Setting from '@/pages/Setting';
+import Withdrawal from '@/pages/Withdrawal';
 
 const App = () => {
   return (
@@ -115,6 +116,7 @@ const App = () => {
             <Route path="/wallets/admins" element={<WalletTable walletType="Admin" />} />,
             <Route path="/wallets/frozen" element={<WalletTable walletType="frozen" />} />,
             <Route path="/wallets/:id" element={<WalletDetails />} />,
+            <Route path="/withdrawals" element={<Withdrawal />} />,
             {/* // Financial Management Routes - BANK ACCOUNT MANAGEMENT */}
             <Route path="/bank-accounts" element={<BankAccountTable accountType="all" />} />,
             <Route path="/bank-accounts/pending" element={<BankAccountTable accountType="pending" />} />,

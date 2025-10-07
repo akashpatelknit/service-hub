@@ -162,4 +162,11 @@ export const ENDPOINTS = {
   SETTINGS: {
     INDEX: `/settings`,
   },
+
+  WITHDRAWALS: {
+    INDEX: '/withdrawal/request',
+    BY_ID: (id) => `/withdrawal/${id}`,
+    REJECT: (id) => `/withdrawal/admin/reject/${id}`,
+    APPROVE: (id) => `/withdrawal/admin/approve/${id}`,
+  },
 };

@@ -229,6 +229,12 @@ export const navigationItems = [
         to: '/wallets/admins',
         icon: 'CrownOutlined',
       },
+      {
+        key: 'withdrawal',
+        label: 'Withdrawals',
+        to: '/withdrawals',
+        icon: 'TransactionOutlined',
+      },
       // {
       //   key: 'frozen-wallets',
       //   label: 'Frozen Wallets',
