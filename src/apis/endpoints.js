@@ -169,4 +169,17 @@ export const ENDPOINTS = {
     REJECT: (id) => `/withdrawal/admin/reject/${id}`,
     APPROVE: (id) => `/withdrawal/admin/approve/${id}`,
   },
+
+  ADMIN: {
+    INDEX: '/admin',
+    CREATE: '/admin/sub-admin',
+    ME: '/admin/me',
+    BY_ID: (id) => `/admin/${id}`,
+    UPDATE: (id) => `/admin/${id}`,
+    UPDATE_PERMISSIONS: (id) => `/admin/${id}/permissions`,
+    UPDATE_LOCATIONS: (id) => `/admin/${id}/locations`,
+    CHANGE_PASSWORD: (id) => `/admin/${id}/password`,
+    TOGGLE_BLOCK: (id) => `/admin/${id}/block`,
+    DELETE: (id) => `/admin/${id}`,
+  },
 };

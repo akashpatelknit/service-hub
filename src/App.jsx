@@ -46,6 +46,7 @@ import Service from '@/pages/Service';
 import SubCategory from '@/pages/SubCategory';
 import Setting from '@/pages/Setting';
 import Withdrawal from '@/pages/Withdrawal';
+import Admin from '@/pages/Admin';
 
 const App = () => {
   return (
@@ -56,7 +57,7 @@ const App = () => {
         <Route element={<ProtectedRoutes />}>
           <Route element={<BaseLayout />}>
             <Route path="/" element={<HomePage />} />
-            {/* <Route path="/test" element={<BankAccountDetails1 />} /> */}
+            <Route path="/admins" element={<Admin />} />
             {/* // Vendor Kyc Related Routes - KYC MANAGEMENT  */}
             <Route path="/kyc" element={<VendorKYCList />} />
             <Route path="/kyc/add" element={<AddKYC />} />
