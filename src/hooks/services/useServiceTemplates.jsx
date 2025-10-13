@@ -59,8 +59,7 @@ const useServiceTemplateContainer = (refetch) => {
               <Avatar
                 size={45}
                 icon={<SettingOutlined />}
-                src={record?.primaryImage?.url}
-                style={{ backgroundColor: '#1890ff', flexShrink: 0 }}
+                src={record?.image}
                 shape="square"
               />
               {record.isFeatured && (

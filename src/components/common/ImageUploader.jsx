@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Upload, Button, Image, message as antdMessage } from 'antd';
 import { PlusOutlined, DeleteOutlined } from '@ant-design/icons';
 
-const ImageUploader = ({ existingImages = [], onUpload, onChangeImages, onRemoveImage }) => {
+const ImageUploader = ({ existingImages, onUpload, onChangeImages, onRemoveImage }) => {
   const [fileList, setFileList] = useState([]);
   const [uploading, setUploading] = useState(false);
   const [images, setImages] = useState(existingImages);
