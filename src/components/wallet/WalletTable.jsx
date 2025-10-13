@@ -22,6 +22,7 @@ import PageHeader from '@/components/common/PageHeader';
 import { useDataFetch } from '@/hooks/useData';
 import { ENDPOINTS } from '@/apis/endpoints';
 import DataTable from '@/components/table/DataTable';
+import WalletStats from '@/components/stats/WalletStats';
 
 const { Text } = Typography;
 const { Option } = Select;
@@ -57,7 +58,8 @@ const WalletTable = ({ loading = false, walletType = 'all', title = 'Wallet Mana
     {
       title: 'User Details',
       key: 'userDetails',
-      width: 250,
+      width: 200,
+      fixed: 'left',
       render: (_, record) => (
         <div className="flex items-center gap-3">
           <Avatar
@@ -338,36 +340,36 @@ const WalletTable = ({ loading = false, walletType = 'all', title = 'Wallet Mana
         }
       />
 
-      <div className="px-4 py-3 bg-gray-50 border-b border-gray-200">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3">
-          <div className="lg:col-span-2">
-            <Input
-              placeholder="Search wallets..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              prefix={<SearchOutlined className="text-gray-400" />}
-              allowClear
-            />
-          </div>
-          <Select placeholder="Status" value={statusFilter} onChange={setStatusFilter} className="w-full">
-            <Option value="all">All Status</Option>
-            <Option value="active">Active</Option>
-            <Option value="suspended">Suspended</Option>
-            <Option value="frozen">Frozen</Option>
-          </Select>
-          <Select placeholder="Currency" value={currencyFilter} onChange={setCurrencyFilter} className="w-full">
-            <Option value="all">All Currencies</Option>
-            <Option value="INR">INR</Option>
-            <Option value="USD">USD</Option>
-            <Option value="EUR">EUR</Option>
-          </Select>
-          <Select placeholder="User Type" value={userTypeFilter} onChange={setUserTypeFilter} className="w-full">
-            <Option value="all">All Types</Option>
-            <Option value="User">Customers</Option>
-            <Option value="Vendor">Vendors</Option>
-            <Option value="Admin">Admins</Option>
-          </Select>
+      <WalletStats stats={stats} />
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3">
+        <div className="lg:col-span-2">
+          <Input
+            placeholder="Search wallets..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            prefix={<SearchOutlined className="text-gray-400" />}
+            allowClear
+          />
         </div>
+        <Select placeholder="Status" value={statusFilter} onChange={setStatusFilter} className="w-full">
+          <Option value="all">All Status</Option>
+          <Option value="active">Active</Option>
+          <Option value="suspended">Suspended</Option>
+          <Option value="frozen">Frozen</Option>
+        </Select>
+        <Select placeholder="Currency" value={currencyFilter} onChange={setCurrencyFilter} className="w-full">
+          <Option value="all">All Currencies</Option>
+          <Option value="INR">INR</Option>
+          <Option value="USD">USD</Option>
+          <Option value="EUR">EUR</Option>
+        </Select>
+        <Select placeholder="User Type" value={userTypeFilter} onChange={setUserTypeFilter} className="w-full">
+          <Option value="all">All Types</Option>
+          <Option value="User">Customers</Option>
+          <Option value="Vendor">Vendors</Option>
+          <Option value="Admin">Admins</Option>
+        </Select>
 
         {hasActiveFilters && (
           <div className="mt-3 flex justify-between items-center">
@@ -381,7 +383,6 @@ const WalletTable = ({ loading = false, walletType = 'all', title = 'Wallet Mana
         )}
       </div>
 
-      {/* Table */}
       <DataTable
         columns={columns}
         tableData={filteredData}

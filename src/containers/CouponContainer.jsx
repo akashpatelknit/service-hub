@@ -3,7 +3,7 @@ import PageHeader from '@/components/common/PageHeader';
 import DataTable from '@/components/table/DataTable';
 import { useDataFetch } from '@/hooks/useData';
 import { useMutate } from '@/hooks/useMutate';
-import { Button, Drawer, Space, Statistic, Card, Row, Col, Tag, Tooltip, message } from 'antd';
+import { Button, Drawer, Space, Tag, Tooltip, message } from 'antd';
 import {
   PlusOutlined,
   GiftOutlined,
@@ -14,6 +14,7 @@ import {
 } from '@ant-design/icons';
 import CouponsForm from '@/components/forms/CouponsForm';
 import useCouponContainer from '@/hooks/coupons/useCouponContainer';
+import CouponsStats from '@/components/stats/CouponsStats';
 
 const CouponContainer = () => {
   const { columns, selectedCoupon, setSelectedCoupon, toggleModal, isOpen } = useCouponContainer();
@@ -48,8 +49,6 @@ const CouponContainer = () => {
 
   const tableData = data || [];
 
-  console.log('data coupons', tableData);
-
   // Calculate statistics
   const stats = {
     total: tableData.length,
@@ -75,13 +74,13 @@ const CouponContainer = () => {
     try {
       if (selectedCoupon) {
         // Update existing coupon
-        await updateCoupon({
+        updateCoupon({
           endpoint: `/coupon/update/${selectedCoupon._id}`,
           data: formData,
         });
       } else {
         // Create new coupon
-        await createCoupon({
+        createCoupon({
           endpoint: '/coupon/create',
           data: formData,
         });
@@ -97,7 +96,7 @@ const CouponContainer = () => {
   };
 
   return (
-    <div className="coupon-container">
+    <div className="space-y-4">
       <PageHeader
         title="Coupon Management"
         subtitle="Create and manage discount coupons for your platform"
@@ -110,53 +109,9 @@ const CouponContainer = () => {
         }
       />
 
-      {/* Statistics Cards */}
-      <Row gutter={[16, 16]} className="mb-6">
-        <Col xs={24} sm={12} md={6}>
-          <Card size="small">
-            <Statistic
-              title="Total Coupons"
-              value={stats.total}
-              prefix={<GiftOutlined style={{ color: '#1890ff' }} />}
-              valueStyle={{ color: '#1890ff' }}
-            />
-          </Card>
-        </Col>
-        <Col xs={24} sm={12} md={6}>
-          <Card size="small">
-            <Statistic
-              title="Active Coupons"
-              value={stats.active}
-              prefix={<CheckCircleOutlined style={{ color: '#52c41a' }} />}
-              valueStyle={{ color: '#52c41a' }}
-            />
-          </Card>
-        </Col>
-        <Col xs={24} sm={12} md={6}>
-          <Card size="small">
-            <Statistic
-              title="Expired Coupons"
-              value={stats.expired}
-              prefix={<ClockCircleOutlined style={{ color: '#faad14' }} />}
-              valueStyle={{ color: '#faad14' }}
-            />
-          </Card>
-        </Col>
-        <Col xs={24} sm={12} md={6}>
-          <Card size="small">
-            <Statistic
-              title="Average Usage Rate"
-              value={stats.averageUsageRate}
-              suffix="%"
-              prefix={<BarChartOutlined style={{ color: '#722ed1' }} />}
-              valueStyle={{ color: '#722ed1' }}
-            />
-          </Card>
-        </Col>
-      </Row>
+      <CouponsStats stats={stats} />
 
-      {/* Quick Stats Tags */}
-      <div className="mb-4">
+      <div className="">
         <Space wrap>
           <Tag icon={<GiftOutlined />} color="blue">
             {stats.total} Total Coupons
@@ -176,7 +131,6 @@ const CouponContainer = () => {
         </Space>
       </div>
 
-      {/* Data Table */}
       <DataTable
         tableData={tableData}
         columns={columns}
@@ -190,35 +144,6 @@ const CouponContainer = () => {
           pageSizeOptions: ['10', '20', '50', '100'],
           defaultPageSize: 20,
         }}
-        summary={(data) => (
-          <DataTable.Summary fixed>
-            <DataTable.Summary.Row>
-              <DataTable.Summary.Cell index={0} colSpan={3}>
-                <Text strong>Summary</Text>
-              </DataTable.Summary.Cell>
-              <DataTable.Summary.Cell index={3}>
-                <Text strong>{data.length} coupons</Text>
-              </DataTable.Summary.Cell>
-              <DataTable.Summary.Cell index={4}>
-                <Text strong>{data.reduce((sum, item) => sum + item.usedCount, 0)} total uses</Text>
-              </DataTable.Summary.Cell>
-              <DataTable.Summary.Cell index={5} colSpan={4}>
-                <Text strong>
-                  Avg.{' '}
-                  {data.length > 0
-                    ? Math.round(
-                        data.reduce((sum, item) => {
-                          const rate = item.usageLimit > 0 ? (item.usedCount / item.usageLimit) * 100 : 0;
-                          return sum + rate;
-                        }, 0) / data.length
-                      )
-                    : 0}
-                  % usage rate
-                </Text>
-              </DataTable.Summary.Cell>
-            </DataTable.Summary.Row>
-          </DataTable.Summary>
-        )}
       />
 
       {/* Create/Edit Drawer */}

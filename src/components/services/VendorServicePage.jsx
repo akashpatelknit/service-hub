@@ -9,44 +9,21 @@ import {
   Button,
   Avatar,
   Statistic,
-  Timeline,
-  Progress,
   Badge,
   Divider,
   Space,
   Typography,
-  Form,
   Input,
   InputNumber,
   Select,
   Switch,
-  DatePicker,
-  TimePicker,
-  Modal,
   Table,
-  Tooltip,
   notification,
 } from 'antd';
-import {
-  MapPin,
-  Clock,
-  Star,
-  Users,
-  Calendar,
-  Phone,
-  Mail,
-  Globe,
-  CheckCircle,
-  XCircle,
-  AlertCircle,
-  Edit,
-  Save,
-  Eye,
-  Trash2,
-  Plus,
-} from 'lucide-react';
+import { MapPin, Phone, Mail, CheckCircle, XCircle, Edit, Save, Plus } from 'lucide-react';
 import { useGetVendorServiceById } from '../../hooks/queries/useService';
 import { useParams } from 'react-router-dom';
+import Loader from '@/components/common/Loader';
 
 const { Title, Text, Paragraph } = Typography;
 const { TabPane } = Tabs;
@@ -60,123 +37,13 @@ export default function VendorServicePage() {
   const [isEditing, setIsEditing] = useState(false);
   const [activeTab, setActiveTab] = useState('overview');
 
-  const [serviceData, setServiceData] = useState({
-    _id: '507f1f77bcf86cd799439011',
-    serviceTemplate: {
-      _id: '507f1f77bcf86cd799439012',
-      name: 'Home AC Repair & Service',
-      category: 'Home Services',
-    },
-    vendor: {
-      _id: '507f1f77bcf86cd799439013',
-      name: 'CoolAir Services',
-      email: 'contact@coolair.com',
-      phone: '+91 98765 43210',
-      avatar: 'https://api.dicebear.com/7.x/initials/svg?seed=CoolAir',
-    },
-    location: {
-      type: 'Point',
-      coordinates: [77.5946, 12.9716], // Bangalore coordinates
-    },
-    address: {
-      street: '123 Service Lane',
-      city: 'Bangalore',
-      state: 'Karnataka',
-      country: 'India',
-      postalCode: '560001',
-      landmark: 'Near Central Mall',
-      completeAddress: '123 Service Lane, Near Central Mall, Bangalore, Karnataka 560001',
-    },
-    serviceRadius: 15,
-    pricing: {
-      basePrice: 599,
-      discountPrice: 499,
-      currency: 'INR',
-      taxIncluded: false,
-    },
-    duration: {
-      estimated: 120,
-      unit: 'minutes',
-    },
-    availability: {
-      isAvailable: true,
-      workingHours: {
-        monday: { start: '09:00', end: '18:00', isAvailable: true },
-        tuesday: { start: '09:00', end: '18:00', isAvailable: true },
-        wednesday: { start: '09:00', end: '18:00', isAvailable: true },
-        thursday: { start: '09:00', end: '18:00', isAvailable: true },
-        friday: { start: '09:00', end: '18:00', isAvailable: true },
-        saturday: { start: '10:00', end: '16:00', isAvailable: true },
-        sunday: { start: '', end: '', isAvailable: false },
-      },
-      holidays: [],
-    },
-    customIncluded: ['AC cleaning', 'Gas refill check', 'Filter replacement', 'Basic repair'],
-    customExcluded: ['Major component replacement', 'Electrical rewiring'],
-    vendorSupportedBrands: ['Samsung', 'LG', 'Voltas', 'Daikin', 'Blue Star'],
-    customFaqs: [
-      {
-        question: 'Do you provide warranty?',
-        answer: 'Yes, we provide 30 days warranty on our service work.',
-        order: 1,
-      },
-      {
-        question: 'What brands do you service?',
-        answer: 'We service all major AC brands including Samsung, LG, Voltas, Daikin, and Blue Star.',
-        order: 2,
-      },
-    ],
-    ratings: {
-      average: 4.2,
-      totalCount: 156,
-      distribution: {
-        fiveStar: 82,
-        fourStar: 45,
-        threeStar: 18,
-        twoStar: 7,
-        oneStar: 4,
-      },
-    },
-    status: 'approved',
-    approval: {
-      isApproved: true,
-      approvedAt: new Date('2024-01-15'),
-      approvedBy: { name: 'Admin User' },
-    },
-    bookingStats: {
-      totalBookings: 234,
-      completedBookings: 198,
-      cancelledBookings: 12,
-      averageResponseTime: 45,
-    },
-    coupons: [
-      {
-        code: 'FIRST50',
-        discountType: 'fixed',
-        discountValue: 50,
-        validFrom: new Date('2024-01-01'),
-        validTill: new Date('2024-12-31'),
-        usageLimit: 100,
-        usedCount: 23,
-        isActive: true,
-      },
-    ],
-    isActive: true,
-    isFeatured: true,
-    priority: 5,
-    vendorNotes:
-      'Experienced technician with 10+ years in AC servicing. Specializes in commercial and residential AC maintenance.',
-    createdAt: new Date('2024-01-10'),
-    updatedAt: new Date('2024-01-20'),
-  });
+  const [serviceData, setServiceData] = useState(null);
 
   useEffect(() => {
     if (data) {
       setServiceData(data);
     }
   }, [data]);
-
-  // Mock data based on the schema
 
   const getStatusColor = (status) => {
     const colors = {
@@ -209,50 +76,19 @@ export default function VendorServicePage() {
       key: 'isAvailable',
       render: (available) => <Tag color={available ? 'green' : 'red'}>{available ? 'Available' : 'Closed'}</Tag>,
     },
-    // {
-    //   title: 'Hours',
-    //   key: 'hours',
-    //   render: (_, record) => (record.isAvailable ? `${record.start} - ${record.end}` : 'Closed'),
-    // },
   ];
 
-  const workingHoursData = Object.entries(serviceData.availability.workingHours).map(([day, hours]) => ({
-    key: day,
-    day: day.charAt(0).toUpperCase() + day.slice(1),
-    ...hours,
-  }));
+  const workingHoursData =
+    serviceData?.availability &&
+    Object.entries(serviceData?.availability?.workingHours).map(([day, hours]) => ({
+      key: day,
+      day: day.charAt(0).toUpperCase() + day.slice(1),
+      ...hours,
+    }));
 
-  const couponColumns = [
-    {
-      title: 'Code',
-      dataIndex: 'code',
-      key: 'code',
-      render: (code) => <Tag color="blue">{code}</Tag>,
-    },
-    {
-      title: 'Discount',
-      key: 'discount',
-      render: (_, record) =>
-        `${record.discountValue} ${record.discountType === 'percentage' ? '%' : record.discountType === 'fixed' ? 'INR' : ''}`,
-    },
-    {
-      title: 'Usage',
-      key: 'usage',
-      render: (_, record) => (
-        <Progress
-          percent={(record.usedCount / record.usageLimit) * 100}
-          size="small"
-          format={() => `${record.usedCount}/${record.usageLimit}`}
-        />
-      ),
-    },
-    {
-      title: 'Status',
-      dataIndex: 'isActive',
-      key: 'status',
-      render: (active) => <Tag color={active ? 'green' : 'red'}>{active ? 'Active' : 'Inactive'}</Tag>,
-    },
-  ];
+  if (isLoading || !serviceData) {
+    return <Loader />;
+  }
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -262,7 +98,7 @@ export default function VendorServicePage() {
           <Row justify="space-between" align="middle">
             <Col>
               <Title level={2} className="mb-2">
-                {serviceData.serviceTemplate.name}
+                {serviceData?.title}
               </Title>
               <Space>
                 <Tag color={getStatusColor(serviceData.status)}>{serviceData.status.toUpperCase()}</Tag>
@@ -315,7 +151,7 @@ export default function VendorServicePage() {
                         </div>
                         <div className="flex items-center space-x-2">
                           <MapPin className="w-4 h-4 text-gray-500" />
-                          <Text>{serviceData.address.completeAddress}</Text>
+                          <Text>{serviceData.address?.completeAddress}</Text>
                         </div>
                       </Space>
                     </Space>
@@ -327,30 +163,10 @@ export default function VendorServicePage() {
                   <Card title="Service Details" className="h-full">
                     <Space direction="vertical" className="w-full">
                       <div className="flex justify-between">
-                        <Text strong>Base Price:</Text>
-                        <div>
-                          <Text delete type="secondary">
-                            ₹{serviceData.pricing.basePrice}
-                          </Text>
-                          <Text strong className="ml-2 text-green-600">
-                            ₹{serviceData.pricing.discountPrice}
-                          </Text>
-                        </div>
-                      </div>
-                      <div className="flex justify-between">
-                        <Text strong>Duration:</Text>
-                        <Text>
-                          {serviceData.duration.estimated} {serviceData.duration.unit}
-                        </Text>
-                      </div>
-                      <div className="flex justify-between">
                         <Text strong>Service Radius:</Text>
                         <Text>{serviceData.serviceRadius} km</Text>
                       </div>
-                      <div className="flex justify-between">
-                        <Text strong>Tax Included:</Text>
-                        <Text>{serviceData.pricing.taxIncluded ? 'Yes' : 'No'}</Text>
-                      </div>
+
                       <Divider />
                       <div>
                         <Text strong className="block mb-2">
@@ -470,9 +286,9 @@ export default function VendorServicePage() {
                         </Text>
                         <div className="flex items-center space-x-2">
                           <MapPin className="w-4 h-4 text-blue-500" />
-                          <Text>
+                          {/* <Text>
                             {serviceData.address.city}, {serviceData.address.state}
-                          </Text>
+                          </Text> */}
                         </div>
                         <Text type="secondary" className="block mt-1">
                           Within {serviceData.serviceRadius} km radius
@@ -482,18 +298,6 @@ export default function VendorServicePage() {
                   </Card>
                 </Col>
               </Row>
-            </div>
-          </TabPane>
-
-          <TabPane tab="Coupons & Offers" key="coupons">
-            <div className="p-6">
-              <div className="flex justify-between items-center mb-4">
-                <Title level={4}>Active Coupons</Title>
-                <Button type="primary" icon={<Plus className="w-4 h-4" />}>
-                  Add Coupon
-                </Button>
-              </div>
-              <Table dataSource={serviceData.coupons} columns={couponColumns} pagination={false} />
             </div>
           </TabPane>
 
@@ -518,7 +322,7 @@ export default function VendorServicePage() {
             </div>
           </TabPane>
 
-          <TabPane tab="Reviews" key="reviews">
+          {/* <TabPane tab="Reviews" key="reviews">
             <div className="p-6">
               <Row gutter={[24, 24]}>
                 <Col xs={24} lg={8}>
@@ -560,7 +364,7 @@ export default function VendorServicePage() {
                 </Col>
               </Row>
             </div>
-          </TabPane>
+          </TabPane> */}
 
           <TabPane tab="Settings" key="settings">
             <div className="p-6">

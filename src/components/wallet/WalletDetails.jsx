@@ -104,7 +104,26 @@ const WalletDetails = ({ walletId = '1' }) => {
       width: 120,
       render: (amount) => (
         <Text strong className="text-green-600">
-          +₹{amount.toLocaleString()}
+          ₹{amount.toLocaleString()}
+        </Text>
+      ),
+    },
+    {
+      title: 'Transaction Type',
+      dataIndex: 'transactionType',
+      key: 'transactionType',
+      width: 120,
+      render: (transactionType) => (
+        <Text>
+          {transactionType === 'credit' ? (
+            <span className="flex items-center gap-1">
+              <ArrowUpOutlined /> Credit
+            </span>
+          ) : (
+            <span className="flex items-center gap-1">
+              <ArrowDownOutlined /> Debit
+            </span>
+          )}
         </Text>
       ),
     },
@@ -158,18 +177,6 @@ const WalletDetails = ({ walletId = '1' }) => {
       },
 
       centered: true,
-    });
-  };
-
-  const handleSuspendWallet = () => {
-    Modal.confirm({
-      title: 'Suspend Wallet',
-      content: 'Are you sure you want to suspend this wallet?',
-      okText: 'Suspend',
-      okType: 'danger',
-      onOk: () => {
-        console.log('Suspend wallet:', walletId);
-      },
     });
   };
 

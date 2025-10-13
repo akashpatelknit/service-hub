@@ -41,7 +41,7 @@ const KYCStats = ({ stats }) => {
         badge="Approved"
         badgeColor="green"
       />
-      <StatCard
+      {/* <StatCard
         icon={EyeOutlined}
         title="Under Review"
         value={stats.underReview}
@@ -49,7 +49,7 @@ const KYCStats = ({ stats }) => {
         subtitle="Manual Checking"
         badge="Review"
         badgeColor="purple"
-      />
+      /> */}
       <StatCard
         icon={DollarOutlined}
         title="Payment Verified"
@@ -59,7 +59,7 @@ const KYCStats = ({ stats }) => {
         badge="Payment"
         badgeColor="cyan"
       />
-      <StatCard
+      {/* <StatCard
         icon={WarningOutlined}
         title="High Risk"
         value={stats.highRisk}
@@ -67,7 +67,7 @@ const KYCStats = ({ stats }) => {
         subtitle="Flagged Accounts"
         badge="Risk"
         badgeColor="red"
-      />
+      /> */}
     </Row>
   );
 };

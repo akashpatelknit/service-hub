@@ -1,20 +1,5 @@
 import { useState, useMemo } from 'react';
-import {
-  Button,
-  Card,
-  Input,
-  Select,
-  Table,
-  Tag,
-  Tooltip,
-  Avatar,
-  Dropdown,
-  Typography,
-  Space,
-  Badge,
-  Progress,
-  Steps,
-} from 'antd';
+import { Button, Input, Select, Tag, Tooltip, Avatar, Dropdown, Typography, Space, Badge, Progress, Steps } from 'antd';
 
 import {
   SearchOutlined,
@@ -31,19 +16,20 @@ import {
   ExclamationCircleOutlined,
   StarOutlined,
   ReloadOutlined,
-  ExportOutlined,
   DollarOutlined,
 } from '@ant-design/icons';
 
 import { useNavigate } from 'react-router-dom';
-import { useAllBankAccounts } from '../../hooks/queries/useBankAccounts';
 import { isArray } from 'lodash';
+import BankDetailsStats from '@/components/stats/BankDetailsStats';
+import PageHeader from '@/components/common/PageHeader';
+import DataTable from '@/components/table/DataTable';
+import { useDataFetch } from '@/hooks/useData';
+import { ENDPOINTS } from '@/apis/endpoints';
 
-const { Text } = Typography;
 const { Option } = Select;
-const { Step } = Steps;
 
-const BankAccountTable = ({ accountType = 'all', title = 'Bank Account Management' }) => {
+const BankAccountTable = ({ accountType = 'all' }) => {
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [verificationFilter, setVerificationFilter] = useState('all');
@@ -51,9 +37,11 @@ const BankAccountTable = ({ accountType = 'all', title = 'Bank Account Managemen
   const [userTypeFilter, setUserTypeFilter] = useState('all');
   const [bankFilter, setBankFilter] = useState('all');
 
-  const { data: bankAccounts, isLoading } = useAllBankAccounts({ status: accountType });
+  const { data: d, isLoading } = useDataFetch(ENDPOINTS.BANK_ACCOUNTS.ALL_BANK_ACCOUNTS, {
+    status: accountType,
+  });
 
-  const data = isArray(bankAccounts) ? bankAccounts : [];
+  const data = isArray(d?.bankAccounts) ? d?.bankAccounts : [];
 
   // Status configurations
   const verificationStatusConfig = {
@@ -220,7 +208,7 @@ const BankAccountTable = ({ accountType = 'all', title = 'Bank Account Managemen
       key: 'limits',
       width: 120,
       render: (_, record) => (
-        <div className="space-y-1 text-center">
+        <div className="space-y-1">
           <div>
             <div className="text-sm font-medium text-gray-900">
               ₹{(record.limits?.dailyLimit || 0).toLocaleString()}
@@ -239,7 +227,7 @@ const BankAccountTable = ({ accountType = 'all', title = 'Bank Account Managemen
       key: 'status',
       width: 100,
       render: (_, record) => (
-        <div className="text-center">
+        <div>
           <Badge status={record.isActive ? 'success' : 'error'} text={record.isActive ? 'Active' : 'Inactive'} />
           {!record.isActive && <div className="text-xs text-red-500 mt-1">Disabled</div>}
         </div>
@@ -257,22 +245,22 @@ const BankAccountTable = ({ accountType = 'all', title = 'Bank Account Managemen
       fixed: 'right',
       render: (_, record) => (
         <Space size="small">
-          <Tooltip title="View Details">
+          {/* <Tooltip title="View Details">
             <Button
               size="small"
               type="text"
               icon={<EyeOutlined />}
               onClick={() => navigate(`/bank-accounts/${record?._id}`)}
             />
-          </Tooltip>
-          <Tooltip title="Edit Account">
+          </Tooltip> */}
+          {/* <Tooltip title="Edit Account">
             <Button
               size="small"
               type="text"
               icon={<EditOutlined />}
               onClick={() => console.log('Edit account:', record._id)}
             />
-          </Tooltip>
+          </Tooltip> */}
           <Dropdown
             menu={{
               items: [
@@ -396,123 +384,71 @@ const BankAccountTable = ({ accountType = 'all', title = 'Bank Account Managemen
     return { total, verified, pending, primary, active };
   }, [filteredData]);
 
-  // Get unique banks for filter
   const uniqueBanks = [...new Set(data.map((item) => item.bankName))].filter(Boolean);
 
-  const clearFilters = () => {
-    setSearch('');
-    setVerificationFilter('all');
-    setAccountTypeFilter('all');
-    setUserTypeFilter('all');
-    setBankFilter('all');
-  };
-
-  const hasActiveFilters =
-    search ||
-    verificationFilter !== 'all' ||
-    accountTypeFilter !== 'all' ||
-    userTypeFilter !== 'all' ||
-    bankFilter !== 'all';
-
   return (
-    <div className="space-y-6">
-      {/* Main Table */}
-      <Card
-        title={
-          <div className="flex items-center justify-between">
-            <Text strong className="text-lg text-gray-800">
-              {title}
-            </Text>
-            <Space>
-              <Button icon={<ReloadOutlined />}>Refresh</Button>
-              <Button icon={<ExportOutlined />}>Export</Button>
-            </Space>
-          </div>
+    <div className="space-y-4">
+      <PageHeader
+        title="Bank Details Management"
+        subtitle="Manage vendor and user bank accounts, verification, and status"
+        actions={
+          <Space>
+            <Button icon={<ReloadOutlined />}>Refresh</Button>
+          </Space>
         }
-        className="shadow-sm"
-        styles={{ body: { padding: 0 } }}
-      >
-        {/* Filters */}
-        <div className="px-4 py-3 bg-gray-50 border-b border-gray-200">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-3">
-            <div className="lg:col-span-2">
-              <Input
-                placeholder="Search accounts..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                prefix={<SearchOutlined className="text-gray-400" />}
-                allowClear
-              />
-            </div>
-            <Select
-              placeholder="Verification"
-              value={verificationFilter}
-              onChange={setVerificationFilter}
-              className="w-full"
-            >
-              <Option value="all">All Status</Option>
-              <Option value="pending">Pending</Option>
-              <Option value="verified">Verified</Option>
-              <Option value="rejected">Rejected</Option>
-            </Select>
-            <Select
-              placeholder="Account Type"
-              value={accountTypeFilter}
-              onChange={setAccountTypeFilter}
-              className="w-full"
-            >
-              <Option value="all">All Types</Option>
-              <Option value="savings">Savings</Option>
-              <Option value="current">Current</Option>
-              <Option value="salary">Salary</Option>
-            </Select>
-            <Select placeholder="User Type" value={userTypeFilter} onChange={setUserTypeFilter} className="w-full">
-              <Option value="all">All Users</Option>
-              <Option value="User">Customers</Option>
-              <Option value="Vendor">Vendors</Option>
-              <Option value="Admin">Admins</Option>
-            </Select>
-            <Select placeholder="Bank" value={bankFilter} onChange={setBankFilter} className="w-full">
-              <Option value="all">All Banks</Option>
-              {uniqueBanks.map((bank) => (
-                <Option key={bank} value={bank}>
-                  {bank}
-                </Option>
-              ))}
-            </Select>
-          </div>
+      />
+      <BankDetailsStats stats={stats} />
 
-          {hasActiveFilters && (
-            <div className="mt-3 flex justify-between items-center">
-              <Text type="secondary" className="text-sm">
-                Showing {filteredData.length} of {data.length} accounts
-              </Text>
-              <Button size="small" onClick={clearFilters} type="link">
-                Clear all filters
-              </Button>
-            </div>
-          )}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-3">
+        <div className="lg:col-span-2">
+          <Input
+            placeholder="Search accounts..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            prefix={<SearchOutlined className="text-gray-400" />}
+            allowClear
+          />
         </div>
+        <Select
+          placeholder="Verification"
+          value={verificationFilter}
+          onChange={setVerificationFilter}
+          className="w-full"
+        >
+          <Option value="all">All Status</Option>
+          <Option value="pending">Pending</Option>
+          <Option value="verified">Verified</Option>
+          <Option value="rejected">Rejected</Option>
+        </Select>
+        <Select placeholder="Account Type" value={accountTypeFilter} onChange={setAccountTypeFilter} className="w-full">
+          <Option value="all">All Types</Option>
+          <Option value="savings">Savings</Option>
+          <Option value="current">Current</Option>
+          <Option value="salary">Salary</Option>
+        </Select>
+        <Select placeholder="User Type" value={userTypeFilter} onChange={setUserTypeFilter} className="w-full">
+          <Option value="all">All Users</Option>
+          <Option value="User">Customers</Option>
+          <Option value="Vendor">Vendors</Option>
+          <Option value="Admin">Admins</Option>
+        </Select>
+        <Select placeholder="Bank" value={bankFilter} onChange={setBankFilter} className="w-full">
+          <Option value="all">All Banks</Option>
+          {uniqueBanks.map((bank) => (
+            <Option key={bank} value={bank}>
+              {bank}
+            </Option>
+          ))}
+        </Select>
+      </div>
 
-        {/* Table */}
-        <Table
-          columns={columns}
-          dataSource={filteredData}
-          rowKey="_id"
-          loading={isLoading}
-          scroll={{ x: 1200 }}
-          pagination={{
-            total: filteredData.length,
-            pageSize: 10,
-            showSizeChanger: true,
-            showQuickJumper: true,
-            showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} accounts`,
-            style: { marginRight: 16, marginBottom: 16, marginTop: 16 },
-          }}
-          size="middle"
-          rowClassName={(record) => (record.isPrimary ? 'bg-yellow-50' : '')}
-        />
-      </Card>
+      <DataTable
+        columns={columns}
+        tableData={filteredData}
+        loading={isLoading}
+        pagination={d?.pagination}
+        size="middle"
+      />
     </div>
   );
 };

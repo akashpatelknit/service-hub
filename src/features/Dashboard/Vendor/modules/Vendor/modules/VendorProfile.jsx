@@ -38,15 +38,12 @@ import {
   BankOutlined,
 } from '@ant-design/icons';
 
-import { useVendorStore } from '../../../store';
-import { fetchVendorBookings, fetchVendorById, fetchVendorServices, fetchVendorTransactions } from '../../../apis';
-
-import ServiceTable from '../../../../../../components/services/ServiceTable';
-import ServiceBookingTable from '../../../../../../components/bookings/BookingTable';
-import TransactionsTable from '../../../../../../components/transactions/TransactionTable';
 import { useVendorById } from '../../../../../../hooks/queries/useVendorQueries';
-import { useGetServicesByVendor } from '../../../../../../hooks/queries/useService';
 import { useVendorTransactions } from '@/hooks/queries/useTransactionQueries';
+import useVendorProfile from '@/hooks/useVendorProfie';
+import DataTable from '@/components/table/DataTable';
+import { useDataFetch } from '@/hooks/useData';
+import { ENDPOINTS } from '@/apis/endpoints';
 
 const { Title, Text } = Typography;
 const { TabPane } = Tabs;
@@ -54,9 +51,8 @@ const { TabPane } = Tabs;
 const VendorProfile = () => {
   const params = useParams();
   const navigate = useNavigate();
-  const [vendorServices, setVendorServices] = useState([]);
-  const [vendorBookings, setVendorBookings] = useState([]);
-  const [transactions, setTransactions] = useState([]);
+  const { serviceColumns, transactionColumns, bookingsColumns } = useVendorProfile();
+
   const [loading, setLoading] = useState(false);
   const [activeTab, setActiveTab] = useState('overview');
   const [dateRange, setDateRange] = useState([
@@ -65,8 +61,12 @@ const VendorProfile = () => {
   ]);
 
   const { data, isLoading } = useVendorById(params.id);
-  const { serviceData } = useGetServicesByVendor(params.id);
   const { data: vendorTransactions, isLoading: transactionLoading } = useVendorTransactions(params.id);
+  const { data: services } = useDataFetch(ENDPOINTS.VENDOR_SERVICES.SERVICES_BY_VENDOR(params.id));
+  const { data: bookings } = useDataFetch(ENDPOINTS.BOOKINGS.VENDOR_BY_ID(params.id));
+
+  const vendorServices = services?.services || [];
+  const vendorBookings = bookings?.bookings || [];
 
   const vendorProfile = data;
   const transactionTableData = vendorTransactions?.transactions || [];
@@ -114,15 +114,14 @@ const VendorProfile = () => {
         </Button>
       </div>
 
-      {/* Enhanced Profile Header */}
-      <Card  style={{ borderRadius: '12px' }}>
+      <Card style={{ borderRadius: '12px' }}>
         <Row gutter={[24, 24]} align="middle">
           <Col xs={24} sm={8} md={6} lg={4}>
             <div className="text-center">
               <div className="relative inline-block">
                 <Avatar
                   size={120}
-                  src={vendorProfile?.avatar}
+                  src={vendorProfile?.selfieImage}
                   className="border-4 border-blue-100"
                   icon={<UserOutlined />}
                 >
@@ -152,7 +151,7 @@ const VendorProfile = () => {
 
           <Col xs={24} sm={16} md={12} lg={12}>
             <div className="space-y-3">
-              <div>
+              <div className='capitalize'>
                 <Title level={2} className="!mb-1">
                   {vendorProfile?.firstName} {vendorProfile?.middleName} {vendorProfile?.lastName}
                 </Title>
@@ -266,9 +265,8 @@ const VendorProfile = () => {
       </Card>
 
       {/* Main Content Tabs */}
-      <Card  style={{ borderRadius: '12px' }}>
+      <Card style={{ borderRadius: '12px' }}>
         <Tabs activeKey={activeTab} onChange={setActiveTab} size="large">
-          {/* Overview Tab */}
           <TabPane tab="Overview" key="overview">
             <Row gutter={[24, 24]}>
               <Col xs={24} lg={12}>
@@ -424,36 +422,16 @@ const VendorProfile = () => {
             </Row>
           </TabPane>
 
-          {/* Services Tab */}
           <TabPane tab={`Services (${vendorServices.length})`} key="services">
-            <ServiceTable
-              tableData={vendorServices}
-              loading={loading}
-              isAddServiceAcess={false}
-              title="Vendor Services"
-            />
+            <DataTable columns={serviceColumns} tableData={vendorServices} isScroll={false} size="small" />
           </TabPane>
 
-          {/* Bookings Tab */}
           <TabPane tab={`Bookings (${vendorBookings.length})`} key="bookings">
-            <ServiceBookingTable
-              tableData={vendorBookings}
-              loading={loading}
-              dateRange={dateRange}
-              setDateRange={setDateRange}
-              title="Service Bookings"
-              isShowDateFilter={true}
-            />
+            <DataTable columns={bookingsColumns} tableData={vendorBookings} isScroll={false} size="small" />
           </TabPane>
 
-          {/* Transactions Tab */}
           <TabPane tab={`Transactions (${transactionTableData.length})`} key="transactions">
-            <TransactionsTable
-              tableData={transactionTableData}
-              loading={loading}
-              dateRange={dateRange}
-              setDateRange={setDateRange}
-            />
+            <DataTable columns={transactionColumns} tableData={transactionTableData} isScroll={false} size="small" />
           </TabPane>
 
           {/* Wallet & Payments Tab */}

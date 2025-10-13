@@ -124,9 +124,32 @@ export const ENDPOINTS = {
     INDEX: '/banner',
   },
   BOOKINGS: {
+    // Core
+    BOOK_SERVICE: '/bookings/service/book',
+    ACCEPT_SERVICE: (bookingId) => `/bookings/accept-service/${bookingId}`,
+
+    // Status
+    GET_STATUS: (bookingId) => `/bookings/status/${bookingId}`,
+    UPDATE_STATUS: (bookingId) => `/bookings/status/${bookingId}`,
+
+    // Admin Views
     INDEX: '/bookings/all',
     ACTIVE_BOOKINGS: '/bookings/active',
+
+    // Vendor Views
+    VENDOR_ALL: '/bookings/vendor',
+    VENDOR_ACTIVE: '/bookings/vendor/active',
+    VENDOR_BY_ID: (vendorId) => `/bookings/vendor/${vendorId}`,
+
+    // User Views
+    USER_ACTIVE: '/bookings/user/active',
+    USER_BY_ID: (userId) => `/bookings/user/${userId}`,
+
+    // Add-ons
+    ADD_ADDON: '/bookings/addons',
+    REMOVE_ADDON: '/bookings/addons/remove',
   },
+
   COUPON: {
     INDEX: '/coupons/all',
   },
@@ -143,6 +166,8 @@ export const ENDPOINTS = {
   OPTIONS: {
     VENDORS: '/options/vendors',
     USERS: '/options/users',
+    CATEGORIES: '/options/categories',
+    SUB_CATEGORIES: (id) => `/options/subcategories/${id}`,
   },
   MEMBERSHIP: {
     INDEX: '/memberships/all',

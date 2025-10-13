@@ -18,6 +18,7 @@ import {
 import DeleteWithConfirmation from '@/components/DeleteWithConfirmation';
 import { useState } from 'react';
 import { useMutate } from '@/hooks/useMutate';
+import { ArrowRight } from 'lucide-react';
 
 const { Text } = Typography;
 
@@ -88,24 +89,15 @@ const useMembershipContainer = () => {
       fixed: 'left',
       render: (_, record) => (
         <div className="flex items-center gap-3">
-          <Avatar
-            size={40}
-            icon={getMemberTypeIcon(record.memberType)}
-            className={`${
-              record.memberType === 'Vendor' ? 'bg-blue-100 text-blue-600' : 'bg-green-100 text-green-600'
-            }`}
-          />
-          <div className="flex-1 min-w-0">
-            <Text
-              className="text-[#1976D2] font-medium cursor-pointer hover:underline block truncate"
-              onClick={() => navigate(`/memberships/${record._id}`)}
-            >
-              {record.memberId?.name || record.memberId?.businessName || 'N/A'}
-            </Text>
-            <Tag color={record.memberType === 'Vendor' ? 'blue' : 'green'} size="small">
-              {record.memberType}
-            </Tag>
-          </div>
+          <Text
+            className="text-[#1976D2] font-medium cursor-pointer hover:underline block truncate"
+            onClick={() => navigate(`/memberships/${record._id}`)}
+          >
+            {record.memberId?.name || record.memberId?.businessName || 'N/A'}
+          </Text>
+          <Tag color={record.memberType === 'Vendor' ? 'blue' : 'green'} size="small">
+            {record.memberType === 'Vendor' ? 'V' : 'U'}
+          </Tag>
         </div>
       ),
     },
@@ -127,10 +119,10 @@ const useMembershipContainer = () => {
     {
       title: 'Price',
       key: 'price',
-      width: 100,
+      width: 140,
       render: (_, record) => (
-        <div>
-          <Text className="font-semibold text-green-600">₹{record.planId?.price || 0}</Text>
+        <div className="flex items-center gap-2">
+          <Text>₹ {record.planId?.price || 0}</Text>
           <div className="text-xs text-gray-500">{record.planId?.durationInDays} days</div>
         </div>
       ),
@@ -140,16 +132,18 @@ const useMembershipContainer = () => {
     {
       title: 'Duration',
       key: 'duration',
-      width: 150,
+      width: 250,
       render: (_, record) => (
         <div className="space-y-1">
           <div className="flex items-center gap-1 text-sm">
             <CalendarOutlined className="text-gray-500" />
-            <Text>{formatDate(record.startDate)}</Text>
+            <div className="flex items-center gap-1 text-sm">
+              <Text>{formatDate(record.startDate)}</Text>
+              <ArrowRight size={15} />
+              <Text>{formatDate(record.endDate)}</Text>
+            </div>
           </div>
-          <div className="flex items-center gap-1 text-sm">
-            <Text>to {formatDate(record.endDate)}</Text>
-          </div>
+          <div className="flex items-center gap-1 text-sm"></div>
         </div>
       ),
     },
@@ -163,7 +157,7 @@ const useMembershipContainer = () => {
         const daysLeft = getDaysRemaining(record.endDate);
         const isExpired = daysLeft === 0 && record.status !== 'EXPIRED';
         return (
-          <div className="text-center">
+          <div className="flex items-center gap-2">
             <Text
               className={`font-semibold ${
                 daysLeft <= 7 ? 'text-red-600' : daysLeft <= 30 ? 'text-orange-600' : 'text-green-600'
@@ -182,6 +176,13 @@ const useMembershipContainer = () => {
       },
     },
 
+    {
+      title: 'Membership Usage',
+      key: 'usage',
+      width: 150,
+      render: (_, record) => `₹ ${record.membershipUsage || 0}`,
+    },
+
     // Status
     {
       title: 'Status',
@@ -189,22 +190,9 @@ const useMembershipContainer = () => {
       width: 100,
       render: (_, record) => (
         <div className="flex items-center gap-2">
-          {getStatusIcon(record.status)}
           <Tag color={getStatusColor(record.status)} size="small">
             {record.status}
           </Tag>
-        </div>
-      ),
-    },
-
-    // Auto Renew
-    {
-      title: 'Auto Renew',
-      key: 'autoRenew',
-      width: 100,
-      render: (_, record) => (
-        <div className="flex justify-center">
-          <Switch size="small" checked={record.autoRenew} />
         </div>
       ),
     },
@@ -217,14 +205,13 @@ const useMembershipContainer = () => {
       render: (_, record) => (
         <div className="space-y-1">
           <div className="flex items-center gap-1">
-            <CreditCardOutlined className="text-blue-500" />
-            <Tag color={getPaymentMethodColor(record.paymentDetails?.paymentMethod)} size="small">
+            {record.paymentDetails?.amountPaid > 0 && (
+              <Text className="text-sm  text-green-600">₹{record.paymentDetails.amountPaid}</Text>
+            )}
+            <Tag color={getPaymentMethodColor(record.paymentDetails?.paymentMethod)} size="small" className="uppercase">
               {record.paymentDetails?.paymentMethod || 'FREE'}
             </Tag>
           </div>
-          {record.paymentDetails?.amountPaid > 0 && (
-            <Text className="text-sm text-green-600">₹{record.paymentDetails.amountPaid}</Text>
-          )}
         </div>
       ),
     },

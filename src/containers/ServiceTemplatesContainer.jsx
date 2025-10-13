@@ -1,6 +1,6 @@
 import PageHeader from '@/components/common/PageHeader';
 import DataTable from '@/components/table/DataTable';
-import { Button, Drawer, message, Space } from 'antd';
+import { Button, Drawer, message, Select, Space } from 'antd';
 import ServiceTemplatesStats from '@/components/stats/ServiceTemplatesStats';
 import useServiceTemplateContainer from '@/hooks/services/useServiceTemplates';
 
@@ -18,6 +18,8 @@ const ServiceTemplatesContainer = () => {
     limit: 10,
     sortBy: 'createdAt',
     sortOrder: 'desc',
+    category: null,
+    subCategory: null,
   });
 
   const { data, isLoading, refetch } = useDataFetch(ENDPOINTS.SERVICE_TEMPLATES.ALL_TEMPLATES, {
@@ -31,6 +33,11 @@ const ServiceTemplatesContainer = () => {
   const { data: addonData, loading: addonLoading } = useDataFetch(ENDPOINTS.ADDON.INDEX, {
     invalidateKey: 'addons',
   });
+
+  const { data: categoriesOptions } = useDataFetch(ENDPOINTS.OPTIONS.CATEGORIES);
+  const { data: subCategoriesOptions } = useDataFetch(ENDPOINTS.OPTIONS.SUB_CATEGORIES(filters.category || undefined));
+
+  console.log('categoriesOptions', categoriesOptions);
 
   const { mutate } = useMutate('POST', {
     onSuccess: () => {
@@ -88,6 +95,8 @@ const ServiceTemplatesContainer = () => {
     }));
   };
 
+  console.log('filter', filters);
+
   return (
     <div className="space-y-4">
       <PageHeader
@@ -106,6 +115,27 @@ const ServiceTemplatesContainer = () => {
       />
 
       <ServiceTemplatesStats stats={stats} />
+
+      <div className="grid grid-cols-4 gap-4">
+        <Select
+          options={categoriesOptions}
+          className="w-full"
+          placeholder="Select category"
+          onChange={(value) => setFilters({ ...filters, category: value })}
+          value={filters.category}
+          allowClear
+          showSearch
+        />
+        <Select
+          options={subCategoriesOptions}
+          className="w-full"
+          placeholder="Select subcategory"
+          onChange={(value) => setFilters({ ...filters, subCategory: value })}
+          value={filters.subCategory}
+          allowClear
+          showSearch
+        />
+      </div>
 
       <DataTable
         tableData={tableData}
