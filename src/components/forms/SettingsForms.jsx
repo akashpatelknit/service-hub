@@ -141,6 +141,7 @@ const SettingsForm = ({ onSuccess, onError, onCancel, disabled = false }) => {
 
         // Analytics
         analyticsEnabled: settings.analyticsEnabled ?? true,
+        membershipDiscountRate: settings.membershipDiscountRate,
       });
     } else {
       form.resetFields();
@@ -208,6 +209,7 @@ const SettingsForm = ({ onSuccess, onError, onCancel, disabled = false }) => {
           defaultCurrency: values.defaultCurrency,
           defaultLanguage: values.defaultLanguage,
           analyticsEnabled: values.analyticsEnabled,
+          membershipDiscountRate: values.membershipDiscountRate,
         };
 
         // Call your API here
@@ -294,50 +296,20 @@ const SettingsForm = ({ onSuccess, onError, onCancel, disabled = false }) => {
             </Row>
           </Card>
 
-          {/* <Card title="Customer Cancellation Charges" className="mb-4">
-            <Row gutter={16}>
-              <Col span={8}>
-                <Form.Item name="customerCancellationWithinFree" label="Within Free Window (₹)">
-                  <InputNumber prefix="₹" style={{ width: '100%' }} min={0} />
-                </Form.Item>
-              </Col>
-              <Col span={8}>
-                <Form.Item name="customerCancellationLessThan24" label="Less Than 24 Hours (%)">
-                  <InputNumber suffix="%" style={{ width: '100%' }} min={0} max={100} />
-                </Form.Item>
-              </Col>
-              <Col span={8}>
-                <Form.Item name="customerCancellationLessThan2" label="Less Than 2 Hours (%)">
-                  <InputNumber suffix="%" style={{ width: '100%' }} min={0} max={100} />
-                </Form.Item>
-              </Col>
-            </Row>
-          </Card> */}
-
-          {/* <Card title="Vendor Cancellation Penalty" className="mb-4">
-            <Row gutter={16}>
-              <Col span={8}>
-                <Form.Item name="vendorCancellationFirst" label="First Cancellation (₹)">
-                  <InputNumber prefix="₹" style={{ width: '100%' }} min={0} />
-                </Form.Item>
-              </Col>
-              <Col span={8}>
-                <Form.Item name="vendorCancellationSecond" label="Second Cancellation (₹)">
-                  <InputNumber prefix="₹" style={{ width: '100%' }} min={0} />
-                </Form.Item>
-              </Col>
-              <Col span={8}>
-                <Form.Item name="vendorCancellationThird" label="Third Cancellation (₹)">
-                  <InputNumber prefix="₹" style={{ width: '100%' }} min={0} />
-                </Form.Item>
-              </Col>
-            </Row>
-          </Card> */}
-
           <Card title="Service Tax" className="mb-4">
             <Row gutter={16}>
               <Col span={12}>
                 <Form.Item name="serviceTaxRate" label="Service Tax Rate (%)">
+                  <InputNumber suffix="%" style={{ width: '100%' }} min={0} max={100} />
+                </Form.Item>
+              </Col>
+            </Row>
+          </Card>
+
+          <Card title="Membership Discount" className="mb-4">
+            <Row gutter={16}>
+              <Col span={12}>
+                <Form.Item name="membershipDiscountRate" label="Discount Rate (%)">
                   <InputNumber suffix="%" style={{ width: '100%' }} min={0} max={100} />
                 </Form.Item>
               </Col>
@@ -411,36 +383,6 @@ const SettingsForm = ({ onSuccess, onError, onCancel, disabled = false }) => {
       ),
       children: (
         <>
-          {/* <Card title="Booking Settings" className="mb-4">
-            <Row gutter={16}>
-              <Col span={12}>
-                <Form.Item name="bookingCancellationTime" label="Free Cancellation Time (hours)">
-                  <InputNumber style={{ width: '100%' }} min={0} placeholder="Hours before booking" />
-                </Form.Item>
-              </Col>
-            </Row>
-          </Card> */}
-
-          {/* <Card title="Rating & Review Settings" className="mb-4">
-            <Row gutter={16}>
-              <Col span={8}>
-                <Form.Item name="minimumRatingRequired" label="Minimum Rating Required">
-                  <InputNumber style={{ width: '100%' }} min={0} max={5} step={0.1} />
-                </Form.Item>
-              </Col>
-              <Col span={8}>
-                <Form.Item name="autoSuspendBelowRating" label="Auto Suspend Below Rating">
-                  <InputNumber style={{ width: '100%' }} min={0} max={5} step={0.1} />
-                </Form.Item>
-              </Col>
-              <Col span={8}>
-                <Form.Item name="reviewMandatory" label="Review Mandatory" valuePropName="checked">
-                  <Switch checkedChildren="Yes" unCheckedChildren="No" />
-                </Form.Item>
-              </Col>
-            </Row>
-          </Card> */}
-
           <Card title="Customer Rewards" className="mb-4">
             <Row gutter={16}>
               <Col span={8}>
@@ -453,19 +395,8 @@ const SettingsForm = ({ onSuccess, onError, onCancel, disabled = false }) => {
                   <InputNumber prefix="₹" style={{ width: '100%' }} min={0} />
                 </Form.Item>
               </Col>
-              {/* <Col span={8}>
-                <Form.Item name="firstBookingDiscount" label="First Booking Discount (%)">
-                  <InputNumber suffix="%" style={{ width: '100%' }} min={0} max={100} />
-                </Form.Item>
-              </Col> */}
             </Row>
-            <Row gutter={16}>
-              {/* <Col span={12}>
-                <Form.Item name="loyaltyPointsPerBooking" label="Loyalty Points Per Booking">
-                  <InputNumber style={{ width: '100%' }} min={0} />
-                </Form.Item>
-              </Col> */}
-            </Row>
+            <Row gutter={16}></Row>
           </Card>
         </>
       ),

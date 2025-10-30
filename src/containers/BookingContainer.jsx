@@ -147,7 +147,8 @@ const BookingContainer = ({ bookingType }) => {
           </Space>
         }
       />
-      <ServicePerformanceCard />
+
+      {/* <ServicePerformanceCard /> */}
       <div className="flex items-center justify-between gap-4">
         <div className="flex-1 max-w-md">
           <Input
@@ -195,7 +196,7 @@ const BookingContainer = ({ bookingType }) => {
         columns={columns}
         tableData={paginatedData}
         loading={loading}
-        pagination={modifiedPagination}
+        pagination={originalPagination}
         onPaginationChange={handlePaginationChange}
       />
     </div>
