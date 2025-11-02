@@ -17,6 +17,7 @@ import {
   ReloadOutlined,
   StarOutlined,
 } from '@ant-design/icons';
+import UserStats from '@/components/stats/UserStats';
 
 const { Search } = Input;
 const { Option } = Select;
@@ -134,7 +135,7 @@ const UserContainer = () => {
   );
 
   return (
-    <div className="user-container">
+    <div className="space-y-4">
       <PageHeader
         title="User Management"
         subtitle="Manage platform users, verifications, and user analytics"
@@ -155,54 +156,10 @@ const UserContainer = () => {
         }
       />
 
-      {/* Statistics Overview */}
-      <Row gutter={[16, 16]} className="mb-6">
-        <Col xs={24} sm={12} md={6}>
-          <Card size="small">
-            <Statistic
-              title="Total Users"
-              value={stats.total}
-              prefix={<UserOutlined style={{ color: '#1890ff' }} />}
-              valueStyle={{ color: '#1890ff' }}
-            />
-          </Card>
-        </Col>
-        <Col xs={24} sm={12} md={6}>
-          <Card size="small">
-            <Statistic
-              title="Verified Users"
-              value={stats.verified}
-              prefix={<CheckCircleOutlined style={{ color: '#52c41a' }} />}
-              valueStyle={{ color: '#52c41a' }}
-              suffix={`/ ${stats.total}`}
-            />
-          </Card>
-        </Col>
-        <Col xs={24} sm={12} md={6}>
-          <Card size="small">
-            <Statistic
-              title="Premium Members"
-              value={stats.premium}
-              prefix={<CrownOutlined style={{ color: '#faad14' }} />}
-              valueStyle={{ color: '#faad14' }}
-            />
-          </Card>
-        </Col>
-        <Col xs={24} sm={12} md={6}>
-          <Card size="small">
-            <Statistic
-              title="Recent Joins"
-              value={stats.recentJoined}
-              prefix={<StarOutlined style={{ color: '#722ed1' }} />}
-              valueStyle={{ color: '#722ed1' }}
-              suffix="(7 days)"
-            />
-          </Card>
-        </Col>
-      </Row>
+      <UserStats stats={stats} />
 
       {/* Search and Filters */}
-      <Row gutter={[16, 16]} className="mb-4">
+      <Row gutter={[16, 16]}>
         <Col xs={24} md={8}>
           <Search placeholder="Search by name, email, or phone" allowClear size="middle" prefix={<SearchOutlined />} />
         </Col>

@@ -62,6 +62,7 @@ const VendorList = () => {
     search: '',
     status: '',
     verification: '',
+    kycStatus: 'approved',
   });
 
   const {
@@ -309,11 +310,11 @@ const VendorList = () => {
             </span>
           </div>
 
-          {wallet?.frozenBalance > 0 && (
+          {wallet?.pendingBalance > 0 && (
             <div className="flex justify-between items-center">
-              <span className="text-sm text-gray-600">Frozen:</span>
+              <span className="text-sm text-gray-600">Pending :</span>
               <span className="text-orange-600">
-                {wallet?.currency} {wallet?.frozenBalance?.toLocaleString()}
+                {wallet?.currency} {wallet?.pendingBalance?.toLocaleString()}
               </span>
             </div>
           )}

@@ -1,5 +1,4 @@
 import WithdrawalContainer from '@/containers/WithdrawalContainer';
-import React from 'react';
 
 const Withdrawal = () => {
   return (

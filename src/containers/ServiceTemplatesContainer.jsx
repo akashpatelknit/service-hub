@@ -37,8 +37,6 @@ const ServiceTemplatesContainer = () => {
   const { data: categoriesOptions } = useDataFetch(ENDPOINTS.OPTIONS.CATEGORIES);
   const { data: subCategoriesOptions } = useDataFetch(ENDPOINTS.OPTIONS.SUB_CATEGORIES(filters.category || undefined));
 
-  console.log('categoriesOptions', categoriesOptions);
-
   const { mutate } = useMutate('POST', {
     onSuccess: () => {
       message.success('Add-on assign successfully');
@@ -156,9 +154,9 @@ const ServiceTemplatesContainer = () => {
         <CreateServiceTemplate
           data={selectedTemplate}
           onSubmit={() => {
-            refetch();
             toggleModal();
             setSelectedTemplate(null);
+            refetch();
           }}
         />
       </Drawer>

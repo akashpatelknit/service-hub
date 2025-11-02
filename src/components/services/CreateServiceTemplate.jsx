@@ -63,7 +63,7 @@ const CreateServiceTemplate = ({ data, onSubmit }) => {
       onSubmit();
     },
     onError: (error) => {
-      message.error(`Failed to create add-on`);
+      message.error(error.message || `Failed to create add-on`);
     },
   });
 
@@ -98,6 +98,7 @@ const CreateServiceTemplate = ({ data, onSubmit }) => {
         updatedBy: data.updatedBy,
         defaultIncluded: data.defaultIncluded || [],
         defaultExcluded: data.defaultExcluded || [],
+        commissionRate: data.commissionRate,
       });
       setImageList(data.images || []);
       setFeatures(data.features || []);
@@ -212,6 +213,7 @@ const CreateServiceTemplate = ({ data, onSubmit }) => {
       message.error('Failed to create service template. Please try again.');
     } finally {
       setLoading(false);
+      onSubmit();
     }
   };
 
@@ -507,6 +509,11 @@ const CreateServiceTemplate = ({ data, onSubmit }) => {
                     <Option value="per_item">Per Item</Option>
                     <Option value="custom">Custom</Option>
                   </Select>
+                </Form.Item>
+              </Col>
+              <Col span={8}>
+                <Form.Item label="Commission (%)" name="commissionRate">
+                  <InputNumber style={{ width: '100%' }} placeholder="0" min={0} />
                 </Form.Item>
               </Col>
             </Row>

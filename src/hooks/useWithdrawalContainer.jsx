@@ -103,15 +103,15 @@ const useWithdrawalContainer = (refetch) => {
       ),
     },
     {
-      title: 'Approved/Reviewed By',
+      title: 'Approved',
       key: 'approvedBy',
       width: 180,
       render: (_, record) => (
         <>
-          {record.approvedBy || record.reviewedBy ? (
+          {record.approvedBy ? (
             <div className="flex flex-col">
               <Text className="text-sm text-gray-700">{record.approvedBy ? 'Approved' : 'Reviewed'} By</Text>
-              <Text className="text-xs text-gray-500">{record.approvedBy || record.reviewedBy}</Text>
+              <Text className="text-xs text-gray-500">{record.approvedBy.fullName}</Text>
             </div>
           ) : (
             <Text className="text-xs text-gray-400">—</Text>

@@ -1,37 +1,21 @@
 import { useState } from 'react';
 import dayjs from 'dayjs';
-import { Table, Button, Card, Input, Typography, Select, Row, Col, Statistic, Badge, Space } from 'antd';
-import {
-  EyeOutlined,
-  SafetyOutlined,
-  SearchOutlined,
-  FilterOutlined,
-  ExportOutlined,
-  CheckCircleOutlined,
-  ClockCircleOutlined,
-  WarningOutlined,
-  DollarOutlined,
-  FileTextOutlined,
-  PlusOutlined,
-} from '@ant-design/icons';
+import { Input, Typography, Select, Row, Col } from 'antd';
+import { SearchOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 
 import { isArray } from 'lodash';
-import Header from '@/components/ui/Header';
 import { useAllKYCs } from '@/hooks/queries/useKycQueries';
 import DateRange from '@/components/common/DateRange';
 import { useVendorContainer } from '@/hooks/vendor/useVendorContainer';
-import { ENDPOINTS } from '@/apis/endpoints';
 import PageHeader from '@/components/common/PageHeader';
 import KYCStats from '@/components/stats/KYCStats';
 import DataTable from '@/components/table/DataTable';
 
-const { Text } = Typography;
 const { Search } = Input;
 const { Option } = Select;
 
 const VendorKYCList = () => {
-  const navigate = useNavigate();
   const { data, isLoading } = useAllKYCs();
   const { columns } = useVendorContainer();
   const kycs = isArray(data) ? data : [];

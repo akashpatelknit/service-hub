@@ -54,8 +54,8 @@ export const useVendorContainer = () => {
         <div className="flex items-center gap-3">
           <div className="relative">
             <Avatar size={40} className="border-2 border-gray-200" icon={<UserOutlined />} src={record?.selfieImage}>
-              {record.vendor?.firstName?.[0]}
-              {record.vendor?.lastName?.[0]}
+              {record?.firstName?.[0]}
+              {record?.lastName?.[0]}
             </Avatar>
             {record.isKYCVerified && (
               <CheckCircleOutlined
@@ -70,10 +70,10 @@ export const useVendorContainer = () => {
                 className="text-[#1976D2] font-semibold cursor-pointer hover:underline truncate"
                 onClick={() => navigate(`/kyc/${record._id}`)}
               >
-                {record.vendor?.firstName} {record.vendor?.lastName}
+                {record?.firstName} {record?.lastName}
               </Text>
             </div>
-            <Text className="text-gray-600 text-sm block truncate">{record.vendor?.email}</Text>
+            <Text className="text-gray-600 text-sm block truncate">{record?.email}</Text>
             <Text className="text-gray-500 text-xs block">{record.phoneNumber}</Text>
           </div>
         </div>

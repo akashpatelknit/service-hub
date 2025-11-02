@@ -60,7 +60,7 @@ const VendorFilters = ({ filters, onFilterChange, dateRange, onDateRangeChange }
         <Select
           placeholder="Kyc Status"
           style={{ width: '100%' }}
-          value={filters.verification || undefined}
+          value={filters.kycStatus || undefined}
           onChange={handleVerificationChange}
           allowClear
         >

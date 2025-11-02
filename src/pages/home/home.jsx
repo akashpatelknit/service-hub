@@ -15,7 +15,7 @@ const HomePage = () => {
       <KeyPerformanceIndicators />
 
       <ServicePerformanceCard />
-      <LiveBookingOperations />
+      {/* <LiveBookingOperations /> */}
     </div>
   );
 };

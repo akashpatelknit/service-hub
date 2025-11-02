@@ -6,9 +6,8 @@ import { useDataFetch } from '@/hooks/useData';
 import { Badge, Button, Input, Space } from 'antd';
 import { useState, useCallback, useMemo, useEffect } from 'react';
 
-import { FilterOutlined, SearchOutlined, ClearOutlined, PlusOutlined, ReloadOutlined } from '@ant-design/icons';
+import { FilterOutlined, SearchOutlined, ClearOutlined, ReloadOutlined } from '@ant-design/icons';
 import PageHeader from '@/components/common/PageHeader';
-import ServicePerformanceCard from '@/components/ServicePerformanceCard';
 
 const BookingContainer = ({ bookingType }) => {
   const [isVisible, setIsVisible] = useState(false);
@@ -28,8 +27,6 @@ const BookingContainer = ({ bookingType }) => {
       status: bookingType,
     });
   }, [bookingType]);
-
-  console.log('bookingType', bookingType, filters);
 
   // Include pagination parameters in the API call
   const { data, loading, refetch } = useDataFetch(ENDPOINTS.BOOKINGS.INDEX, {
@@ -70,26 +67,6 @@ const BookingContainer = ({ bookingType }) => {
       );
     });
   }, [allBookings, searchQuery]);
-
-  // Create modified pagination for filtered results
-  const modifiedPagination = useMemo(() => {
-    if (!searchQuery.trim()) {
-      return originalPagination;
-    }
-
-    // For filtered results, we need to handle pagination differently
-    const totalFiltered = filteredBookings.length;
-    const totalPages = Math.ceil(totalFiltered / pageSize);
-
-    return {
-      currentPage: 1, // Always start from page 1 for search results
-      totalPages,
-      totalBookings: totalFiltered,
-      limit: pageSize,
-      hasNextPage: totalPages > 1,
-      hasPrevPage: false,
-    };
-  }, [filteredBookings.length, pageSize, searchQuery, originalPagination]);
 
   // Get paginated data for current page (only for search results)
   const paginatedData = useMemo(() => {

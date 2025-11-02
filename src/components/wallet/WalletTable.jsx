@@ -87,10 +87,6 @@ const WalletTable = ({ loading = false, walletType = 'all', title = 'Wallet Mana
       key: 'balance',
       width: 200,
       render: (_, record) => {
-        const availableBalance = record.balance - record.frozenBalance;
-        const utilizationPercentage =
-          record.frozenBalance > 0 ? ((record.frozenBalance / record.balance) * 100).toFixed(1) : 0;
-
         return (
           <div className="space-y-2">
             <div>
@@ -99,64 +95,64 @@ const WalletTable = ({ loading = false, walletType = 'all', title = 'Wallet Mana
               </Text>
               <div className="text-xs text-gray-500">Total Balance</div>
             </div>
-            {record.frozenBalance > 0 && (
+            {record.pendingBalance > 0 && (
               <div>
-                <Text className="text-orange-600 text-sm">₹{record.frozenBalance?.toLocaleString()} frozen</Text>
-                <Progress percent={utilizationPercentage} size="small" status="exception" showInfo={false} />
+                <Text className="text-orange-600 text-sm">₹ {record.pendingBalance?.toLocaleString()} pending</Text>
+                {/* <Progress percent={utilizationPercentage} size="small" status="exception" showInfo={false} /> */}
               </div>
             )}
-            <div className="text-xs text-blue-600">Available: ₹{availableBalance?.toLocaleString()}</div>
+            {/* <div className="text-xs text-blue-600">Available: ₹{availableBalance?.toLocaleString()}</div> */}
           </div>
         );
       },
       sorter: (a, b) => (a.balance || 0) - (b.balance || 0),
     },
-    {
-      title: 'Limits & Usage',
-      key: 'limits',
-      width: 180,
-      render: (_, record) => {
-        const dailyUsage = record.spending?.daily?.amount || 0;
-        const monthlyUsage = record.spending?.monthly?.amount || 0;
-        const dailyLimit = record.settings?.dailyLimit || 0;
-        const monthlyLimit = record.settings?.monthlyLimit || 0;
+    // {
+    //   title: 'Limits & Usage',
+    //   key: 'limits',
+    //   width: 180,
+    //   render: (_, record) => {
+    //     const dailyUsage = record.spending?.daily?.amount || 0;
+    //     const monthlyUsage = record.spending?.monthly?.amount || 0;
+    //     const dailyLimit = record.settings?.dailyLimit || 0;
+    //     const monthlyLimit = record.settings?.monthlyLimit || 0;
 
-        const dailyPercentage = dailyLimit > 0 ? ((dailyUsage / dailyLimit) * 100).toFixed(1) : 0;
-        const monthlyPercentage = monthlyLimit > 0 ? ((monthlyUsage / monthlyLimit) * 100).toFixed(1) : 0;
+    //     const dailyPercentage = dailyLimit > 0 ? ((dailyUsage / dailyLimit) * 100).toFixed(1) : 0;
+    //     const monthlyPercentage = monthlyLimit > 0 ? ((monthlyUsage / monthlyLimit) * 100).toFixed(1) : 0;
 
-        return (
-          <div className="space-y-2">
-            <div>
-              <div className="flex justify-between text-xs">
-                <span>Daily</span>
-                <span>{dailyPercentage}%</span>
-              </div>
-              <Progress
-                percent={dailyPercentage}
-                size="small"
-                status={dailyPercentage > 80 ? 'exception' : 'normal'}
-                showInfo={false}
-              />
-              <div className="text-xs text-gray-500">
-                ₹{dailyUsage?.toLocaleString()} / ₹{dailyLimit?.toLocaleString()}
-              </div>
-            </div>
-            <div>
-              <div className="flex justify-between text-xs">
-                <span>Monthly</span>
-                <span>{monthlyPercentage}%</span>
-              </div>
-              <Progress
-                percent={monthlyPercentage}
-                size="small"
-                status={monthlyPercentage > 80 ? 'exception' : 'normal'}
-                showInfo={false}
-              />
-            </div>
-          </div>
-        );
-      },
-    },
+    //     return (
+    //       <div className="space-y-2">
+    //         <div>
+    //           <div className="flex justify-between text-xs">
+    //             <span>Daily</span>
+    //             <span>{dailyPercentage}%</span>
+    //           </div>
+    //           <Progress
+    //             percent={dailyPercentage}
+    //             size="small"
+    //             status={dailyPercentage > 80 ? 'exception' : 'normal'}
+    //             showInfo={false}
+    //           />
+    //           <div className="text-xs text-gray-500">
+    //             ₹{dailyUsage?.toLocaleString()} / ₹{dailyLimit?.toLocaleString()}
+    //           </div>
+    //         </div>
+    //         <div>
+    //           <div className="flex justify-between text-xs">
+    //             <span>Monthly</span>
+    //             <span>{monthlyPercentage}%</span>
+    //           </div>
+    //           <Progress
+    //             percent={monthlyPercentage}
+    //             size="small"
+    //             status={monthlyPercentage > 80 ? 'exception' : 'normal'}
+    //             showInfo={false}
+    //           />
+    //         </div>
+    //       </div>
+    //     );
+    //   },
+    // },
     {
       title: 'Currency',
       key: 'currency',
@@ -197,7 +193,7 @@ const WalletTable = ({ loading = false, walletType = 'all', title = 'Wallet Mana
       key: 'activity',
       width: 120,
       render: (_, record) => (
-        <div className="text-center">
+        <div>
           <div className="text-sm text-gray-600">Last Activity</div>
           <div className="text-xs text-gray-500">{new Date(record.updatedAt).toLocaleDateString()}</div>
           <div className="text-xs text-gray-400">{new Date(record.updatedAt).toLocaleTimeString()}</div>
@@ -220,14 +216,14 @@ const WalletTable = ({ loading = false, walletType = 'all', title = 'Wallet Mana
               onClick={() => navigate(`/wallets/${record?._id}`)}
             />
           </Tooltip>
-          <Tooltip title={record.status === 'frozen' ? 'Unfreeze Wallet' : 'Freeze Wallet'}>
+          {/* <Tooltip title={record.status === 'frozen' ? 'Unfreeze Wallet' : 'Freeze Wallet'}>
             <Button
               size="small"
               type="text"
               icon={record.status === 'frozen' ? <UnlockOutlined /> : <LockOutlined />}
               onClick={() => console.log('Toggle freeze:', record._id)}
             />
-          </Tooltip>
+          </Tooltip> */}
           <Dropdown
             menu={{
               items: [
@@ -308,7 +304,7 @@ const WalletTable = ({ loading = false, walletType = 'all', title = 'Wallet Mana
   const stats = useMemo(() => {
     const total = filteredData.length;
     const totalBalance = filteredData.reduce((sum, item) => sum + (item.balance || 0), 0);
-    const totalFrozen = filteredData.reduce((sum, item) => sum + (item.frozenBalance || 0), 0);
+    const totalFrozen = filteredData.reduce((sum, item) => sum + (item.pendingBalance || 0), 0);
     const activeWallets = filteredData.filter((item) => item.status === 'active').length;
 
     return { total, totalBalance, totalFrozen, activeWallets };
@@ -356,7 +352,7 @@ const WalletTable = ({ loading = false, walletType = 'all', title = 'Wallet Mana
           <Option value="all">All Status</Option>
           <Option value="active">Active</Option>
           <Option value="suspended">Suspended</Option>
-          <Option value="frozen">Frozen</Option>
+          {/* <Option value="frozen">Frozen</Option> */}
         </Select>
         <Select placeholder="Currency" value={currencyFilter} onChange={setCurrencyFilter} className="w-full">
           <Option value="all">All Currencies</Option>
@@ -387,7 +383,7 @@ const WalletTable = ({ loading = false, walletType = 'all', title = 'Wallet Mana
         columns={columns}
         tableData={filteredData}
         loading={isLoading}
-        scroll={{ x: 1200 }}
+        isScroll={false}
         pagination={data?.pagination}
         size="middle"
       />
