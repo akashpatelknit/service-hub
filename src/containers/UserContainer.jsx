@@ -4,18 +4,15 @@ import DataTable from '@/components/table/DataTable';
 import useUserContainer from '@/hooks/user/useUserContainer';
 import { useDataFetch } from '@/hooks/useData';
 import { useMutate } from '@/hooks/useMutate';
-import { Button, Space, Statistic, Card, Row, Col, Dropdown, Menu, Input, Select, message, Modal } from 'antd';
+import { Button, Space, Row, Col, Dropdown, Menu, Input, Select, message, Modal } from 'antd';
 import {
-  UserOutlined,
   CheckCircleOutlined,
-  CrownOutlined,
   FilterOutlined,
   SearchOutlined,
   BellOutlined,
   ExportOutlined,
   UserAddOutlined,
   ReloadOutlined,
-  StarOutlined,
 } from '@ant-design/icons';
 import UserStats from '@/components/stats/UserStats';
 
@@ -44,7 +41,7 @@ const UserContainer = () => {
   // Calculate comprehensive statistics
   const stats = {
     total: tableData.length,
-    verified: tableData.filter((u) => u.isVerified && u.isEmailVerified && u.isMobileVerified).length,
+    verified: tableData.filter((u) => u.isEmailVerified && u.isMobileVerified).length,
     partiallyVerified: tableData.filter(
       (u) =>
         (u.isVerified || u.isEmailVerified || u.isMobileVerified) &&
@@ -195,35 +192,6 @@ const UserContainer = () => {
           pageSizeOptions: ['10', '20', '50', '100'],
           defaultPageSize: 20,
         }}
-        rowSelection={{
-          type: 'checkbox',
-          onChange: (selectedRowKeys, selectedRows) => {
-            console.log('Selected users:', selectedRowKeys, selectedRows);
-          },
-        }}
-        summary={(data) => (
-          <DataTable.Summary fixed>
-            <DataTable.Summary.Row>
-              <DataTable.Summary.Cell index={0} colSpan={2}>
-                <Text strong>Summary ({data.length} users)</Text>
-              </DataTable.Summary.Cell>
-              <DataTable.Summary.Cell index={2}>
-                <Text strong>
-                  {data.filter((u) => u.isVerified && u.isEmailVerified && u.isMobileVerified).length} verified
-                </Text>
-              </DataTable.Summary.Cell>
-              <DataTable.Summary.Cell index={3}>
-                <Text strong>{data.filter((u) => u.membership).length} premium</Text>
-              </DataTable.Summary.Cell>
-              <DataTable.Summary.Cell index={4}>
-                <Text strong>{data.reduce((sum, u) => sum + (u.referredUsers?.length || 0), 0)} referrals</Text>
-              </DataTable.Summary.Cell>
-              <DataTable.Summary.Cell index={5} colSpan={3}>
-                <Text strong>₹{data.reduce((sum, u) => sum + (u.referralReward || 0), 0)} total rewards</Text>
-              </DataTable.Summary.Cell>
-            </DataTable.Summary.Row>
-          </DataTable.Summary>
-        )}
       />
     </div>
   );

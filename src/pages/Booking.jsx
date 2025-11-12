@@ -1,4 +1,3 @@
-import ServicePerformanceCard from '@/components/ServicePerformanceCard';
 import BookingContainer from '@/containers/BookingContainer';
 
 const Booking = ({ bookingType }) => {

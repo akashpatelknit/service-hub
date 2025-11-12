@@ -195,7 +195,7 @@ const OrderTable = ({ dateRange, setDateRange, loading }) => {
       width: 150,
       render: (_, record) => (
         <div>
-          <Text className="font-semibold text-lg block">₹{record.totalAmount?.toFixed(2)}</Text>
+          <Text className="block">₹{record.totalAmount?.toFixed(2)}</Text>
           <div className="flex items-center  gap-1 mt-1">
             <Badge count={record.productCount || record.products?.length} size="small" color="#1976D2" />
             <Text className="text-xs text-gray-500">items</Text>

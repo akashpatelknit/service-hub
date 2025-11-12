@@ -119,7 +119,7 @@ const useUserContainer = () => {
     {
       title: 'User Profile',
       key: 'profile',
-      width: 280,
+      width: 250,
       fixed: 'left',
       render: (_, record) => {
         const fullName =
@@ -309,109 +309,80 @@ const useUserContainer = () => {
     {
       title: 'Actions',
       key: 'actions',
-      width: 140,
+      width: 100,
       render: (_, record) => (
         <Space size="small">
           <Tooltip title="View Profile">
             <Button icon={<EyeOutlined />} size="small" type="text" onClick={() => navigate(`/users/${record._id}`)} />
           </Tooltip>
-          {/* <Tooltip title="Edit User">
-            <Button
-              icon={<EditOutlined />}
-              size="small"
-              type="text"
-              onClick={() => {
-                setSelectedUser(record);
-                toggleModal();
-              }}
-            />
-          </Tooltip> */}
-          {/* <Tooltip title="Send Notification">
-            <Button
-              icon={<BellOutlined />}
-              size="small"
-              type="text"
-              onClick={() => navigate(`/notifications/send/${record._id}`)}
-            />
-          </Tooltip> */}
           <DeleteWithConfirmation
             title="user"
             onConfirm={() => mutate({ endpoint: `/user/delete/${record._id}` })}
             size="small"
           />
+          <Dropdown
+            overlay={
+              <Menu>
+                <Menu.Item
+                  key="verify"
+                  icon={<CheckCircleOutlined />}
+                  onClick={() => handleVerifyUser(record)}
+                  disabled={record.isVerified}
+                >
+                  Verify Account
+                </Menu.Item>
+                <Menu.Item
+                  key="toggle-status"
+                  icon={record.isVerified ? <LockOutlined /> : <UnlockOutlined />}
+                  onClick={() => handleToggleStatus(record)}
+                >
+                  {record.isVerified ? 'Suspend Account' : 'Activate Account'}
+                </Menu.Item>
+                <Menu.Item key="reset-password" icon={<LockOutlined />} onClick={() => handleResetPassword(record)}>
+                  Reset Password
+                </Menu.Item>
+                <Menu.Divider />
+                <Menu.Item
+                  key="view-bookings"
+                  icon={<CalendarOutlined />}
+                  onClick={() => navigate(`/bookings?userId=${record._id}`)}
+                >
+                  View Bookings
+                </Menu.Item>
+                <Menu.Item
+                  key="view-wallet"
+                  icon={<WalletOutlined />}
+                  onClick={() => navigate(`/wallets/${record._id}`)}
+                  disabled={!record.wallet}
+                >
+                  View Wallet
+                </Menu.Item>
+                <Menu.Item
+                  key="referral-tree"
+                  icon={<TeamOutlined />}
+                  onClick={() => navigate(`/users/${record._id}/referrals`)}
+                >
+                  Referral Tree
+                </Menu.Item>
+                <Menu.Divider />
+                <Menu.Item
+                  key="analytics"
+                  icon={<BarChartOutlined />}
+                  onClick={() => navigate(`/users/${record._id}/analytics`)}
+                >
+                  User Analytics
+                </Menu.Item>
+                <Menu.Item key="export" icon={<SendOutlined />} onClick={() => handleExport(record)}>
+                  Export Data
+                </Menu.Item>
+              </Menu>
+            }
+            trigger={['click']}
+            placement="bottomRight"
+          >
+            <Button size="small" type="text" icon={<MoreOutlined />} />
+          </Dropdown>
         </Space>
-      ),
-    },
-
-    // More Actions
-    {
-      title: 'More',
-      key: 'moreActions',
-      width: 80,
-      fixed: 'right',
-      render: (_, record) => (
-        <Dropdown
-          overlay={
-            <Menu>
-              <Menu.Item
-                key="verify"
-                icon={<CheckCircleOutlined />}
-                onClick={() => handleVerifyUser(record)}
-                disabled={record.isVerified}
-              >
-                Verify Account
-              </Menu.Item>
-              <Menu.Item
-                key="toggle-status"
-                icon={record.isVerified ? <LockOutlined /> : <UnlockOutlined />}
-                onClick={() => handleToggleStatus(record)}
-              >
-                {record.isVerified ? 'Suspend Account' : 'Activate Account'}
-              </Menu.Item>
-              <Menu.Item key="reset-password" icon={<LockOutlined />} onClick={() => handleResetPassword(record)}>
-                Reset Password
-              </Menu.Item>
-              <Menu.Divider />
-              <Menu.Item
-                key="view-bookings"
-                icon={<CalendarOutlined />}
-                onClick={() => navigate(`/bookings?userId=${record._id}`)}
-              >
-                View Bookings
-              </Menu.Item>
-              <Menu.Item
-                key="view-wallet"
-                icon={<WalletOutlined />}
-                onClick={() => navigate(`/wallets/${record._id}`)}
-                disabled={!record.wallet}
-              >
-                View Wallet
-              </Menu.Item>
-              <Menu.Item
-                key="referral-tree"
-                icon={<TeamOutlined />}
-                onClick={() => navigate(`/users/${record._id}/referrals`)}
-              >
-                Referral Tree
-              </Menu.Item>
-              <Menu.Divider />
-              <Menu.Item
-                key="analytics"
-                icon={<BarChartOutlined />}
-                onClick={() => navigate(`/users/${record._id}/analytics`)}
-              >
-                User Analytics
-              </Menu.Item>
-              <Menu.Item key="export" icon={<SendOutlined />} onClick={() => handleExport(record)}>
-                Export Data
-              </Menu.Item>
-            </Menu>
-          }
-          trigger={['click']}
-          placement="bottomRight"
-        >
-          <Button size="small" type="text" icon={<MoreOutlined />} />
-        </Dropdown>
       ),
     },
   ];

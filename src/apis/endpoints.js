@@ -127,6 +127,7 @@ export const ENDPOINTS = {
     // Core
     BOOK_SERVICE: '/bookings/service/book',
     ACCEPT_SERVICE: (bookingId) => `/bookings/accept-service/${bookingId}`,
+    CANCEL_BOOKING: (bookingId) => `/bookings/cancel/${bookingId}`,
 
     // Status
     GET_STATUS: (bookingId) => `/bookings/status/${bookingId}`,
@@ -168,6 +169,7 @@ export const ENDPOINTS = {
     USERS: '/options/users',
     CATEGORIES: '/options/categories',
     SUB_CATEGORIES: (id) => `/options/subcategories/${id}`,
+    SERVICES: '/options/services',
   },
   MEMBERSHIP: {
     INDEX: '/memberships/all',

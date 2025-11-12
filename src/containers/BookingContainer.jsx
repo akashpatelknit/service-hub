@@ -19,8 +19,6 @@ const BookingContainer = ({ bookingType }) => {
   const [pageSize, setPageSize] = useState(10);
   const [searchQuery, setSearchQuery] = useState('');
 
-  const { columns } = useBookingContainer();
-
   useEffect(() => {
     setFilters({
       ...filters,
@@ -38,6 +36,7 @@ const BookingContainer = ({ bookingType }) => {
     invalidateKey: bookingType,
   });
 
+  const { columns } = useBookingContainer(refetch);
   const allBookings = data?.bookings || [];
   const originalPagination = data?.pagination;
 

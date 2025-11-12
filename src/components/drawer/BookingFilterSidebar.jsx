@@ -1,9 +1,8 @@
-import { Drawer, Select, Input, DatePicker, InputNumber, Switch, Button, Badge, Card, Collapse, Space } from 'antd';
-import { FilterOutlined, ClearOutlined, SearchOutlined } from '@ant-design/icons';
+import { Drawer, Select, Input, DatePicker, InputNumber, Switch, Button, Badge } from 'antd';
+import { FilterOutlined, ClearOutlined } from '@ant-design/icons';
 import { statusOptions, paymentStatusOptions, priceRangeOptions } from '@/components/drawer/helper/booking';
 import { useDataFetch } from '@/hooks/useData';
 import { ENDPOINTS } from '@/apis/endpoints';
-import dayjs from 'dayjs';
 
 const { RangePicker } = DatePicker;
 const { Option } = Select;
@@ -11,25 +10,8 @@ const { Option } = Select;
 const BookingFilterSidebar = ({ isVisible, setIsVisible, filters, setFilters, activeFilters, setActiveFilters }) => {
   const { data: vendorOptions, isLoading: vendorOptionLoading } = useDataFetch(ENDPOINTS.OPTIONS.VENDORS);
   const { data: userOptions, isLoading: userOptionLoading } = useDataFetch(ENDPOINTS.OPTIONS.USERS);
-
-  const mockData = {
-    users: [
-      { id: '1', name: 'John Doe', email: 'john@example.com' },
-      { id: '2', name: 'Jane Smith', email: 'jane@example.com' },
-    ],
-    vendors: [
-      { id: '1', name: 'Vendor A' },
-      { id: '2', name: 'Vendor B' },
-    ],
-    services: [
-      { id: '1', title: 'Home Cleaning' },
-      { id: '2', title: 'Plumbing' },
-    ],
-    categories: [
-      { id: '1', name: 'Cleaning' },
-      { id: '2', name: 'Repairs' },
-    ],
-  };
+  const { data: serviceOptions, isLoading: serviceLoading } = useDataFetch(ENDPOINTS.OPTIONS.SERVICES);
+  const { data: categoryOptions, isLoading: categoryLoading } = useDataFetch(ENDPOINTS.OPTIONS.CATEGORIES);
 
   const updateFilter = (key, value) => {
     let newFilters;
@@ -67,11 +49,6 @@ const BookingFilterSidebar = ({ isVisible, setIsVisible, filters, setFilters, ac
     setActiveFilters(count);
   };
 
-  const handleApplyFilters = () => {
-    console.log('Applied filters:', filters);
-    // Here you would typically call your API or update your data
-  };
-
   const handleClearFilters = () => {
     setFilters({});
     setActiveFilters(0);
@@ -101,9 +78,6 @@ const BookingFilterSidebar = ({ isVisible, setIsVisible, filters, setFilters, ac
         <div className="flex justify-between">
           <Button icon={<ClearOutlined />} onClick={handleClearFilters} disabled={activeFilters === 0}>
             Clear All
-          </Button>
-          <Button type="primary" icon={<SearchOutlined />} onClick={handleApplyFilters}>
-            Apply Filters
           </Button>
         </div>
       }
@@ -148,22 +122,6 @@ const BookingFilterSidebar = ({ isVisible, setIsVisible, filters, setFilters, ac
               </Select>
             </div>
           </div>
-          {/* <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Cancelled By</label>
-            <Select
-              placeholder="Select who cancelled"
-              allowClear
-              className="w-full"
-              value={filters.cancelledBy}
-              onChange={(value) => updateFilter('cancelledBy', value)}
-            >
-              {cancelledByOptions.map((option) => (
-                <Option key={option.value} value={option.value}>
-                  {option.label}
-                </Option>
-              ))}
-            </Select>
-          </div> */}
         </FilterSection>
 
         <FilterSection>
@@ -201,14 +159,8 @@ const BookingFilterSidebar = ({ isVisible, setIsVisible, filters, setFilters, ac
                 value={filters.vendorId}
                 loading={vendorOptionLoading}
                 onChange={(value) => updateFilter('vendorId', value)}
-              >
-                {Array.isArray(vendorOptions) &&
-                  vendorOptions.map((vendor) => (
-                    <Option key={vendor.id} value={vendor.id}>
-                      {vendor.name} {vendor.email && <span>({vendor.email})</span>}
-                    </Option>
-                  ))}
-              </Select>
+                options={vendorOptions}
+              />
             </div>
           </div>
         </FilterSection>
@@ -224,14 +176,10 @@ const BookingFilterSidebar = ({ isVisible, setIsVisible, filters, setFilters, ac
                 optionFilterProp="children"
                 className="w-full"
                 value={filters.serviceId}
+                loading={serviceLoading}
                 onChange={(value) => updateFilter('serviceId', value)}
-              >
-                {mockData.services.map((service) => (
-                  <Option key={service.id} value={service.id}>
-                    {service.title}
-                  </Option>
-                ))}
-              </Select>
+                options={serviceOptions}
+              />
             </div>
 
             <div>
@@ -244,13 +192,9 @@ const BookingFilterSidebar = ({ isVisible, setIsVisible, filters, setFilters, ac
                 className="w-full"
                 value={filters.categoryId}
                 onChange={(value) => updateFilter('categoryId', value)}
-              >
-                {mockData.categories.map((category) => (
-                  <Option key={category.id} value={category.id}>
-                    {category.name}
-                  </Option>
-                ))}
-              </Select>
+                loading={categoryLoading}
+                options={categoryOptions}
+              />
             </div>
           </div>
         </FilterSection>
@@ -326,56 +270,7 @@ const BookingFilterSidebar = ({ isVisible, setIsVisible, filters, setFilters, ac
           </div>
         </FilterSection>
 
-        {/* <FilterSection>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">City</label>
-            <Input
-              placeholder="Enter city"
-              allowClear
-              value={filters.city}
-              onChange={(e) => updateFilter('city', e.target.value)}
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">State</label>
-            <Input
-              placeholder="Enter state"
-              allowClear
-              value={filters.state}
-              onChange={(e) => updateFilter('state', e.target.value)}
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Country</label>
-            <Input
-              placeholder="Enter country"
-              allowClear
-              value={filters.country}
-              onChange={(e) => updateFilter('country', e.target.value)}
-            />
-          </div>
-        </FilterSection> */}
-
         <FilterSection>
-          {/* <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Platform</label>
-            <Select
-              placeholder="Select platform"
-              allowClear
-              className="w-full"
-              value={filters.platform}
-              onChange={(value) => updateFilter('platform', value)}
-            >
-              {platformOptions.map((option) => (
-                <Option key={option.value} value={option.value}>
-                  {option.label}
-                </Option>
-              ))}
-            </Select>
-          </div> */}
-
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Has Rating</label>
             <Switch

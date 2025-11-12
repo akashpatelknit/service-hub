@@ -1,13 +1,10 @@
 import { useState } from 'react';
-import { Button, Tag, Avatar, Dropdown, notification } from 'antd';
+import { Tag, Avatar, notification, Dropdown, Button } from 'antd';
 import {
   EyeOutlined,
-  EditOutlined,
-  MoreOutlined,
   CalendarOutlined,
   UserOutlined,
   ShopOutlined,
-  DollarOutlined,
   ClockCircleOutlined,
   CheckCircleOutlined,
   ExclamationCircleOutlined,
@@ -17,19 +14,19 @@ import {
   HistoryOutlined,
   PrinterOutlined,
   MailOutlined,
-  CopyOutlined,
   SyncOutlined,
-  BellOutlined,
   WarningOutlined,
   DeleteOutlined,
+  MoreOutlined,
 } from '@ant-design/icons';
 import useModalHandler from '@/hooks/useModal';
 import { useMutate } from '@/hooks/useMutate';
 import { useNavigate } from 'react-router-dom';
-import DeleteWithConfirmation from '@/components/DeleteWithConfirmation';
 import dayjs from 'dayjs';
+import { MdCancel } from 'react-icons/md';
+import { ENDPOINTS } from '@/apis/endpoints';
 
-const useBookingContainer = () => {
+const useBookingContainer = (refetch) => {
   const navigate = useNavigate();
   const [isOpen, toggleModal] = useModalHandler();
   const [selectedBooking, setSelectedBooking] = useState(null);
@@ -44,9 +41,12 @@ const useBookingContainer = () => {
   const { mutate } = useMutate('PATCH', {
     invalidateKeys: 'bookings',
   });
-
-  const { mutate: deleteBooking } = useMutate('DELETE', {
+  const { mutate: cancleBooking } = useMutate('PUT', {
     invalidateKeys: 'bookings',
+    onSuccess: () => {
+      message.success('Booking cancelled successfully');
+      refetch();
+    },
   });
 
   // Status configurations
@@ -85,6 +85,13 @@ const useBookingContainer = () => {
       label: 'Cancelled',
       priority: 5,
       description: 'Booking cancelled',
+    },
+    cancelled_by_admin: {
+      color: 'red',
+      icon: <CloseCircleOutlined />,
+      label: 'Cancelled',
+      priority: 5,
+      description: 'Booking cancelled by admin',
     },
   };
 
@@ -530,17 +537,33 @@ const useBookingContainer = () => {
       dataIndex: 'location',
       render: (location) => `${location?.address}`,
     },
-    // {
-    //   title: 'Actions',
-    //   key: 'actions',
-    //   width: 80,
-    //   fixed: 'right',
-    //   render: (_, record) => (
-    //     <Dropdown menu={{ items: getActionMenuItems(record) }} trigger={['click']} placement="bottomRight">
-    //       <Button type="text" icon={<MoreOutlined />} className="flex items-center justify-center" />
-    //     </Dropdown>
-    //   ),
-    // },
+    {
+      title: 'Actions',
+      key: 'actions',
+      width: 110,
+      fixed: 'right',
+      render: (_, record) => (
+        // <Dropdown menu={{ items: getActionMenuItems(record) }} trigger={['click']} placement="bottomRight"></Dropdown>
+        <Button
+          icon={<MdCancel />}
+          className="text-red-600"
+          disabled={
+            record.status.current === 'cancelled' ||
+            record.status.current === 'cancelled_by_admin' ||
+            record.status.current === 'completed'
+          }
+          onClick={() => {
+            cancleBooking({
+              endpoint: ENDPOINTS.BOOKINGS.CANCEL_BOOKING(record.id),
+              data: {},
+            });
+            refetch();
+          }}
+        >
+          Cancel
+        </Button>
+      ),
+    },
   ];
 
   // Advanced filtering logic

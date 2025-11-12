@@ -119,7 +119,7 @@ const useCouponContainer = () => {
             >
               {record.code}
             </Text>
-            <Text className="text-lg font-semibold text-green-600 block">
+            <Text className="font-medium text-green-600 block">
               {formatDiscount(record.discountType, record.discountValue, record.maxDiscount)}
             </Text>
             <div className="flex items-center gap-2 mt-1">
@@ -280,7 +280,7 @@ const useCouponContainer = () => {
     {
       title: 'Actions',
       key: 'actions',
-      width: 140,
+      width: 160,
       render: (_, record) => (
         <Space size="small">
           <Tooltip title="View Details">
@@ -302,75 +302,65 @@ const useCouponContainer = () => {
               }}
             />
           </Tooltip>
-          <Tooltip title="Analytics">
+          {/* <Tooltip title="Analytics">
             <Button
               icon={<BarChartOutlined />}
               size="small"
               type="text"
               onClick={() => navigate(`/coupons/${record._id}/analytics`)}
             />
-          </Tooltip>
+          </Tooltip> */}
           <DeleteWithConfirmation
             title="coupon"
             onConfirm={() => mutate({ endpoint: `/coupon/delete/${record._id}` })}
             size="small"
           />
+          <Dropdown
+            overlay={
+              <Menu>
+                <Menu.Item key="duplicate" icon={<CopyOutlined />} onClick={() => handleDuplicate(record)}>
+                  Duplicate
+                </Menu.Item>
+                <Menu.Item
+                  key="toggle-status"
+                  icon={getStatusText(record) === 'ACTIVE' ? <PauseCircleOutlined /> : <PlayCircleOutlined />}
+                  onClick={() => handleToggleStatus(record)}
+                  disabled={getStatusText(record) === 'EXPIRED' || getStatusText(record) === 'USED UP'}
+                >
+                  {getStatusText(record) === 'ACTIVE' ? 'Deactivate' : 'Activate'}
+                </Menu.Item>
+                <Menu.Item key="extend" icon={<ClockCircleOutlined />} onClick={() => handleExtendExpiry(record)}>
+                  Extend Expiry
+                </Menu.Item>
+                <Menu.Item key="increase-limit" icon={<GiftOutlined />} onClick={() => handleIncreaseLimit(record)}>
+                  Increase Usage Limit
+                </Menu.Item>
+                <Menu.Divider />
+                <Menu.Item key="preview" icon={<EyeOutlined />} onClick={() => handlePreview(record)}>
+                  Preview
+                </Menu.Item>
+                <Menu.Item
+                  key="analytics"
+                  icon={<BarChartOutlined />}
+                  onClick={() => navigate(`/coupons/${record._id}/analytics`)}
+                >
+                  Detailed Analytics
+                </Menu.Item>
+                <Menu.Item key="test" icon={<CheckCircleOutlined />} onClick={() => handleTestCoupon(record)}>
+                  Test Coupon
+                </Menu.Item>
+                <Menu.Divider />
+                <Menu.Item key="export" icon={<SendOutlined />} onClick={() => handleExport(record)}>
+                  Export Data
+                </Menu.Item>
+              </Menu>
+            }
+            trigger={['click']}
+            placement="bottomRight"
+          >
+            <Button size="small" type="text" icon={<MoreOutlined />} />
+          </Dropdown>
         </Space>
-      ),
-    },
-
-    // More Actions
-    {
-      title: 'More',
-      key: 'moreActions',
-      width: 80,
-      fixed: 'right',
-      render: (_, record) => (
-        <Dropdown
-          overlay={
-            <Menu>
-              <Menu.Item key="duplicate" icon={<CopyOutlined />} onClick={() => handleDuplicate(record)}>
-                Duplicate
-              </Menu.Item>
-              <Menu.Item
-                key="toggle-status"
-                icon={getStatusText(record) === 'ACTIVE' ? <PauseCircleOutlined /> : <PlayCircleOutlined />}
-                onClick={() => handleToggleStatus(record)}
-                disabled={getStatusText(record) === 'EXPIRED' || getStatusText(record) === 'USED UP'}
-              >
-                {getStatusText(record) === 'ACTIVE' ? 'Deactivate' : 'Activate'}
-              </Menu.Item>
-              <Menu.Item key="extend" icon={<ClockCircleOutlined />} onClick={() => handleExtendExpiry(record)}>
-                Extend Expiry
-              </Menu.Item>
-              <Menu.Item key="increase-limit" icon={<GiftOutlined />} onClick={() => handleIncreaseLimit(record)}>
-                Increase Usage Limit
-              </Menu.Item>
-              <Menu.Divider />
-              <Menu.Item key="preview" icon={<EyeOutlined />} onClick={() => handlePreview(record)}>
-                Preview
-              </Menu.Item>
-              <Menu.Item
-                key="analytics"
-                icon={<BarChartOutlined />}
-                onClick={() => navigate(`/coupons/${record._id}/analytics`)}
-              >
-                Detailed Analytics
-              </Menu.Item>
-              <Menu.Item key="test" icon={<CheckCircleOutlined />} onClick={() => handleTestCoupon(record)}>
-                Test Coupon
-              </Menu.Item>
-              <Menu.Divider />
-              <Menu.Item key="export" icon={<SendOutlined />} onClick={() => handleExport(record)}>
-                Export Data
-              </Menu.Item>
-            </Menu>
-          }
-          trigger={['click']}
-          placement="bottomRight"
-        >
-          <Button size="small" type="text" icon={<MoreOutlined />} />
-        </Dropdown>
       ),
     },
   ];
