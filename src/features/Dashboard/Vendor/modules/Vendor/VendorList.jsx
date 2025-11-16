@@ -152,7 +152,12 @@ const VendorList = () => {
       render: (_, record) => (
         <div className="flex items-center gap-3">
           <div className="relative">
-            <Avatar size={48} className="border-2 border-gray-200" icon={<UserOutlined />} src={record?.selfieImage}>
+            <Avatar
+              size={48}
+              className="border-2 border-gray-200"
+              icon={<UserOutlined />}
+              src={record?.selfieImage || record?.avatar}
+            >
               {record?.firstName?.[0]}
               {record?.lastName?.[0]}
             </Avatar>

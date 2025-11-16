@@ -138,7 +138,7 @@ const VendorProfile = () => {
               <div className="relative inline-block">
                 <Avatar
                   size={120}
-                  src={vendorProfile?.selfieImage}
+                  src={vendorProfile?.selfieImage || vendorProfile?.avatar}
                   className="border-4 border-blue-100"
                   icon={<UserOutlined />}
                 >
