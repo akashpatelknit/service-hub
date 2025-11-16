@@ -3,11 +3,11 @@ import PageHeader from '@/components/common/PageHeader';
 import DataTable from '@/components/table/DataTable';
 import useCategoryContainer from '@/hooks/category/useCategoryContainer';
 import { Button, Drawer, Space } from 'antd';
-import { FilterOutlined, PlusOutlined } from '@ant-design/icons';
-import CategoryForm from '@/components/forms/CategoryForm';
+import { PlusOutlined, ReloadOutlined } from '@ant-design/icons';
 import { useParams } from 'react-router-dom';
 import { useDataFetch } from '@/hooks/useData';
 import { ENDPOINTS } from '@/apis/endpoints';
+import SubCategoryForm from '@/components/forms/SubCategoryForm';
 
 const SubCategoryContainer = ({ type }) => {
   const { categoryId } = useParams();
@@ -38,9 +38,11 @@ const SubCategoryContainer = ({ type }) => {
         subtitle={`Manage your ${type?.toLowerCase() || 'categories'}`}
         actions={
           <Space>
-            <Button icon={<FilterOutlined />}>Filter</Button>
+            <Button icon={<ReloadOutlined />} onClick={() => refetch()}>
+              Refresh
+            </Button>
             <Button type="primary" onClick={toggleModal}>
-              <PlusOutlined /> Add Category
+              <PlusOutlined /> Add Sub Category
             </Button>
           </Space>
         }
@@ -55,11 +57,13 @@ const SubCategoryContainer = ({ type }) => {
         open={isOpen}
         onClose={() => {
           toggleModal();
+          setSelectedCategory(null);
         }}
         width={500}
       >
-        <CategoryForm
-          category={selectedCategory}
+        <SubCategoryForm
+          subcategory={selectedCategory}
+          categoryId={categoryId}
           onSuccess={() => {
             toggleModal();
             setSelectedCategory(null);

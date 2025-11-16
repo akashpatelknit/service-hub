@@ -23,7 +23,6 @@ const VendorKYCList = () => {
   const [dateRange, setDateRange] = useState([dayjs().subtract(31, 'day').startOf('day'), dayjs().endOf('day')]);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
-  const [riskFilter, setRiskFilter] = useState('all');
   const [paymentFilter, setPaymentFilter] = useState('all');
 
   const filteredKycs = kycs.filter((kyc) => {
@@ -34,13 +33,12 @@ const VendorKYCList = () => {
       kyc.phoneNumber?.includes(search);
 
     const matchesStatus = statusFilter === 'all' || kyc.kycStatus === statusFilter;
-    const matchesRisk = riskFilter === 'all' || kyc.riskLevel === riskFilter;
     const matchesPayment =
       paymentFilter === 'all' ||
       (paymentFilter === 'verified' && kyc.isKYCPaymentVerified) ||
       (paymentFilter === 'pending' && !kyc.isKYCPaymentVerified);
 
-    return matchesSearch && matchesStatus && matchesRisk && matchesPayment;
+    return matchesSearch && matchesStatus && matchesPayment;
   });
 
   // Calculate statistics
@@ -70,7 +68,13 @@ const VendorKYCList = () => {
           />
         </Col>
         <Col xs={12} sm={6} md={4} lg={3}>
-          <Select placeholder="Status" style={{ width: '100%' }} value={statusFilter} onChange={setStatusFilter}>
+          <Select
+            placeholder="Status"
+            style={{ width: '100%' }}
+            value={statusFilter}
+            onChange={setStatusFilter}
+            allowClear
+          >
             <Option value="all">All Status</Option>
             <Option value="pending">Pending</Option>
             <Option value="approved">Approved</Option>
@@ -80,7 +84,13 @@ const VendorKYCList = () => {
           </Select>
         </Col>
         <Col xs={12} sm={6} md={4} lg={3}>
-          <Select placeholder="Payment" style={{ width: '100%' }} value={paymentFilter} onChange={setPaymentFilter}>
+          <Select
+            placeholder="Payment"
+            style={{ width: '100%' }}
+            value={paymentFilter}
+            onChange={setPaymentFilter}
+            allowClear
+          >
             <Option value="all">All Payments</Option>
             <Option value="verified">Verified</Option>
             <Option value="pending">Pending</Option>

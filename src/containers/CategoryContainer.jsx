@@ -3,7 +3,7 @@ import PageHeader from '@/components/common/PageHeader';
 import DataTable from '@/components/table/DataTable';
 import useCategoryContainer from '@/hooks/category/useCategoryContainer';
 import { Button, Drawer, Space } from 'antd';
-import { FilterOutlined, PlusOutlined } from '@ant-design/icons';
+import { FilterOutlined, PlusOutlined, ReloadOutlined } from '@ant-design/icons';
 import CategoryForm from '@/components/forms/CategoryForm';
 import { useDataFetch } from '@/hooks/useData';
 import { ENDPOINTS } from '@/apis/endpoints';
@@ -34,7 +34,9 @@ const CategoryContainer = ({ type }) => {
         subtitle={`Manage your ${type?.toLowerCase() || 'categories'}`}
         actions={
           <Space>
-            <Button icon={<FilterOutlined />}>Filter</Button>
+            <Button icon={<ReloadOutlined />} onClick={() => refetch()}>
+              Refresh
+            </Button>
             <Button type="primary" onClick={toggleModal}>
               <PlusOutlined /> Add Category
             </Button>

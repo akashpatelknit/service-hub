@@ -1,7 +1,6 @@
 import { useEffect, useState, useCallback, useMemo } from 'react';
 import { Form, Input, Select, Switch, Button, Flex, message, Spin } from 'antd';
 import { SaveOutlined, ReloadOutlined } from '@ant-design/icons';
-import { useCreateCategory, useUpdateCategory } from '@/hooks/mutations/useCategoryMutation';
 import SingleImageUploader from '@/components/common/time/SingleImageUploader';
 import { useMutate } from '@/hooks/useMutate';
 import { ENDPOINTS } from '@/apis/endpoints';
@@ -39,13 +38,30 @@ const CategoryForm = ({
   const [form] = Form.useForm();
   const [image, setImage] = useState('');
 
-  const { mutateAsync: createCategory, isPending: isCreating } = useCreateCategory();
-  const { mutateAsync: editCategory, isPending: isUpdating } = useUpdateCategory();
+  const { mutateAsync: createCategory, isPending: isCreating } = useMutate('POST', {
+    invalidateKeys: ['categories'],
+    onSuccess: () => {
+      message.success('Category created successfully');
+    },
+    onError: (error) => {
+      message.error(error?.response?.data?.message || 'Failed to create category');
+    },
+  });
+
+  const { mutateAsync: editCategory, isPending: isUpdating } = useMutate('POST', {
+    invalidateKeys: ['categories'],
+    onSuccess: () => {
+      message.success('Category updated successfully');
+    },
+    onError: (error) => {
+      message.error(error?.response?.data?.message || 'Failed to updated category');
+    },
+  });
+
   const { mutateAsync: uploadProductImage } = useMutate('POST', { invalidateKeys: ['service-templates'] });
   const isLoading = isCreating || isUpdating;
   const isEditMode = Boolean(category?._id);
 
-  // Initialize form with category data
   useEffect(() => {
     if (isEditMode && category) {
       form.setFieldsValue({
@@ -77,20 +93,22 @@ const CategoryForm = ({
 
         let result;
         if (isEditMode) {
-          result = await editCategory({ categoryData, categoryId: category._id });
+          result = await editCategory({
+            endpoint: ENDPOINTS.CATEGORIES.CREATE_CATEGORY,
+            data: { ...categoryData, categoryId: category._id },
+          });
         } else {
-          result = await createCategory(categoryData);
+          result = await createCategory({
+            endpoint: ENDPOINTS.CATEGORIES.CREATE_CATEGORY,
+            data: categoryData,
+          });
         }
 
-        message.success(modalConfig.successMessage);
-
-        // Reset form after successful creation (not for edit)
         if (!isEditMode) {
           form.resetFields();
           setImage('');
         }
 
-        // Call success callback
         if (onSuccess) {
           onSuccess(result, isEditMode);
         }

@@ -188,7 +188,7 @@ export const useVendorContainer = () => {
     {
       title: 'Actions',
       key: 'actions',
-      width: 120,
+      width: 50,
       render: (_, record) => (
         <Space direction="vertical" size="small" className="w-full">
           <Space size="small">
@@ -200,53 +200,6 @@ export const useVendorContainer = () => {
                 icon={<EyeOutlined />}
               />
             </Tooltip>
-
-            {record.kycStatus === 'pending' && (
-              <Tooltip title="Quick Approve">
-                <Button
-                  shape="square"
-                  size="small"
-                  onClick={async () =>
-                    await approveKycMutation.mutateAsync({
-                      kycId: record?._id,
-                      status: 'approved',
-                    })
-                  }
-                  icon={<CheckCircleOutlined />}
-                  className="text-green-600"
-                />
-              </Tooltip>
-            )}
-
-            <Dropdown
-              overlay={
-                <Menu>
-                  {/* <Menu.Item key="view">View Full Profile</Menu.Item> */}
-
-                  <Menu.Divider />
-                  {/* {record.kycStatus === 'pending' && (
-                    <>
-                      <Menu.Item key="approve" className="text-green-600">
-                        Approve KYC
-                      </Menu.Item>
-                      <Menu.Item key="reject" className="text-red-600">
-                        Reject KYC
-                      </Menu.Item>
-                    </>
-                  )} */}
-                  {/* {record.kycStatus === 'approved' && (
-                    <Menu.Item key="revoke" className="text-orange-600">
-                      Revoke Approval
-                    </Menu.Item>
-                  )} */}
-                </Menu>
-              }
-              trigger={['click']}
-            >
-              <Button size="small" shape="square" className="w-6 h-6">
-                <MoreOutlined />
-              </Button>
-            </Dropdown>
           </Space>
         </Space>
       ),

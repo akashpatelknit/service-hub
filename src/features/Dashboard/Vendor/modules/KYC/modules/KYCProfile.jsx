@@ -42,6 +42,7 @@ import {
 import { useNavigate, useParams } from 'react-router-dom';
 import { useKYCById } from '../../../../../../hooks/queries/useKycQueries';
 import { useApproveKYC } from '@/hooks/mutations/useKycMutations';
+import dayjs from 'dayjs';
 
 const { Text, Title } = Typography;
 const { TextArea } = Input;
@@ -54,7 +55,7 @@ const KYCAdminView = () => {
   const [modalVisible, setModalVisible] = useState(false);
   const [actionType, setActionType] = useState('');
   const [formData, setFormData] = useState({
-    status: '',
+    status: actionType === 'approve' ? 'approved' : actionType === 'reject' ? 'rejected' : '',
     reason: '',
     comments: '',
   });
@@ -67,6 +68,16 @@ const KYCAdminView = () => {
       setKycData(data.kyc);
     }
   }, [data]);
+
+  useEffect(() => {
+    if (actionType === 'approve') {
+      setFormData((prev) => ({ ...prev, status: 'approved' }));
+    } else if (actionType === 'reject') {
+      setFormData((prev) => ({ ...prev, status: 'rejected' }));
+    } else {
+      setFormData((prev) => ({ ...prev, status: '' }));
+    }
+  }, [actionType]);
 
   if (isLoading) {
     return (
@@ -177,7 +188,7 @@ const KYCAdminView = () => {
       children: (
         <Space>
           <CalendarOutlined />
-          {kycData.dob}
+          {dayjs(kycData.dob).format('DD MMMM, YYYY')}
         </Space>
       ),
     },
@@ -508,7 +519,6 @@ const KYCAdminView = () => {
         <Tabs defaultActiveKey="1" items={tabItems} />
       </Card>
 
-      {/* Action Modal */}
       <Modal
         title={`${actionType.charAt(0).toUpperCase() + actionType.slice(1)} KYC`}
         open={modalVisible}
@@ -516,12 +526,12 @@ const KYCAdminView = () => {
         onCancel={() => setModalVisible(false)}
         width={500}
         styles={{
-          body: { padding: '24px 32px' },
-          header: { padding: '16px 24px', fontSize: '18px', fontWeight: 'bold' },
-          footer: { display: 'flex', justifyContent: 'flex-end', padding: '24px 32px' },
+          body: { padding: '0px 0px', border: '1px solid #f0f0f0' },
+          header: { padding: '10px 16px', fontSize: '18px', fontWeight: 'bold' },
+          footer: { display: 'flex', justifyContent: 'flex-end', padding: '10px 16px' },
         }}
       >
-        <Space direction="vertical" style={{ width: '100%' }}>
+        <Space direction="vertical" style={{ width: '100%' }} className="p-4">
           <div>
             <Text strong>Status:</Text>
             <Select
@@ -529,15 +539,27 @@ const KYCAdminView = () => {
               placeholder="Select status"
               value={formData?.status}
               onChange={(value) => setFormData({ ...formData, status: value })}
-            >
-              <Option value="approved">Approved</Option>
-              <Option value="rejected">Rejected</Option>
-              <Option value="under_review">Under Review</Option>
-              <Option value="pending">Pending</Option>
-            </Select>
+              options={[
+                {
+                  label: 'Approved',
+                  value: 'approved',
+                },
+                {
+                  label: 'Rejected',
+                  value: 'rejected',
+                },
+                {
+                  label: 'Pending',
+                  value: 'pending',
+                },
+              ]}
+            />
           </div>
           <div>
-            <Text strong>Reason:</Text>
+            <Text strong>
+              Reason{' '}
+              <span className={actionType === 'reject' ? 'text-red-500' : ''}>{actionType === 'reject' && '*'}</span>
+            </Text>
             <Input
               style={{ marginTop: 4 }}
               placeholder="Enter reason for this action"

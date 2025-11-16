@@ -18,6 +18,7 @@ import {
   Timeline,
   Descriptions,
   Alert,
+  message,
 } from 'antd';
 
 import {
@@ -44,6 +45,7 @@ import useVendorProfile from '@/hooks/useVendorProfie';
 import DataTable from '@/components/table/DataTable';
 import { useDataFetch } from '@/hooks/useData';
 import { ENDPOINTS } from '@/apis/endpoints';
+import { useMutate } from '@/hooks/useMutate';
 
 const { Title, Text } = Typography;
 const { TabPane } = Tabs;
@@ -53,17 +55,22 @@ const VendorProfile = () => {
   const navigate = useNavigate();
   const { serviceColumns, transactionColumns, bookingsColumns } = useVendorProfile();
 
-  const [loading, setLoading] = useState(false);
   const [activeTab, setActiveTab] = useState('overview');
-  const [dateRange, setDateRange] = useState([
-    dayjs(new Date().setHours(0, 0, 0)),
-    dayjs(new Date().setHours(23, 59, 59)),
-  ]);
 
-  const { data, isLoading } = useVendorById(params.id);
+  const { data, isLoading, refetch } = useVendorById(params.id);
   const { data: vendorTransactions, isLoading: transactionLoading } = useVendorTransactions(params.id);
   const { data: services } = useDataFetch(ENDPOINTS.VENDOR_SERVICES.SERVICES_BY_VENDOR(params.id));
   const { data: bookings } = useDataFetch(ENDPOINTS.BOOKINGS.VENDOR_BY_ID(params.id));
+
+  const { mutateAsync: vendorManagement } = useMutate('POST', {
+    onSuccess: () => {
+      message.success('Vendor updated successfully');
+      refetch();
+    },
+    onError: (error) => {
+      message.error(`Failed to update vendor: ${error.message}`);
+    },
+  });
 
   const vendorServices = services?.services || [];
   const vendorBookings = bookings?.bookings || [];
@@ -101,6 +108,16 @@ const VendorProfile = () => {
 
   const verificationStatus = getVerificationStatus();
   const verificationProgress = getVerificationProgress();
+
+  const handleVendorManagement = async (data) => {
+    await vendorManagement({
+      endpoint: ENDPOINTS.ADMIN.VENDOR.VENDOR_MANAGEMENT(params.id),
+      data: {
+        ...data,
+        vendorId: params.id,
+      },
+    });
+  };
 
   if (isLoading) {
     return 'Loading...';
@@ -151,7 +168,7 @@ const VendorProfile = () => {
 
           <Col xs={24} sm={16} md={12} lg={12}>
             <div className="space-y-3">
-              <div className='capitalize'>
+              <div className="capitalize">
                 <Title level={2} className="!mb-1">
                   {vendorProfile?.firstName} {vendorProfile?.middleName} {vendorProfile?.lastName}
                 </Title>
@@ -239,25 +256,27 @@ const VendorProfile = () => {
         {/* Action Buttons */}
         <div className="mt-6 pt-4 border-t border-gray-200">
           <Space wrap>
-            <Button type="primary" icon={<EditOutlined />}>
+            {/* <Button type="primary" icon={<EditOutlined />}>
               Edit Profile
-            </Button>
-            <Button icon={<PhoneOutlined />} className="text-green-600">
-              Call Vendor
-            </Button>
-            <Button icon={<MailOutlined />} className="text-blue-600">
-              Send Email
-            </Button>
+            </Button> */}
             {vendorProfile?.isBlocked ? (
-              <Button icon={<CheckCircleOutlined />} className="text-green-600">
+              <Button
+                icon={<CheckCircleOutlined />}
+                className="text-green-600"
+                onClick={() => handleVendorManagement({ isBlocked: false })}
+              >
                 Unblock Vendor
               </Button>
             ) : (
-              <Button icon={<CloseCircleOutlined />} danger>
+              <Button icon={<CloseCircleOutlined />} danger onClick={() => handleVendorManagement({ isBlocked: true })}>
                 Block Vendor
               </Button>
             )}
-            <Button icon={<SafetyOutlined />} className="text-purple-600">
+            <Button
+              icon={<SafetyOutlined />}
+              className="text-purple-600"
+              onClick={() => navigate(`/kyc/${vendorProfile?.kyc}`)}
+            >
               View KYC
             </Button>
           </Space>

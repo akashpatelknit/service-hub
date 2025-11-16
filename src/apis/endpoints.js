@@ -208,5 +208,9 @@ export const ENDPOINTS = {
     CHANGE_PASSWORD: (id) => `/admin/${id}/password`,
     TOGGLE_BLOCK: (id) => `/admin/${id}/block`,
     DELETE: (id) => `/admin/${id}`,
+
+    VENDOR: {
+      VENDOR_MANAGEMENT: (id) => `/vendor/vendor-management/${id}`,
+    },
   },
 };
