@@ -16,11 +16,13 @@ import { useState } from 'react';
 import { useMutate } from '@/hooks/useMutate';
 import { ENDPOINTS } from '@/apis/endpoints';
 import { useNavigate } from 'react-router-dom';
+import { data } from 'autoprefixer';
 
 const { Text } = Typography;
 
 const useProductContainer = (refetch) => {
   const [isOpen, toggleModal] = useModalHandler();
+  const [isOpenRating, toggleModalRating] = useModalHandler();
   const navigate = useNavigate();
   const [selectedProduct, setSelectedProduct] = useState(null);
   const { mutate } = useMutate('DELETE', {
@@ -191,22 +193,6 @@ const useProductContainer = (refetch) => {
       ),
     },
 
-    // Ratings
-    {
-      title: 'Rating',
-      key: 'rating',
-      width: 100,
-      render: (_, record) => (
-        <div>
-          <div className="flex  gap-1">
-            <StarOutlined className="text-yellow-500 text-xs" />
-            <Text className="text-sm">{record.averageRating || 0}</Text>
-          </div>
-          <Text className="text-xs text-gray-600">({record.totalRatings || 0})</Text>
-        </div>
-      ),
-    },
-
     // Status
     {
       title: 'Status',
@@ -216,6 +202,20 @@ const useProductContainer = (refetch) => {
         <div className="space-y-1">
           <Tag color={getStatusColor(record.status)} size="small">
             {record.status?.toUpperCase()}
+          </Tag>
+        </div>
+      ),
+    },
+
+    {
+      title: 'Visibility',
+      key: 'visibility',
+      dataIndex: 'visibility',
+      width: 90,
+      render: (_, record) => (
+        <div className="space-y-1">
+          <Tag color={getStatusColor(record.visibility)} size="small">
+            {record?.visibility?.toUpperCase()}
           </Tag>
         </div>
       ),
@@ -254,9 +254,10 @@ const useProductContainer = (refetch) => {
       ),
     },
     {
-      title: 'Quick Actions',
+      title: 'Actions',
       key: 'quickActions',
-      width: 120,
+      width: 140,
+      fixed: 'right',
       render: (_, record) => (
         <Space size="small">
           <Tooltip title="View">
@@ -283,70 +284,70 @@ const useProductContainer = (refetch) => {
             onConfirm={() => mutate({ endpoint: `/product/delete/${record._id}` })}
             size="small"
           />
+          <Dropdown
+            overlay={
+              <Menu>
+                <Menu.Item
+                  key="edit"
+                  icon={<EditOutlined />}
+                  onClick={() => {
+                    setSelectedProduct(record);
+                    toggleModal();
+                  }}
+                >
+                  Edit
+                </Menu.Item>
+                <Menu.Item
+                  key="featured"
+                  icon={<StarOutlined />}
+                  onClick={() => {
+                    update({
+                      endpoint: ENDPOINTS.PRODUCTS.PRODUCT_BY_ID(record._id),
+                      data: { isFeatured: !record.isFeatured },
+                    });
+                  }}
+                >
+                  {record.isFeatured ? 'Unmark' : 'Mark'} as Featured
+                </Menu.Item>
+                <Menu.Item
+                  key="visibility"
+                  icon={record.visibility === 'public' ? <EyeInvisibleOutlined /> : <EyeOutlined />}
+                  onClick={() => {
+                    update({
+                      endpoint: ENDPOINTS.PRODUCTS.PRODUCT_BY_ID(record._id),
+                      data: {
+                        visibility: record.visibility === 'public' ? 'private' : 'public',
+                        isActive: record.visibility === 'public' ? false : true,
+                      },
+                    });
+                  }}
+                >
+                  Make {record.visibility === 'public' ? 'Private' : 'Public'}
+                </Menu.Item>
+                <Menu.Divider />
+                <Menu.Item
+                  key="reviews"
+                  icon={<StarOutlined />}
+                  onClick={() => {
+                    setSelectedProduct(record);
+                    toggleModalRating();
+                  }}
+                >
+                  Reviews
+                </Menu.Item>
+              </Menu>
+            }
+            trigger={['click']}
+            placement="bottomRight"
+          >
+            <Button size="small" type="text" icon={<MoreOutlined />} />
+          </Dropdown>
         </Space>
-      ),
-    },
-
-    // More Actions
-    {
-      title: 'More',
-      key: 'moreActions',
-      width: 80,
-      fixed: 'right',
-      render: (_, record) => (
-        <Dropdown
-          overlay={
-            <Menu>
-              <Menu.Item
-                key="edit"
-                icon={<EditOutlined />}
-                onClick={() => {
-                  setSelectedProduct(record);
-                  toggleModal();
-                }}
-              >
-                Edit
-              </Menu.Item>
-              <Menu.Item key="archive" icon={<InboxOutlined />}>
-                Archive
-              </Menu.Item>
-              <Menu.Item
-                key="featured"
-                icon={<StarOutlined />}
-                onClick={() => {
-                  update({
-                    endpoint: ENDPOINTS.PRODUCTS.PRODUCT_BY_ID(record._id),
-                    data: { isFeatured: !record.isFeatured },
-                  });
-                }}
-              >
-                {record.isFeatured ? 'Unmark' : 'Mark'} as Featured
-              </Menu.Item>
-              <Menu.Item
-                key="visibility"
-                icon={record.visibility === 'public' ? <EyeInvisibleOutlined /> : <EyeOutlined />}
-              >
-                Make {record.visibility === 'public' ? 'Private' : 'Public'}
-              </Menu.Item>
-              <Menu.Divider />
-              <Menu.Item key="analytics" icon={<BarChartOutlined />}>
-                Analytics
-              </Menu.Item>
-              <Menu.Item key="reviews" icon={<StarOutlined />}>
-                Reviews
-              </Menu.Item>
-            </Menu>
-          }
-          trigger={['click']}
-          placement="bottomRight"
-        >
-          <Button size="small" type="text" icon={<MoreOutlined />} />
-        </Dropdown>
       ),
     },
   ];
 
-  return { isOpen, toggleModal, columns, selectedProduct, setSelectedProduct };
+  return { isOpen, toggleModal, isOpenRating, toggleModalRating, columns, selectedProduct, setSelectedProduct };
 };
 
 export default useProductContainer;

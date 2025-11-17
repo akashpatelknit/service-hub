@@ -139,6 +139,27 @@ const ProductAddForm = ({ productDetails, type = 'add', onSubmit }) => {
     setFileList(newFileList);
   };
 
+  const handleGenerateSKU = () => {
+    const name = form.getFieldValue('name');
+    const category = form.getFieldValue('category');
+
+    if (!name) {
+      message.error('Please enter product name first');
+      return;
+    }
+
+    const sku = generateSKU(name, category);
+    form.setFieldsValue({ sku });
+  };
+
+  function generateSKU(name, category) {
+    const random = Math.random().toString(36).substring(2, 6).toUpperCase();
+    const namePart = name.replace(/\s+/g, '').substring(0, 4).toUpperCase();
+    const categoryPart = category.replace(/\s+/g, '').substring(0, 3).toUpperCase();
+
+    return `${categoryPart}-${namePart}-${random}`;
+  }
+
   const tabItems = [
     {
       key: 'details',
@@ -166,8 +187,18 @@ const ProductAddForm = ({ productDetails, type = 'add', onSubmit }) => {
                 <Input placeholder="Enter short description" />
               </Form.Item>
 
-              <Form.Item name="description" label="Full Description" className="mb-3">
-                <TextArea rows={4} placeholder="Enter detailed description" />
+              <Form.Item
+                name="description"
+                label="Full Description"
+                className="mb-3"
+                rules={[
+                  {
+                    required: true,
+                    message: 'Required',
+                  },
+                ]}
+              >
+                <TextArea rows={2} placeholder="Enter detailed description" />
               </Form.Item>
             </Card>
 
@@ -253,13 +284,16 @@ const ProductAddForm = ({ productDetails, type = 'add', onSubmit }) => {
               className="border-[#d9d9d9]"
               styles={{ body: { padding: 16 }, header: { padding: 16 } }}
             >
-              <Form.Item
-                name="sku"
-                label="SKU"
-                rules={[{ required: true, message: 'Please enter SKU' }]}
-                className="mb-3"
-              >
-                <Input placeholder="Enter SKU" />
+              <Form.Item label="SKU" required>
+                <Input.Group compact>
+                  <Form.Item name="sku" noStyle rules={[{ required: true, message: 'Please enter SKU' }]}>
+                    <Input style={{ width: '70%' }} placeholder="Enter SKU" />
+                  </Form.Item>
+
+                  <Button style={{ width: '30%' }} onClick={handleGenerateSKU}>
+                    Generate
+                  </Button>
+                </Input.Group>
               </Form.Item>
 
               <Form.Item

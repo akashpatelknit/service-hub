@@ -1,4 +1,3 @@
-import React from 'react';
 import CustomDivider from '../ui/custom-divider';
 
 const ModalContentWrapper = ({ children }) => {

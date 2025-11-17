@@ -115,14 +115,17 @@ export const ENDPOINTS = {
     VENDOR_TRANSACTIONS: (vendorId) => `/transactions/vendor/${vendorId}`,
     USER_TRANSACTIONS: (userId) => `/transactions/user/${userId}`,
   },
+
   IMAGES: {
     UPLOAD_MULTIPLE: '/images/upload/multiple',
     UPLOAD_SINGLE: '/images/upload/single',
     UPLOAD_PRODUCT_IMAGES: (productId) => `/products/${productId}/images`,
   },
+
   BANNER: {
     INDEX: '/banner',
   },
+
   BOOKINGS: {
     // Core
     BOOK_SERVICE: '/bookings/service/book',
@@ -154,6 +157,7 @@ export const ENDPOINTS = {
   COUPON: {
     INDEX: '/coupons/all',
   },
+
   NOTIFICATION: {
     INDEX: 'notification',
     MARK_AS_READ: (id) => `/notification/${id}/read`,
@@ -161,9 +165,11 @@ export const ENDPOINTS = {
     DELETE: (id) => `/notification/${id}`,
     COUNT: () => `/notification/count`,
   },
+
   DASHBOARD: {
     KPIS: '/dashboard/kpis',
   },
+
   OPTIONS: {
     VENDORS: '/options/vendors',
     USERS: '/options/users',
@@ -171,10 +177,12 @@ export const ENDPOINTS = {
     SUB_CATEGORIES: (id) => `/options/subcategories/${id}`,
     SERVICES: '/options/services',
   },
+
   MEMBERSHIP: {
     INDEX: '/memberships/all',
     PLANS: '/memberships/plans',
   },
+
   ADDON: {
     BASE: '/addon',
     CREATE: '/addon', // POST
@@ -186,6 +194,7 @@ export const ENDPOINTS = {
     SOFT_DELETE: (id = ':id') => `/addon/${id}`, // DELETE (soft delete)
     HARD_DELETE: (id = ':id') => `/addon/${id}/hard`, // DELETE (hard delete)
   },
+
   SETTINGS: {
     INDEX: `/settings`,
   },
@@ -212,5 +221,9 @@ export const ENDPOINTS = {
     VENDOR: {
       VENDOR_MANAGEMENT: (id) => `/vendor/vendor-management/${id}`,
     },
+  },
+
+  RATING: {
+    RATINGS: (id) => `/rating/${id}`,
   },
 };
