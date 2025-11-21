@@ -2,7 +2,6 @@ import { ENDPOINTS } from '@/apis/endpoints';
 import PageHeader from '@/components/common/PageHeader';
 import DataTable from '@/components/table/DataTable';
 import { useDataFetch } from '@/hooks/useData';
-import { useMutate } from '@/hooks/useMutate';
 import { Button, Drawer, Space, Tag, Tooltip, message } from 'antd';
 import {
   PlusOutlined,
@@ -15,41 +14,17 @@ import {
 import CouponsForm from '@/components/forms/CouponsForm';
 import useCouponContainer from '@/hooks/coupons/useCouponContainer';
 import CouponsStats from '@/components/stats/CouponsStats';
+import AssignItemToCouponForm from '@/components/forms/AssignItemToCouponForm';
 
 const CouponContainer = () => {
-  const { columns, selectedCoupon, setSelectedCoupon, toggleModal, isOpen } = useCouponContainer();
-
-  const { data, loading } = useDataFetch(ENDPOINTS.COUPON.INDEX, {
+  const { data, loading, refetch } = useDataFetch(ENDPOINTS.COUPON.INDEX, {
     invalidateKey: 'coupons',
   });
-
-  const { mutate: createCoupon, loading: createLoading } = useMutate('POST', {
-    invalidateKeys: ['coupons'],
-    onSuccess: () => {
-      message.success('Coupon created successfully!');
-      toggleModal();
-      setSelectedCoupon(null);
-    },
-    onError: (error) => {
-      message.error(error.message || 'Failed to create coupon');
-    },
-  });
-
-  const { mutate: updateCoupon, loading: updateLoading } = useMutate('PUT', {
-    invalidateKeys: ['coupons'],
-    onSuccess: () => {
-      message.success('Coupon updated successfully!');
-      toggleModal();
-      setSelectedCoupon(null);
-    },
-    onError: (error) => {
-      message.error(error.message || 'Failed to update coupon');
-    },
-  });
+  const { columns, selectedCoupon, setSelectedCoupon, toggleModal, isOpen, isOpenAssignItem, toggleModalAssignItem } =
+    useCouponContainer(refetch);
 
   const tableData = data || [];
 
-  // Calculate statistics
   const stats = {
     total: tableData.length,
     active: tableData.filter((c) => {
@@ -68,26 +43,6 @@ const CouponContainer = () => {
             }, 0) / tableData.length
           )
         : 0,
-  };
-
-  const handleSubmit = async (formData) => {
-    try {
-      if (selectedCoupon) {
-        // Update existing coupon
-        updateCoupon({
-          endpoint: `/coupon/update/${selectedCoupon._id}`,
-          data: formData,
-        });
-      } else {
-        // Create new coupon
-        createCoupon({
-          endpoint: '/coupon/create',
-          data: formData,
-        });
-      }
-    } catch (error) {
-      console.error('Submit error:', error);
-    }
   };
 
   const handleCloseDrawer = () => {
@@ -146,7 +101,6 @@ const CouponContainer = () => {
         }}
       />
 
-      {/* Create/Edit Drawer */}
       <Drawer
         title={
           <Space>
@@ -187,9 +141,33 @@ const CouponContainer = () => {
         <CouponsForm
           mode={selectedCoupon ? 'edit' : 'create'}
           initialValues={selectedCoupon}
-          onSubmit={handleSubmit}
-          loading={createLoading || updateLoading}
+          onSubmitSuccess={() => {
+            toggleModal();
+            refetch();
+          }}
           onCancel={handleCloseDrawer}
+        />
+      </Drawer>
+
+      <Drawer
+        title="Assign Items"
+        open={isOpenAssignItem}
+        onClose={() => {
+          setSelectedCoupon(null);
+          toggleModalAssignItem();
+        }}
+        width={700}
+        destroyOnClose
+      >
+        <AssignItemToCouponForm
+          mode={selectedCoupon ? 'edit' : 'create'}
+          initialValues={selectedCoupon}
+          onCancel={handleCloseDrawer}
+          onSubmitSuccess={() => {
+            toggleModalAssignItem();
+            setSelectedCoupon(null);
+            refetch();
+          }}
         />
       </Drawer>
     </div>

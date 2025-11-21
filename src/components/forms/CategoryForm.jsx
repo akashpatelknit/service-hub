@@ -48,7 +48,7 @@ const CategoryForm = ({
     },
   });
 
-  const { mutateAsync: editCategory, isPending: isUpdating } = useMutate('POST', {
+  const { mutateAsync: editCategory, isPending: isUpdating } = useMutate('PUT', {
     invalidateKeys: ['categories'],
     onSuccess: () => {
       message.success('Category updated successfully');
@@ -94,7 +94,7 @@ const CategoryForm = ({
         let result;
         if (isEditMode) {
           result = await editCategory({
-            endpoint: ENDPOINTS.CATEGORIES.CREATE_CATEGORY,
+            endpoint: ENDPOINTS.CATEGORIES.UPDATE_CATEGORY(category._id),
             data: { ...categoryData, categoryId: category._id },
           });
         } else {

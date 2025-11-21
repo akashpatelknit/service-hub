@@ -189,6 +189,7 @@ export const useVendorContainer = () => {
       title: 'Actions',
       key: 'actions',
       width: 50,
+      fixed: 'right',
       render: (_, record) => (
         <Space direction="vertical" size="small" className="w-full">
           <Space size="small">

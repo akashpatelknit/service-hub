@@ -1,5 +1,5 @@
 import useModalHandler from '@/hooks/useModal';
-import { Button, Space, Typography, Tag, Tooltip, Dropdown, Menu, Progress, Switch } from 'antd';
+import { Button, Space, Typography, Tag, Tooltip, Progress, message } from 'antd';
 import {
   EditOutlined,
   EyeOutlined,
@@ -8,31 +8,30 @@ import {
   CalendarOutlined,
   UserOutlined,
   ShopOutlined,
-  CopyOutlined,
-  MoreOutlined,
-  PlayCircleOutlined,
-  PauseCircleOutlined,
   BarChartOutlined,
-  SendOutlined,
   TagOutlined,
-  GiftOutlined,
-  ClockCircleOutlined,
-  CheckCircleOutlined,
+  PlusOutlined,
 } from '@ant-design/icons';
 import DeleteWithConfirmation from '@/components/DeleteWithConfirmation';
 import { useState } from 'react';
 import { useMutate } from '@/hooks/useMutate';
 import { useNavigate } from 'react-router-dom';
 import dayjs from 'dayjs';
+import { ENDPOINTS } from '@/apis/endpoints';
 
 const { Text } = Typography;
 
-const useCouponContainer = () => {
+const useCouponContainer = (refetch) => {
   const navigate = useNavigate();
   const [isOpen, toggleModal] = useModalHandler();
+  const [isOpenAssignItem, toggleModalAssignItem] = useModalHandler();
   const [selectedCoupon, setSelectedCoupon] = useState(null);
   const { mutate } = useMutate('DELETE', {
     invalidateKeys: 'coupons',
+    onSuccess: () => {
+      message.success('Coupon deleted successfully');
+      refetch();
+    },
   });
 
   const getDiscountTypeColor = (type) => {
@@ -281,41 +280,38 @@ const useCouponContainer = () => {
       title: 'Actions',
       key: 'actions',
       width: 160,
+      fixed: 'right',
       render: (_, record) => (
         <Space size="small">
           <Tooltip title="View Details">
-            <Button
-              icon={<EyeOutlined />}
-              size="small"
-              type="text"
-              onClick={() => navigate(`/coupons/${record._id}`)}
-            />
+            <Button icon={<EyeOutlined />} size="small" onClick={() => navigate(`/coupons/${record._id}`)} />
           </Tooltip>
           <Tooltip title="Edit Coupon">
             <Button
               icon={<EditOutlined />}
               size="small"
-              type="text"
               onClick={() => {
                 setSelectedCoupon(record);
                 toggleModal();
               }}
             />
           </Tooltip>
-          {/* <Tooltip title="Analytics">
+          <Tooltip title="Analytics">
             <Button
-              icon={<BarChartOutlined />}
+              icon={<PlusOutlined />}
               size="small"
-              type="text"
-              onClick={() => navigate(`/coupons/${record._id}/analytics`)}
+              onClick={() => {
+                setSelectedCoupon(record);
+                toggleModalAssignItem();
+              }}
             />
-          </Tooltip> */}
+          </Tooltip>
           <DeleteWithConfirmation
             title="coupon"
-            onConfirm={() => mutate({ endpoint: `/coupon/delete/${record._id}` })}
+            onConfirm={() => mutate({ endpoint: ENDPOINTS.COUPON.DELETE(record._id) })}
             size="small"
           />
-          <Dropdown
+          {/* <Dropdown
             overlay={
               <Menu>
                 <Menu.Item key="duplicate" icon={<CopyOutlined />} onClick={() => handleDuplicate(record)}>
@@ -359,7 +355,7 @@ const useCouponContainer = () => {
             placement="bottomRight"
           >
             <Button size="small" type="text" icon={<MoreOutlined />} />
-          </Dropdown>
+          </Dropdown> */}
         </Space>
       ),
     },
@@ -444,6 +440,8 @@ const useCouponContainer = () => {
   return {
     isOpen,
     toggleModal,
+    isOpenAssignItem,
+    toggleModalAssignItem,
     columns: sortedColumns,
     selectedCoupon,
     setSelectedCoupon,

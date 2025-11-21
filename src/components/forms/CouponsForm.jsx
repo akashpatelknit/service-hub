@@ -3,7 +3,6 @@ import {
   Form,
   Input,
   Select,
-  Switch,
   DatePicker,
   InputNumber,
   Card,
@@ -13,40 +12,50 @@ import {
   Space,
   Divider,
   Typography,
-  Tag,
   Tooltip,
   Alert,
+  message,
 } from 'antd';
 import {
   SaveOutlined,
   ReloadOutlined,
-  EyeOutlined,
   InfoCircleOutlined,
   CalendarOutlined,
   UserOutlined,
-  ShopOutlined,
   DollarOutlined,
   PercentageOutlined,
   TagOutlined,
   GiftOutlined,
-  BarChartOutlined,
   ShoppingOutlined,
   CustomerServiceOutlined,
 } from '@ant-design/icons';
 import dayjs from 'dayjs';
+import { useMutate } from '@/hooks/useMutate';
+import { ENDPOINTS } from '@/apis/endpoints';
 
-const { TextArea } = Input;
 const { Option } = Select;
-const { Title, Text } = Typography;
+const { Text } = Typography;
 
 const CouponForm = ({
   initialValues = {},
-  onSubmit,
+  onSubmitSuccess,
   loading = false,
   mode = 'create', // 'create' or 'edit'
-  onCancel,
 }) => {
   const [form] = Form.useForm();
+
+  const { mutateAsync: createCoupon } = useMutate('POST', {
+    onSuccess: () => {
+      onSubmitSuccess();
+      message.success('Coupon create successfully');
+    },
+  });
+  const { mutateAsync: updateCoupon } = useMutate('PUT', {
+    onSuccess: () => {
+      onSubmitSuccess();
+      message.success('Coupon updated successfully');
+    },
+  });
 
   useEffect(() => {
     if (mode === 'edit' && initialValues) {
@@ -60,13 +69,24 @@ const CouponForm = ({
 
   const handleSubmit = async (values) => {
     try {
+      console.log(initialValues);
       const formattedValues = {
         ...values,
         expiryDate: values.expiryDate?.toISOString(),
         code: values.code?.toUpperCase().trim(),
       };
 
-      await onSubmit(formattedValues);
+      if (initialValues?._id) {
+        updateCoupon({
+          endpoint: ENDPOINTS.COUPON.UPDATE,
+          data: formattedValues,
+        });
+      } else {
+        createCoupon({
+          endpoint: ENDPOINTS.COUPON.UPDATE,
+          data: formattedValues,
+        });
+      }
     } catch (error) {
       console.error('Form submission error:', error);
     }
@@ -74,12 +94,6 @@ const CouponForm = ({
 
   const handleReset = () => {
     form.resetFields();
-  };
-
-  const handlePreview = () => {
-    const values = form.getFieldsValue();
-    console.log('Preview values:', values);
-    // Implement preview logic
   };
 
   const generateCouponCode = () => {
@@ -96,37 +110,12 @@ const CouponForm = ({
 
   const appliesToOptions = [
     { value: 'Product', label: 'Products', icon: <ShoppingOutlined />, color: 'blue' },
-    { value: 'Service', label: 'Services', icon: <CustomerServiceOutlined />, color: 'purple' },
+    { value: 'ServiceTemplate', label: 'Services', icon: <CustomerServiceOutlined />, color: 'purple' },
   ];
 
-  // Mock data - In real app, these would come from API calls
-  const mockProducts = [
-    { _id: '1', name: 'iPhone 14 Pro' },
-    { _id: '2', name: 'Samsung Galaxy S23' },
-    { _id: '3', name: 'MacBook Air M2' },
-    { _id: '4', name: 'Dell XPS 13' },
-    { _id: '5', name: 'iPad Air' },
-  ];
+  const mockUsers = [];
 
-  const mockServices = [
-    { _id: '1', name: 'Premium Support' },
-    { _id: '2', name: 'Installation Service' },
-    { _id: '3', name: 'Extended Warranty' },
-    { _id: '4', name: 'Data Recovery' },
-    { _id: '5', name: 'Setup & Configuration' },
-  ];
-
-  const mockUsers = [
-    { _id: '1', name: 'John Doe', email: 'john@example.com' },
-    { _id: '2', name: 'Jane Smith', email: 'jane@example.com' },
-    { _id: '3', name: 'Mike Johnson', email: 'mike@example.com' },
-  ];
-
-  const mockVendors = [
-    { _id: '1', name: 'TechStore India', email: 'contact@techstore.com' },
-    { _id: '2', name: 'ElectroMart', email: 'sales@electromart.com' },
-    { _id: '3', name: 'GadgetWorld', email: 'info@gadgetworld.com' },
-  ];
+  const mockVendors = [];
 
   return (
     <Form
@@ -173,7 +162,7 @@ const CouponForm = ({
                     style={{ textTransform: 'uppercase' }}
                     addonAfter={
                       <Tooltip title="Generate random code">
-                        <Button type="text" size="small" onClick={generateCouponCode}>
+                        <Button type="text" size="small" onClick={generateCouponCode} disabled={mode === 'edit'}>
                           Generate
                         </Button>
                       </Tooltip>
@@ -198,45 +187,6 @@ const CouponForm = ({
                       </Option>
                     ))}
                   </Select>
-                </Form.Item>
-              </Col>
-
-              <Col span={24}>
-                <Form.Item dependencies={['appliesTo']}>
-                  {({ getFieldValue }) => {
-                    const appliesTo = getFieldValue('appliesTo');
-                    const items = appliesTo === 'Product' ? mockProducts : mockServices;
-
-                    return (
-                      <Form.Item
-                        name="applicableItems"
-                        label={
-                          <Space>
-                            Applicable {appliesTo}s (Optional)
-                            <Tooltip title={`Leave empty to apply to all ${appliesTo?.toLowerCase()}s`}>
-                              <InfoCircleOutlined />
-                            </Tooltip>
-                          </Space>
-                        }
-                      >
-                        <Select
-                          mode="multiple"
-                          placeholder={`Select specific ${appliesTo?.toLowerCase()}s or leave empty for all`}
-                          allowClear
-                          showSearch
-                          filterOption={(input, option) =>
-                            option.children.toLowerCase().indexOf(input.toLowerCase()) >= 0
-                          }
-                        >
-                          {items.map((item) => (
-                            <Option key={item._id} value={item._id}>
-                              {item.name}
-                            </Option>
-                          ))}
-                        </Select>
-                      </Form.Item>
-                    );
-                  }}
                 </Form.Item>
               </Col>
             </Row>
@@ -494,143 +444,21 @@ const CouponForm = ({
                   </Select>
                 </Form.Item>
               </Col>
-
-              <Col span={24}>
-                <Alert
-                  message="Targeting Rules"
-                  description="If no specific users or vendors are selected, the coupon will be available globally. If both users and vendors are specified, the coupon will be valid for those users when purchasing from those vendors."
-                  type="info"
-                  showIcon
-                />
-              </Col>
             </Row>
           </Card>
         </Col>
-
-        {/* Preview Section */}
-        <Col span={24}>
-          <Card
-            title={
-              <Space>
-                <EyeOutlined />
-                Coupon Preview
-              </Space>
-            }
-            size="small"
-          >
-            <Form.Item
-              dependencies={['code', 'discountType', 'discountValue', 'maxDiscount', 'minPurchase', 'expiryDate']}
-            >
-              {({ getFieldValue }) => {
-                const code = getFieldValue('code');
-                const discountType = getFieldValue('discountType');
-                const discountValue = getFieldValue('discountValue');
-                const maxDiscount = getFieldValue('maxDiscount');
-                const minPurchase = getFieldValue('minPurchase');
-                const expiryDate = getFieldValue('expiryDate');
-
-                if (!code || !discountType || !discountValue) {
-                  return (
-                    <div className="text-center py-8 text-gray-400">
-                      Fill in the basic details to see coupon preview
-                    </div>
-                  );
-                }
-
-                const formatDiscount = () => {
-                  if (discountType === 'percentage') {
-                    const percentText = `${discountValue}% OFF`;
-                    return maxDiscount ? `${percentText} (Max ₹${maxDiscount})` : percentText;
-                  }
-                  return `₹${discountValue} OFF`;
-                };
-
-                return (
-                  <div className="border-2 border-dashed border-blue-300 rounded-lg p-6 bg-gradient-to-r from-blue-50 to-purple-50">
-                    <div className="text-center">
-                      <div className="text-2xl font-bold text-blue-600 mb-2">{code}</div>
-                      <div className="text-3xl font-bold text-green-600 mb-3">{formatDiscount()}</div>
-
-                      <div className="space-y-2">
-                        {minPurchase > 0 && <Tag color="orange">Minimum Purchase: ₹{minPurchase}</Tag>}
-                        {expiryDate && <Tag color="red">Valid Until: {expiryDate.format('MMM DD, YYYY')}</Tag>}
-                      </div>
-
-                      <div className="mt-4 text-sm text-gray-600">This is how your coupon will appear to users</div>
-                    </div>
-                  </div>
-                );
-              }}
-            </Form.Item>
-          </Card>
-        </Col>
-
-        {/* Analytics Preview (Edit Mode Only) */}
-        {mode === 'edit' && initialValues?._id && (
-          <Col span={24}>
-            <Card
-              title={
-                <Space>
-                  <BarChartOutlined />
-                  Current Analytics
-                </Space>
-              }
-              size="small"
-            >
-              <Row gutter={[16, 0]}>
-                <Col xs={12} md={6}>
-                  <div className="text-center">
-                    <div className="text-2xl font-bold text-blue-600">{initialValues.usedCount || 0}</div>
-                    <div className="text-sm text-gray-500">Times Used</div>
-                  </div>
-                </Col>
-                <Col xs={12} md={6}>
-                  <div className="text-center">
-                    <div className="text-2xl font-bold text-green-600">{initialValues.usageLimit || 0}</div>
-                    <div className="text-sm text-gray-500">Usage Limit</div>
-                  </div>
-                </Col>
-                <Col xs={12} md={6}>
-                  <div className="text-center">
-                    <div className="text-2xl font-bold text-orange-600">
-                      {initialValues.usageLimit > 0
-                        ? Math.round((initialValues.usedCount / initialValues.usageLimit) * 100)
-                        : 0}
-                      %
-                    </div>
-                    <div className="text-sm text-gray-500">Usage Rate</div>
-                  </div>
-                </Col>
-                <Col xs={12} md={6}>
-                  <div className="text-center">
-                    <div className="text-2xl font-bold text-purple-600">
-                      {initialValues.expiryDate
-                        ? Math.max(0, dayjs(initialValues.expiryDate).diff(dayjs(), 'days'))
-                        : 0}
-                    </div>
-                    <div className="text-sm text-gray-500">Days Left</div>
-                  </div>
-                </Col>
-              </Row>
-            </Card>
-          </Col>
-        )}
 
         {/* Form Actions */}
         <Col span={24}>
           <Divider />
           <div className="flex justify-between">
             <Space>
-              <Button icon={<EyeOutlined />} onClick={handlePreview}>
-                Preview
-              </Button>
               <Button icon={<ReloadOutlined />} onClick={handleReset}>
                 Reset
               </Button>
             </Space>
 
             <Space>
-              {onCancel && <Button onClick={onCancel}>Cancel</Button>}
               <Button type="primary" htmlType="submit" loading={loading} icon={<SaveOutlined />}>
                 {mode === 'create' ? 'Create Coupon' : 'Update Coupon'}
               </Button>

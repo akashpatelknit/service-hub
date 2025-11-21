@@ -1,86 +1,57 @@
-import {
-  Button,
-  Card,
-  Flex,
-  Input,
-  message,
-  Space,
-  Switch,
-  Table,
-  Tag,
-  Typography,
-  Avatar,
-  Badge,
-  Tooltip,
-  Select,
-  Row,
-  Col,
-  Statistic,
-  Dropdown,
-  Menu,
-  Rate,
-  Progress,
-} from 'antd';
+import { Button, message, Space, Switch, Tag, Typography, Avatar, Badge, Tooltip, Dropdown, Menu } from 'antd';
 import { useState } from 'react';
-import { TiPlusOutline } from 'react-icons/ti';
 import { useNavigate } from 'react-router-dom';
 import { capitalize } from 'lodash';
 import dayjs from 'dayjs';
 
 import {
   EyeOutlined,
-  SearchOutlined,
   EditOutlined,
   UserOutlined,
   CheckCircleOutlined,
-  CloseCircleOutlined,
-  ClockCircleOutlined,
   SettingOutlined,
-  FilterOutlined,
-  ExportOutlined,
   CalendarOutlined,
   PhoneOutlined,
   MailOutlined,
   BookOutlined,
   MoreOutlined,
 } from '@ant-design/icons';
+
 import { useDeleteVendorService } from '@/hooks/mutations/useServiceMutations';
 import { useUpdateServiceRequest } from '@/hooks/mutations/useServiceTemplateMutations';
 import DeleteWithConfirmation from '@/components/DeleteWithConfirmation';
+import { getStatusColor, getStatusIcon } from '@/utils/ui/GetStatusIcons';
+import { useMutate } from '@/hooks/useMutate';
+import { ENDPOINTS } from '@/apis/endpoints';
 
-const { Title, Text } = Typography;
-const { Search } = Input;
-const { Option } = Select;
+const { Text } = Typography;
 
-const useServiceContainer = ({ type }) => {
+const useServiceContainer = ({ type, refetch }) => {
   const navigate = useNavigate();
-  const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState('all');
-  const [approvalFilter, setApprovalFilter] = useState('all');
+
   const [selectedService, setSelectedService] = useState(null);
-  const { mutateAsync: deleteService } = useDeleteVendorService();
-  const { mutateAsync: updateServiceStatus, isPending: isUpdating } = useUpdateServiceRequest();
-  const getStatusColor = (status) => {
-    const colors = {
-      approved: 'green',
-      pending: 'orange',
-      rejected: 'red',
-      suspended: 'purple',
-    };
-    return colors[status] || 'default';
-  };
 
-  const getStatusIcon = (status) => {
-    const icons = {
-      approved: <CheckCircleOutlined className="text-green-600" />,
-      pending: <ClockCircleOutlined className="text-orange-600" />,
-      rejected: <CloseCircleOutlined className="text-red-600" />,
-      suspended: <ClockCircleOutlined className="text-purple-600" />,
-    };
-    return icons[status] || <ClockCircleOutlined />;
-  };
+  const { mutateAsync: updateServiceStatus, isPending: isUpdating } = useMutate('PUT', {
+    invalidateKeys: ['services'],
+    onSuccess: () => {
+      refetch();
+      message.success('Status updated successfully');
+    },
+    onError: (error) => {
+      message.error(error?.response?.data?.message || 'Failed to updated status');
+    },
+  });
 
-  console.log('type:', type);
+  const { mutateAsync: deleteService, isPending: isDeleting } = useMutate('DELETE', {
+    invalidateKeys: ['services'],
+    onSuccess: () => {
+      refetch();
+      message.success('Request deleted successfully');
+    },
+    onError: (error) => {
+      message.error(error?.response?.data?.message || 'Failed to deleted request');
+    },
+  });
 
   const columns = [
     {
@@ -232,12 +203,12 @@ const useServiceContainer = ({ type }) => {
               size="small"
               checked={record.isActive}
               disabled={isUpdating}
-              // loading={isUpdating}
+              loading={isUpdating}
               onChange={(checked) =>
                 updateServiceStatus({
-                  data: { isActive: checked, vendorId: record.vendor?._id },
-                  id: record._id,
-                }).then(() => message.success('Status updated successfully'))
+                  endpoint: ENDPOINTS.SERVICE_TEMPLATES.UPDATE_SERVICE_REQUEST_STATUS(record._id),
+                  data: { isActive: checked, vendorId: record.vendor?._id, id: record._id },
+                })
               }
             />
           </div>
@@ -248,12 +219,12 @@ const useServiceContainer = ({ type }) => {
               size="small"
               checked={record.isBlocked}
               disabled={isUpdating}
-              // loading={isUpdating}
+              loading={isUpdating}
               onChange={(checked) =>
                 updateServiceStatus({
-                  data: { isBlocked: checked, vendorId: record.vendor?._id },
-                  id: record._id,
-                }).then(() => message.success('Status updated successfully'))
+                  endpoint: ENDPOINTS.SERVICE_TEMPLATES.UPDATE_SERVICE_REQUEST_STATUS(record._id),
+                  data: { isBlocked: checked, vendorId: record.vendor?._id, id: record._id },
+                })
               }
             />
           </div>
@@ -264,12 +235,12 @@ const useServiceContainer = ({ type }) => {
               size="small"
               checked={record.isFeatured}
               disabled={isUpdating}
-              // loading={isUpdating}
+              loading={isUpdating}
               onChange={(checked) =>
                 updateServiceStatus({
-                  data: { isFeatured: checked, vendorId: record.vendor?._id },
-                  id: record._id,
-                }).then(() => message.success('Status updated successfully'))
+                  endpoint: ENDPOINTS.SERVICE_TEMPLATES.UPDATE_SERVICE_REQUEST_STATUS(record._id),
+                  data: { isFeatured: checked, vendorId: record.vendor?._id, id: record._id },
+                })
               }
             />
           </div>
@@ -298,6 +269,7 @@ const useServiceContainer = ({ type }) => {
       title: 'Actions',
       key: 'actions',
       width: 120,
+      fixed: 'right',
       render: (_, record) => (
         <Space direction="vertical" size="small" className="w-full">
           <Space size="small">
@@ -327,11 +299,12 @@ const useServiceContainer = ({ type }) => {
                           key="approve"
                           className="text-green-600"
                           onClick={async () =>
-                            await updateServiceStatus({
-                              id: record._id,
+                            updateServiceStatus({
+                              endpoint: ENDPOINTS.SERVICE_TEMPLATES.UPDATE_SERVICE_REQUEST_STATUS(record._id),
                               data: {
                                 status: 'approved',
                                 vendorId: record.vendor?._id,
+                                id: record._id,
                               },
                             })
                           }
@@ -341,15 +314,16 @@ const useServiceContainer = ({ type }) => {
                         <Menu.Item
                           key="approve"
                           className="text-green-600"
-                          onClick={async () =>
+                          onClick={async () => {
                             await updateServiceStatus({
-                              id: record._id,
+                              endpoint: ENDPOINTS.SERVICE_TEMPLATES.UPDATE_SERVICE_REQUEST_STATUS(record._id),
                               data: {
                                 status: 'rejected',
                                 vendorId: record.vendor?._id,
+                                id: record._id,
                               },
-                            })
-                          }
+                            });
+                          }}
                         >
                           Reject Service
                         </Menu.Item>
@@ -378,7 +352,11 @@ const useServiceContainer = ({ type }) => {
 
             <DeleteWithConfirmation
               title="service"
-              onConfirm={() => deleteService(record._id).then(() => message.success('Service deleted successfully'))}
+              onConfirm={() =>
+                deleteService({
+                  endpoint: ENDPOINTS.SERVICE_TEMPLATES.DELETE_SERVICE_REQUEST(record._id),
+                })
+              }
             />
           </Space>
         </Space>

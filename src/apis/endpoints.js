@@ -156,6 +156,9 @@ export const ENDPOINTS = {
 
   COUPON: {
     INDEX: '/coupons/all',
+    ASSIGN_ITEMS: `/coupons/assign`,
+    UPDATE: '/coupons',
+    DELETE: (id) => `/coupons/${id}`,
   },
 
   NOTIFICATION: {
@@ -176,6 +179,7 @@ export const ENDPOINTS = {
     CATEGORIES: '/options/categories',
     SUB_CATEGORIES: (id) => `/options/subcategories/${id}`,
     SERVICES: '/options/services',
+    PRODUCT: `/options/products`,
   },
 
   MEMBERSHIP: {

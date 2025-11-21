@@ -14,6 +14,8 @@ import {
 import DeleteWithConfirmation from '@/components/DeleteWithConfirmation';
 import useModalHandler from '@/hooks/useModal';
 import { useUpdateCategory, useDeleteCategory } from '@/hooks/mutations/useCategoryMutation';
+import { useMutate } from '@/hooks/useMutate';
+import { ENDPOINTS } from '@/apis/endpoints';
 
 const { Text } = Typography;
 
@@ -26,7 +28,13 @@ const useCategoryContainer = (refetch) => {
   const [typeFilter, setTypeFilter] = useState('service');
 
   const { mutateAsync: updateCategory, isPending: isUpdating, reset } = useUpdateCategory(selectedCategory?._id);
-  const { mutateAsync: deleteCategory } = useDeleteCategory();
+  const { mutateAsync: deleteCategory } = useMutate('DELETE', {
+    invalidateAndRefetch: ['categories'],
+    onSuccess: () => {
+      refetch();
+      message.success('Category deleted successfully');
+    },
+  });
 
   // Filter categories based on search and filters
   const getFilteredCategories = (categories) => {
@@ -99,13 +107,9 @@ const useCategoryContainer = (refetch) => {
 
   // Handle category deletion
   const handleDelete = async (categoryId) => {
-    try {
-      await deleteCategory(categoryId);
-      message.success('Category deleted successfully');
-      refetch();
-    } catch (error) {
-      message.error('Failed to delete category');
-    }
+    await deleteCategory({
+      endpoint: ENDPOINTS.CATEGORIES.DELETE_CATEGORY(categoryId),
+    });
   };
 
   // Handle edit modal

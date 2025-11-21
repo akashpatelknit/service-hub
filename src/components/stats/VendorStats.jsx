@@ -9,7 +9,7 @@ const VendorStats = ({ stats }) => {
       <StatCard
         icon={TeamOutlined}
         title="Total Vendors"
-        value={stats.total}
+        value={stats.total || 0}
         color="#1976D2"
         subtitle="All Vendors"
         badge="Overview"
@@ -42,7 +42,7 @@ const VendorStats = ({ stats }) => {
       <StatCard
         icon={SafetyOutlined}
         title="KYC Verified"
-        value={stats.kycVerified}
+        value={stats.kycVerified || 0}
         color="#722ed1"
         subtitle="KYC Completed"
         badge="KYC"

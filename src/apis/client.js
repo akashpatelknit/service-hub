@@ -14,21 +14,17 @@ export const apiClient = axios.create({
   timeout: 10000,
 });
 
-// Request interceptor for auth tokens
 apiClient.interceptors.request.use(
   (config) => {
-    // Check both localStorage and sessionStorage for token
     const token = localStorage.getItem('accessToken') || sessionStorage.getItem('accessToken');
     if (config.data instanceof FormData) {
       delete config.headers['Content-Type'];
     }
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
-      // console.log('Token attached to request:', token.substring(0, 20) + '...');
     } else {
       console.warn('No access token found in storage');
     }
-
     return config;
   },
   (error) => {
@@ -40,23 +36,19 @@ apiClient.interceptors.request.use(
 // Response interceptor for error handling
 apiClient.interceptors.response.use(
   (response) => {
-    // Return the full response object instead of just response.data
-    // This gives more flexibility to handle different response structures
     return response.data;
   },
   (error) => {
     console.error('API Response Error:', {
       status: error.response?.status,
-      statusText: error.response?.statusText,
+      message: error.response?.data?.message || error.message,
       data: error.response?.data,
-      message: error.message,
+      raw: error,
     });
 
     // Handle specific error cases
     if (error.response?.status === 401) {
       console.warn('Unauthorized access - token may be expired');
-      // Don't automatically redirect here, let the AuthContext handle it
-      // This prevents infinite loops and gives better control
     }
 
     if (error.response?.status === 403) {
@@ -67,7 +59,12 @@ apiClient.interceptors.response.use(
       console.error('Server error occurred');
     }
 
-    return Promise.reject(error);
+    return Promise.reject({
+      status: error.response?.status,
+      message: error.response?.data?.message || error.message,
+      data: error.response?.data,
+      raw: error,
+    });
   }
 );
 

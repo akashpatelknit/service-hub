@@ -1,5 +1,6 @@
 import apiClient from '@/apis/client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { message } from 'antd';
 
 export const useMutate = (method = 'POST', options = {}) => {
   const queryClient = useQueryClient();
@@ -43,6 +44,7 @@ export const useMutate = (method = 'POST', options = {}) => {
       }
     },
     onError: (error, variables, context) => {
+      message.error(error.message || 'Something went wrong!');
       if (typeof options.onError === 'function') {
         options.onError(error, variables, context);
       }

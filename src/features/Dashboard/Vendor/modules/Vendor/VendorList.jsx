@@ -189,6 +189,11 @@ const VendorList = () => {
               <PhoneOutlined className="text-gray-500" size={12} />
               <Text className="text-xs text-gray-500">{record.phoneNumber}</Text>
             </div>
+            <div className="flex flex-col gap-1">
+              {record.services.map((s) => (
+                <Tag>{s}</Tag>
+              ))}
+            </div>
           </div>
         </div>
       ),

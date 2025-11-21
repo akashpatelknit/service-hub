@@ -17,12 +17,11 @@ import {
 } from 'antd';
 import {
   SaveOutlined,
-  ReloadOutlined,
   DollarOutlined,
   SettingOutlined,
   BellOutlined,
   SafetyOutlined,
-  GlobalOutlined,
+  ProductOutlined,
 } from '@ant-design/icons';
 import { useDataFetch } from '@/hooks/useData';
 import { ENDPOINTS } from '@/apis/endpoints';
@@ -37,20 +36,7 @@ const PAYOUT_CYCLES = [
   { label: 'Monthly', value: 'monthly' },
 ];
 
-const CURRENCIES = [
-  { label: 'INR - Indian Rupee', value: 'INR' },
-  { label: 'USD - US Dollar', value: 'USD' },
-  { label: 'EUR - Euro', value: 'EUR' },
-];
-
-const LANGUAGES = [
-  { label: 'English', value: 'en' },
-  { label: 'Hindi', value: 'hi' },
-  { label: 'Tamil', value: 'ta' },
-  { label: 'Telugu', value: 'te' },
-];
-
-const SettingsForm = ({ onSuccess, onError, onCancel, disabled = false }) => {
+const SettingsForm = ({ onSuccess, onError, disabled = false }) => {
   const [form] = Form.useForm();
   const [isLoading, setIsLoading] = useState(false);
   const [activeTab, setActiveTab] = useState('1');
@@ -61,14 +47,9 @@ const SettingsForm = ({ onSuccess, onError, onCancel, disabled = false }) => {
       message.success('Settings updated successfully');
       refetch();
     },
-    onError: (error) => {
-      message.error(`Failed to updated settings`);
-    },
   });
 
   const settings = data;
-
-  console.log('data', data);
 
   const isEditMode = Boolean(settings?._id);
 
@@ -142,6 +123,8 @@ const SettingsForm = ({ onSuccess, onError, onCancel, disabled = false }) => {
         // Analytics
         analyticsEnabled: settings.analyticsEnabled ?? true,
         membershipDiscountRate: settings.membershipDiscountRate,
+
+        productTaxRate: settings?.productTaxRate,
       });
     } else {
       form.resetFields();
@@ -210,6 +193,8 @@ const SettingsForm = ({ onSuccess, onError, onCancel, disabled = false }) => {
           defaultLanguage: values.defaultLanguage,
           analyticsEnabled: values.analyticsEnabled,
           membershipDiscountRate: values.membershipDiscountRate,
+
+          productTaxRate: values?.productTaxRate,
         };
 
         // Call your API here
@@ -232,17 +217,6 @@ const SettingsForm = ({ onSuccess, onError, onCancel, disabled = false }) => {
     },
     [isEditMode, onSuccess, onError]
   );
-
-  const handleReset = useCallback(() => {
-    form.resetFields();
-    message.info('Form has been reset');
-  }, [form]);
-
-  const handleCancel = useCallback(() => {
-    if (onCancel) {
-      onCancel();
-    }
-  }, [onCancel]);
 
   const tabItems = [
     {
@@ -310,6 +284,27 @@ const SettingsForm = ({ onSuccess, onError, onCancel, disabled = false }) => {
             <Row gutter={16}>
               <Col span={12}>
                 <Form.Item name="membershipDiscountRate" label="Discount Rate (%)">
+                  <InputNumber suffix="%" style={{ width: '100%' }} min={0} max={100} />
+                </Form.Item>
+              </Col>
+            </Row>
+          </Card>
+        </>
+      ),
+    },
+    {
+      key: 'product',
+      label: (
+        <span>
+          <ProductOutlined /> Product
+        </span>
+      ),
+      children: (
+        <>
+          <Card title="Service Tax" className="mb-4">
+            <Row gutter={16}>
+              <Col span={12}>
+                <Form.Item name="productTaxRate" label="Product Tax Rate (%)">
                   <InputNumber suffix="%" style={{ width: '100%' }} min={0} max={100} />
                 </Form.Item>
               </Col>
@@ -509,38 +504,6 @@ const SettingsForm = ({ onSuccess, onError, onCancel, disabled = false }) => {
         </>
       ),
     },
-    // {
-    //   key: '6',
-    //   label: (
-    //     <span>
-    //       <GlobalOutlined /> Localization
-    //     </span>
-    //   ),
-    //   children: (
-    //     <Card title="Currency & Language" className="mb-4">
-    //       <Row gutter={16}>
-    //         <Col span={12}>
-    //           <Form.Item
-    //             name="defaultCurrency"
-    //             label="Default Currency"
-    //             rules={[{ required: true, message: 'Currency is required' }]}
-    //           >
-    //             <Select options={CURRENCIES} placeholder="Select currency" />
-    //           </Form.Item>
-    //         </Col>
-    //         <Col span={12}>
-    //           <Form.Item
-    //             name="defaultLanguage"
-    //             label="Default Language"
-    //             rules={[{ required: true, message: 'Language is required' }]}
-    //           >
-    //             <Select options={LANGUAGES} placeholder="Select language" />
-    //           </Form.Item>
-    //         </Col>
-    //       </Row>
-    //     </Card>
-    //   ),
-    // },
   ];
 
   return (

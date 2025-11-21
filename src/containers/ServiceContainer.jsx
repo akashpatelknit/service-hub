@@ -2,14 +2,13 @@ import { ENDPOINTS } from '@/apis/endpoints';
 import PageHeader from '@/components/common/PageHeader';
 import DataTable from '@/components/table/DataTable';
 import { useDataFetch } from '@/hooks/useData';
-import { Button, Drawer, Space } from 'antd';
-import { FilterOutlined } from '@ant-design/icons';
+import { Button, Space } from 'antd';
+import { SyncOutlined } from '@ant-design/icons';
 import useServiceContainer from '@/hooks/services/useServiceContainer';
 import ServiceStats from '@/components/stats/ServiceStats';
+import { useMutate } from '@/hooks/useMutate';
 
 const ServiceContainer = ({ type }) => {
-  const { columns } = useServiceContainer({ type });
-
   const { data, isLoading, refetch } = useDataFetch(ENDPOINTS.SERVICE_TEMPLATES.ALL_SERVICES, {
     invalidateKey: 'service-templates',
     params: {
@@ -17,6 +16,7 @@ const ServiceContainer = ({ type }) => {
       isDeleted: false,
     },
   });
+  const { columns } = useServiceContainer({ type, refetch });
 
   const tableData = data?.services || [];
 
@@ -37,9 +37,12 @@ const ServiceContainer = ({ type }) => {
         subtitle="Create, edit, and manage vendor services"
         actions={
           <Space>
-            <Button icon={<FilterOutlined />} onClick={() => console.log('Filter clicked')}>
-              Filter
+            <Button icon={<SyncOutlined />} onClick={() => refetch()}>
+              Refresh
             </Button>
+            {/* <Button icon={<FilterOutlined />} onClick={() => console.log('Filter clicked')}>
+              Filter
+            </Button> */}
           </Space>
         }
       />
