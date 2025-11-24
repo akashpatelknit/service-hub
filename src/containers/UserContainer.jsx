@@ -15,6 +15,7 @@ import {
   ReloadOutlined,
 } from '@ant-design/icons';
 import UserStats from '@/components/stats/UserStats';
+import UserStatsDashboard from '../components/stats/dashboard/UserStatsDashboard';
 
 const { Search } = Input;
 const { Option } = Select;
@@ -152,6 +153,7 @@ const UserContainer = () => {
           </Space>
         }
       />
+      {/* <UserStatsDashboard /> */}
 
       <UserStats stats={stats} />
 

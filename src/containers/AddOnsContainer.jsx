@@ -3,14 +3,7 @@ import PageHeader from '@/components/common/PageHeader';
 import DataTable from '@/components/table/DataTable';
 import { useDataFetch } from '@/hooks/useData';
 import { Button, Space, Statistic, Card, Row, Col, Input, Select, message, Drawer } from 'antd';
-import {
-  PlusOutlined,
-  AppstoreAddOutlined,
-  BarChartOutlined,
-  CheckCircleOutlined,
-  SearchOutlined,
-  ReloadOutlined,
-} from '@ant-design/icons';
+import { PlusOutlined, SearchOutlined, ReloadOutlined } from '@ant-design/icons';
 import useAddOnContainer from '@/hooks/addOns/useAddOnContainer';
 import AddOnForm from '@/components/forms/AddOnForm';
 import AddonStats from '@/components/stats/AddonStats';

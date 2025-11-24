@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route, useNavigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import HomePage from './pages/home/home';
 import BaseLayout from './components/layout/base-layout';
 import Reports from './pages/reports/report';
@@ -9,21 +9,16 @@ import { VendorList, VendorProfile, KYCProfile, AddKYC, AddVendorForm } from './
 import Product from './pages/Product';
 
 import ProtectedRoutes from './helper/ProtectedRoutes';
-// import { Category, Subcategory } from './pages/Category';
 
 import { Notification } from './pages/Notification';
-import RouteChangeHandler from './lib/RouteChangeHandler';
 import User from './pages/User';
 
 import Transactions from './pages/Transactions';
 import { Orders } from './pages/Order';
-import ServiceBookingTable from './features/Dashboard/Orders/modules/ServiceBooking';
 
 import OrderDetail from './features/Dashboard/Orders/modules/OrderDetail';
 import ProductInfo from './components/product/ProductInfo';
-import CreateServiceTemplate from './components/services/CreateServiceTemplate';
 import AvailableService from './features/services/modules/AvailableService';
-import RequestedService from './features/services/modules/RequestedService';
 import RequestedServiceProfile from './components/services/RequestedServiceProfile';
 import { VendorKYCList } from './pages/kyc/Kycs';
 import ServiceTemplateDetails from './components/services/ServiceTemplateDetails';
@@ -37,7 +32,6 @@ import Booking from '@/pages/Booking';
 import Coupons from '@/pages/Coupons';
 import UserDetailsPage from '@/components/user/UserDetailsPage';
 import Category from '@/pages/Category';
-// import Subcategory from '@/features/Dashboard/Category/modules/Subcategory';
 import Membership from '@/pages/Membership';
 import Plans from '@/pages/Plans';
 import AddOns from '@/pages/AddOns';

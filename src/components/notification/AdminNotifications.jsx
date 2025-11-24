@@ -131,7 +131,6 @@ const AdminNotifications = () => {
     search: searchQuery || undefined,
   });
 
-  // Show AntD notification with progress bar and pauseOnHover
   const showNotification = (type, data) => {
     const template = notificationTemplates[type] || notificationTemplates.general;
     api.open({
@@ -148,10 +147,8 @@ const AdminNotifications = () => {
   useEffect(() => {
     if (!user?._id) return;
 
-    // Register admin for socket events
     socket.emit('registerAdmin', user._id);
 
-    // Event listeners
     socket.on('newBooking', (data) => {
       refetch();
       setNotifications((prev) => [data, ...prev]);

@@ -27,6 +27,10 @@ const useProductContainer = (refetch) => {
   const [selectedProduct, setSelectedProduct] = useState(null);
   const { mutate } = useMutate('DELETE', {
     invalidateKeys: 'products',
+    onSuccess: () => {
+      message.success('Product deleted successfully');
+      refetch();
+    },
   });
   const { mutate: update } = useMutate('PUT', {
     invalidateKeys: 'products',
@@ -281,7 +285,7 @@ const useProductContainer = (refetch) => {
           </Tooltip>
           <DeleteWithConfirmation
             title="product"
-            onConfirm={() => mutate({ endpoint: `/product/delete/${record._id}` })}
+            onConfirm={() => mutate({ endpoint: ENDPOINTS.PRODUCTS.DELETE_PRODUCT(record._id) })}
             size="small"
           />
           <Dropdown

@@ -68,7 +68,7 @@ const OrderTable = ({ dateRange, setDateRange, loading }) => {
     search: '',
   });
 
-  const { data, isLoading } = useOrders(filters);
+  const { data, isLoading, refetch } = useOrders(filters);
   const updateStatusMutation = useOrderMutations();
   const tableData = data?.orders || [];
 
