@@ -12,44 +12,45 @@ export const navigationItems = [
     key: 'booking-management',
     label: 'Bookings',
     icon: 'ShoppingCartOutlined',
-    children: [
-      {
-        key: 'all-bookings',
-        label: 'All Bookings',
-        to: '/bookings',
-        icon: 'UnorderedListOutlined',
-      },
-      {
-        key: 'active-bookings',
-        label: 'Active',
-        to: '/bookings/active',
-        icon: 'ClockCircleOutlined',
-      },
-      {
-        key: 'ongoing-bookings',
-        label: 'Ongoing',
-        to: '/bookings/ongoing',
-        icon: 'PlayCircleOutlined',
-      },
-      {
-        key: 'completed-bookings',
-        label: 'Completed',
-        to: '/bookings/completed',
-        icon: 'CheckCircleOutlined',
-      },
-      {
-        key: 'cancelled-bookings',
-        label: 'Cancelled',
-        to: '/bookings/cancelled',
-        icon: 'CloseCircleOutlined',
-      },
-      // {
-      //   key: 'service-bookings',
-      //   label: 'Service Bookings',
-      //   to: '/servicebookings',
-      //   icon: 'ToolOutlined',
-      // },
-    ],
+    to: '/bookings',
+    // children: [
+    //   {
+    //     key: 'all-bookings',
+    //     label: 'All Bookings',
+    //     to: '/bookings',
+    //     icon: 'UnorderedListOutlined',
+    //   },
+    //   {
+    //     key: 'active-bookings',
+    //     label: 'Active',
+    //     to: '/bookings/active',
+    //     icon: 'ClockCircleOutlined',
+    //   },
+    //   {
+    //     key: 'ongoing-bookings',
+    //     label: 'Ongoing',
+    //     to: '/bookings/ongoing',
+    //     icon: 'PlayCircleOutlined',
+    //   },
+    //   {
+    //     key: 'completed-bookings',
+    //     label: 'Completed',
+    //     to: '/bookings/completed',
+    //     icon: 'CheckCircleOutlined',
+    //   },
+    //   {
+    //     key: 'cancelled-bookings',
+    //     label: 'Cancelled',
+    //     to: '/bookings/cancelled',
+    //     icon: 'CloseCircleOutlined',
+    //   },
+    //   // {
+    //   //   key: 'service-bookings',
+    //   //   label: 'Service Bookings',
+    //   //   to: '/servicebookings',
+    //   //   icon: 'ToolOutlined',
+    //   // },
+    // ],
   },
 
   // Service & Product Management

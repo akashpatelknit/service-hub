@@ -139,17 +139,17 @@ const UserContainer = () => {
         subtitle="Manage platform users, verifications, and user analytics"
         actions={
           <Space>
-            <Dropdown overlay={bulkActionsMenu} trigger={['click']}>
+            {/* <Dropdown overlay={bulkActionsMenu} trigger={['click']}>
               <Button icon={<FilterOutlined />} loading={bulkLoading}>
                 Bulk Actions
               </Button>
-            </Dropdown>
+            </Dropdown> */}
             <Button icon={<ReloadOutlined />} onClick={refetch} loading={loading}>
               Refresh
             </Button>
-            <Button type="primary" icon={<UserAddOutlined />} onClick={() => navigate('/users/create')}>
+            {/* <Button type="primary" icon={<UserAddOutlined />} onClick={() => navigate('/users/create')}>
               Add User
-            </Button>
+            </Button> */}
           </Space>
         }
       />

@@ -1,22 +1,4 @@
-import {
-  Button,
-  Card,
-  Flex,
-  Space,
-  Table,
-  Tag,
-  Typography,
-  Avatar,
-  Badge,
-  Tooltip,
-  Input,
-  Select,
-  Row,
-  Col,
-  Statistic,
-  Dropdown,
-  Menu,
-} from 'antd';
+import { Button, Card, Space, Table, Tag, Typography, Badge, Input, Select, Row, Col, Dropdown, Menu } from 'antd';
 import DateRange from '../DateRange';
 import dayjs from 'dayjs';
 import { capitalize } from 'lodash';
@@ -24,7 +6,6 @@ import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 
 import {
-  EyeOutlined,
   ShoppingCartOutlined,
   ClockCircleOutlined,
   EnvironmentOutlined,
@@ -33,12 +14,7 @@ import {
   ExclamationCircleOutlined,
   LoadingOutlined,
   CloseCircleOutlined,
-  EditOutlined,
-  PrinterOutlined,
-  MailOutlined,
   SearchOutlined,
-  FilterOutlined,
-  ExportOutlined,
   MoreOutlined,
 } from '@ant-design/icons';
 import { useOrders } from '@/hooks/queries/useOrderQueries';
@@ -50,7 +26,7 @@ const { Text } = Typography;
 const { Search } = Input;
 const { Option } = Select;
 
-const OrderTable = ({ dateRange, setDateRange, loading }) => {
+const OrderTable = ({ dateRange, setDateRange }) => {
   const navigate = useNavigate();
   const [searchText, setSearchText] = useState('');
 
@@ -76,7 +52,6 @@ const OrderTable = ({ dateRange, setDateRange, loading }) => {
     updateStatusMutation.mutate({ orderId, orderStatus });
   };
 
-  // Filter orders based on search and filters
   const filteredData =
     tableData?.filter((order) => {
       const matchesSearch =
@@ -116,28 +91,30 @@ const OrderTable = ({ dateRange, setDateRange, loading }) => {
   const columns = [
     {
       title: 'Order ID',
-      dataIndex: 'orderId',
+      dataIndex: 'orderIdSeq',
       key: 'orderId',
-      width: 160,
-      render: (orderId, record) => (
-        <div className="space-y-1">
-          <Text
-            className="text-[#1976D2] font-semibold cursor-pointer hover:underline"
-            onClick={() => navigate(`/order/${record._id}`)}
-          >
-            {orderId}
-          </Text>
-          <div className="flex items-center gap-1">
-            <ClockCircleOutlined className="text-gray-500" size={12} />
-            <Text className="text-xs text-gray-500">{dayjs(record.timestamps?.orderPlacedAt).format('DD MMM')}</Text>
-          </div>
-        </div>
-      ),
+      width: 120,
+      fixed: 'left',
+      // render: (orderId, record) => (
+      //   <div className="space-y-1">
+      //     <Text
+      //       className="text-[#1976D2] font-semibold cursor-pointer hover:underline"
+      //       onClick={() => navigate(`/order/${record._id}`)}
+      //     >
+      //       {orderId}
+      //     </Text>
+      //     <div className="flex items-center gap-1">
+      //       <ClockCircleOutlined className="text-gray-500" size={12} />
+      //       <Text className="text-xs text-gray-500">{dayjs(record.timestamps?.orderPlacedAt).format('DD MMM')}</Text>
+      //     </div>
+      //   </div>
+      // ),
     },
     {
       title: 'Products',
       key: 'products',
       width: 280,
+      fixed: 'left',
       render: (_, record) => (
         <div className="space-y-2">
           {record.products?.slice(0, 2).map((product, index) => (

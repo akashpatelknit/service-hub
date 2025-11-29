@@ -25,6 +25,11 @@ import {
   LockOutlined,
   UnlockOutlined,
   CrownOutlined,
+  CreditCardOutlined,
+  DollarOutlined,
+  EnvironmentOutlined,
+  TagOutlined,
+  DeleteOutlined,
 } from '@ant-design/icons';
 import DeleteWithConfirmation from '@/components/DeleteWithConfirmation';
 import { useState } from 'react';
@@ -119,7 +124,7 @@ const useUserContainer = () => {
     {
       title: 'User Profile',
       key: 'profile',
-      width: 250,
+      width: 200,
       fixed: 'left',
       render: (_, record) => {
         const fullName =
@@ -135,92 +140,46 @@ const useUserContainer = () => {
                 onClick={() => navigate(`/users/${record._id}`)}
               >
                 {fullName}
-              </Text>
-              <div className="flex items-center gap-2 mt-1">
-                <PhoneOutlined className="text-xs text-gray-500" />
-                <Text className="text-sm text-gray-600">{formatPhoneNumber(record.phoneNumber)}</Text>
-              </div>
-              {record.email && (
-                <div className="flex items-center gap-2">
-                  <MailOutlined className="text-xs text-gray-500" />
-                  <Text className="text-sm text-gray-600 truncate">{record.email}</Text>
-                </div>
-              )}
-              <div className="flex items-center gap-2 mt-1">
-                <Tag color={getRoleColor(record.role)} size="small" icon={getRoleIcon(record.role)}>
-                  {record.role.toUpperCase()}
-                </Tag>
+
                 <Tag
                   color={
                     accountStatus.status === 'active' ? 'green' : accountStatus.status === 'premium' ? 'purple' : 'blue'
                   }
                   size="small"
+                  className="ml-2"
                 >
                   {accountStatus.text}
                 </Tag>
-              </div>
-            </div>
-          </div>
-        );
-      },
-    },
-
-    // Verification Status
-    {
-      title: 'Verification',
-      key: 'verification',
-      width: 140,
-      render: (_, record) => {
-        const verification = getVerificationStatus(record);
-
-        return (
-          <div className="space-y-2">
-            <div className="flex justify-between items-center">
-              <Text className="text-sm font-medium">
-                {verification.count}/{verification.total}
               </Text>
-              <Text className="text-xs text-gray-500">{verification.percentage}%</Text>
-            </div>
-            <Progress
-              percent={verification.percentage}
-              size="small"
-              status={getVerificationColor(verification.status)}
-              showInfo={false}
-            />
-            <div className="flex gap-1">
-              <Tooltip title="Account Verified">
-                {record.isVerified ? (
-                  <CheckCircleOutlined className="text-green-500 text-xs" />
-                ) : (
-                  <CloseCircleOutlined className="text-red-500 text-xs" />
-                )}
-              </Tooltip>
-              <Tooltip title="Email Verified">
-                {record.isEmailVerified ? (
-                  <MailOutlined className="text-green-500 text-xs" />
-                ) : (
-                  <MailOutlined className="text-red-500 text-xs" />
-                )}
-              </Tooltip>
-              <Tooltip title="Mobile Verified">
-                {record.isMobileVerified ? (
-                  <MobileOutlined className="text-green-500 text-xs" />
-                ) : (
-                  <MobileOutlined className="text-red-500 text-xs" />
-                )}
-              </Tooltip>
+              <div className="flex items-center gap-2 mt-1">
+                <PhoneOutlined className="text-xs text-gray-500" />
+                <Text className="text-sm text-gray-600 space-x-2">
+                  {formatPhoneNumber(record.phoneNumber)}
+
+                  {record.isMobileVerified ? (
+                    <CheckCircleOutlined className="text-green-500 ml-2" />
+                  ) : (
+                    <CloseCircleOutlined className="text-red-500 ml-2" />
+                  )}
+                </Text>
+              </div>
+              {record.email && (
+                <div className="flex items-center gap-2">
+                  <MailOutlined className="text-xs text-gray-500" />
+                  <Text className="text-sm text-gray-600 truncate">
+                    {record.email}
+
+                    {record.isEmailVerified ? (
+                      <CheckCircleOutlined className="text-green-500 ml-2" />
+                    ) : (
+                      <CloseCircleOutlined className="text-red-500 ml-2" />
+                    )}
+                  </Text>
+                </div>
+              )}
             </div>
           </div>
         );
-      },
-      filters: [
-        { text: 'Fully Verified', value: 'verified' },
-        { text: 'Partially Verified', value: 'partial' },
-        { text: 'Unverified', value: 'unverified' },
-      ],
-      onFilter: (value, record) => {
-        const verification = getVerificationStatus(record);
-        return verification.status === value;
       },
     },
 
@@ -254,7 +213,45 @@ const useUserContainer = () => {
       ),
     },
 
-    // Referral Info
+    // NEW: Account Status & Activity
+    {
+      title: 'Account Status',
+      key: 'accountStatus',
+      width: 150,
+      render: (_, record) => (
+        <div className="space-y-1">
+          <div className="flex items-center gap-1">
+            {record.isVerified ? (
+              <Tag icon={<CheckCircleOutlined />} color="success" size="small">
+                Verified
+              </Tag>
+            ) : (
+              <Tag icon={<CloseCircleOutlined />} color="default" size="small">
+                Unverified
+              </Tag>
+            )}
+          </div>
+          <div className="flex items-center gap-1">
+            {record.isBlocked ? (
+              <Tag icon={<LockOutlined />} color="error" size="small">
+                Blocked
+              </Tag>
+            ) : (
+              <Tag icon={<UnlockOutlined />} color="success" size="small">
+                Active
+              </Tag>
+            )}
+          </div>
+          {record.isDeleted && (
+            <Tag icon={<DeleteOutlined />} color="red" size="small">
+              Deleted
+            </Tag>
+          )}
+          <Text className="text-xs text-gray-500">Updated: {formatDate(record.updatedAt)}</Text>
+        </div>
+      ),
+    },
+
     {
       title: 'Referral',
       key: 'referral',
@@ -290,19 +287,69 @@ const useUserContainer = () => {
     {
       title: 'Membership',
       key: 'membership',
-      width: 120,
-      render: (value, record) => (
-        <div className="space-y-1 ">
-          {record.membership && (
-            <div>
-              <CrownOutlined className="text-yellow-500 mb-1" />
-              <Tag color="gold" size="small">
-                {record?.membership?.plan?.name}
-              </Tag>
-            </div>
+      width: 180,
+      render: (_, record) => (
+        <div className="space-y-1">
+          {record.membership ? (
+            <>
+              <div className="flex items-center gap-1">
+                <CrownOutlined className="text-yellow-500" />
+                <Tag color="gold" size="small">
+                  {record?.membership?.plan?.name}
+                </Tag>
+              </div>
+              <div className="flex items-center gap-1">
+                <Tag color={record.membership.status === 'ACTIVE' ? 'green' : 'default'} size="small">
+                  {record.membership.status}
+                </Tag>
+              </div>
+              {record.membership.membershipUsage && (
+                <div className="flex items-center gap-1">
+                  <Text className="text-xs text-gray-600">Usage: ₹{record.membership.membershipUsage}</Text>
+                </div>
+              )}
+              <Text className="text-xs text-gray-500">Expires: {formatDate(record.membership.endDate)}</Text>
+              {record.membership.autoRenew && (
+                <Tag color="blue" size="small" icon={<SyncOutlined />}>
+                  Auto-renew
+                </Tag>
+              )}
+            </>
+          ) : (
+            <Text className="text-xs text-gray-400">No membership</Text>
           )}
         </div>
       ),
+    },
+
+    // NEW: Location Info
+    {
+      title: 'Location',
+      key: 'location',
+      width: 140,
+      render: (_, record) => {
+        const defaultAddress = record.addresses?.find((addr) => addr.isDefault)?.address;
+
+        return (
+          <div className="space-y-1">
+            {defaultAddress ? (
+              <>
+                <div className="flex items-center gap-1">
+                  <EnvironmentOutlined className="text-red-500 text-xs" />
+                  <Text className="text-xs font-medium">{defaultAddress.completeAddress}</Text>
+                </div>
+                {defaultAddress.addressType && (
+                  <Tag size="small" color="blue">
+                    {defaultAddress.addressType}
+                  </Tag>
+                )}
+              </>
+            ) : (
+              <Text className="text-xs text-gray-400">No address</Text>
+            )}
+          </div>
+        );
+      },
     },
 
     // Quick Actions
@@ -310,6 +357,7 @@ const useUserContainer = () => {
       title: 'Actions',
       key: 'actions',
       width: 100,
+      fixed: 'right',
       render: (_, record) => (
         <Space size="small">
           <Tooltip title="View Profile">
@@ -333,10 +381,10 @@ const useUserContainer = () => {
                 </Menu.Item>
                 <Menu.Item
                   key="toggle-status"
-                  icon={record.isVerified ? <LockOutlined /> : <UnlockOutlined />}
+                  icon={record.isBlocked ? <UnlockOutlined /> : <LockOutlined />}
                   onClick={() => handleToggleStatus(record)}
                 >
-                  {record.isVerified ? 'Suspend Account' : 'Activate Account'}
+                  {record.isBlocked ? 'Unblock Account' : 'Block Account'}
                 </Menu.Item>
                 <Menu.Item key="reset-password" icon={<LockOutlined />} onClick={() => handleResetPassword(record)}>
                   Reset Password
@@ -347,7 +395,7 @@ const useUserContainer = () => {
                   icon={<CalendarOutlined />}
                   onClick={() => navigate(`/bookings?userId=${record._id}`)}
                 >
-                  View Bookings
+                  View Bookings ({record.bookings?.length || 0})
                 </Menu.Item>
                 <Menu.Item
                   key="view-wallet"
@@ -408,26 +456,6 @@ const useUserContainer = () => {
     // Implementation for exporting user data
   };
 
-  // Additional helper functions
-  const getUserActivityStatus = (record) => {
-    if (!record.fcmToken?.lastUsed) return { status: 'inactive', color: 'red' };
-
-    const daysSinceActive = dayjs().diff(dayjs(record.fcmToken.lastUsed), 'days');
-
-    if (daysSinceActive <= 1) return { status: 'very-active', color: 'green' };
-    if (daysSinceActive <= 7) return { status: 'active', color: 'blue' };
-    if (daysSinceActive <= 30) return { status: 'moderate', color: 'orange' };
-    return { status: 'inactive', color: 'red' };
-  };
-
-  const getRegistrationPeriod = (createdAt) => {
-    const days = dayjs().diff(dayjs(createdAt), 'days');
-    if (days <= 7) return 'new';
-    if (days <= 30) return 'recent';
-    if (days <= 90) return 'regular';
-    return 'veteran';
-  };
-
   const sortedColumns = columns.map((col) => {
     if (col.key === 'personalInfo' || col.key === 'verification') {
       return {
@@ -454,23 +482,6 @@ const useUserContainer = () => {
     columns: sortedColumns,
     selectedUser,
     setSelectedUser,
-    // Helper functions
-    getRoleColor,
-    getRoleIcon,
-    getVerificationStatus,
-    getVerificationColor,
-    formatPhoneNumber,
-    formatDate,
-    getAge,
-    calculateReferralEarnings,
-    getAccountStatus,
-    getUserActivityStatus,
-    getRegistrationPeriod,
-    // Action handlers
-    handleVerifyUser,
-    handleToggleStatus,
-    handleResetPassword,
-    handleExport,
   };
 };
 

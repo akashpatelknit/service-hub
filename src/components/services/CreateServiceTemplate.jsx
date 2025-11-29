@@ -44,7 +44,6 @@ const CreateServiceTemplate = ({ data, onSubmit }) => {
   const [commonFaqs, setCommonFaqs] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState(null);
 
-  const { mutateAsync: createService } = useCreateServiceTemplate();
   const { mutateAsync: uploadProductImage } = useMutate('POST', { invalidateKeys: ['service-templates'] });
   const { mutateAsync: update } = useMutate('PUT', {
     invalidateKeys: ['service-templates'],
@@ -221,6 +220,44 @@ const CreateServiceTemplate = ({ data, onSubmit }) => {
     <div style={{ width: '100%', margin: '0 auto' }}>
       <Form form={form} layout="vertical" onFinish={handleSubmit}>
         <Collapse defaultActiveKey={['1', '2', '7']}>
+          {/* Category Selection */}
+          <Panel header="Category Structure" key="2" extra={<TagsOutlined />}>
+            <Row gutter={16}>
+              <Col span={8}>
+                <Form.Item
+                  label="Category"
+                  name="category"
+                  rules={[{ required: true, message: 'Category is required' }]}
+                >
+                  <Select placeholder="Select category" onChange={(value) => setSelectedCategory(value)}>
+                    {!isCategoryLoading &&
+                      categories.map((cat) => (
+                        <Option key={cat._id} value={cat._id}>
+                          {cat.name}
+                        </Option>
+                      ))}
+                  </Select>
+                </Form.Item>
+              </Col>
+              <Col span={8}>
+                <Form.Item
+                  label="Sub Category"
+                  name="subCategory"
+                  rules={[{ required: true, message: 'Sub category is required' }]}
+                >
+                  <Select placeholder="Select sub category">
+                    {!isSubCategoryLoading &&
+                      subCategories.map((subCat) => (
+                        <Option key={subCat._id} value={subCat._id}>
+                          {subCat.name}
+                        </Option>
+                      ))}
+                  </Select>
+                </Form.Item>
+              </Col>
+            </Row>
+          </Panel>
+          
           {/* Basic Information */}
           <Panel header="Basic Information" key="1" extra={<InfoCircleOutlined />}>
             <Row gutter={16}>
@@ -261,44 +298,6 @@ const CreateServiceTemplate = ({ data, onSubmit }) => {
             >
               <TextArea rows={2} placeholder="Enter brief service description" showCount maxLength={300} />
             </Form.Item>
-          </Panel>
-
-          {/* Category Selection */}
-          <Panel header="Category Structure" key="2" extra={<TagsOutlined />}>
-            <Row gutter={16}>
-              <Col span={8}>
-                <Form.Item
-                  label="Category"
-                  name="category"
-                  rules={[{ required: true, message: 'Category is required' }]}
-                >
-                  <Select placeholder="Select category" onChange={(value) => setSelectedCategory(value)}>
-                    {!isCategoryLoading &&
-                      categories.map((cat) => (
-                        <Option key={cat._id} value={cat._id}>
-                          {cat.name}
-                        </Option>
-                      ))}
-                  </Select>
-                </Form.Item>
-              </Col>
-              <Col span={8}>
-                <Form.Item
-                  label="Sub Category"
-                  name="subCategory"
-                  rules={[{ required: true, message: 'Sub category is required' }]}
-                >
-                  <Select placeholder="Select sub category">
-                    {!isSubCategoryLoading &&
-                      subCategories.map((subCat) => (
-                        <Option key={subCat._id} value={subCat._id}>
-                          {subCat.name}
-                        </Option>
-                      ))}
-                  </Select>
-                </Form.Item>
-              </Col>
-            </Row>
           </Panel>
 
           {/* Service Images */}
