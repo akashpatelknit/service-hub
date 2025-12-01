@@ -1,9 +1,10 @@
+import HelmetSeo from '@/components/HelmetSeo';
 import MembershipPlanContainer from '@/containers/MembershipPlanContainer';
-import React from 'react';
 
 const Plans = () => {
   return (
     <div>
+      <HelmetSeo title="Plans" description="Manage your membership plans" />
       <MembershipPlanContainer />
     </div>
   );

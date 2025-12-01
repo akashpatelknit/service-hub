@@ -7,6 +7,7 @@ import { PlusOutlined, SearchOutlined, ReloadOutlined } from '@ant-design/icons'
 import useAddOnContainer from '@/hooks/addOns/useAddOnContainer';
 import AddOnForm from '@/components/forms/AddOnForm';
 import AddonStats from '@/components/stats/AddonStats';
+import { Helmet } from 'react-helmet-async';
 
 const { Search } = Input;
 const { Option } = Select;

@@ -1,9 +1,10 @@
+import HelmetSeo from '@/components/HelmetSeo';
 import AdminContainer from '@/containers/AdminContainer';
-import React from 'react';
 
 const Admin = () => {
   return (
     <div>
+      <HelmetSeo title="Admins" description="Manage admin users, permissions, and location access" />
       <AdminContainer />
     </div>
   );

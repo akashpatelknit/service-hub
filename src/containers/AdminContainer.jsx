@@ -7,6 +7,7 @@ import { PlusOutlined, ReloadOutlined, SearchOutlined, UserAddOutlined, TeamOutl
 import useAdminContainer from '@/hooks/useAdminContainer';
 import AdminForm from '@/components/forms/AdminForm';
 import AdminStats from '@/components/stats/AdminStats';
+import { Helmet } from 'react-helmet-async';
 
 const { Search } = Input;
 const { Option } = Select;
@@ -55,6 +56,10 @@ const AdminContainer = () => {
 
   return (
     <div className="admin-container space-y-4">
+      <Helmet>
+        <title>Admin Management | Homekrew</title>
+        <meta name="description" content={`Manage admin users, permissions, and location access`} />
+      </Helmet>
       <PageHeader
         title="Admin Management"
         subtitle="Manage admin users, permissions, and location access"

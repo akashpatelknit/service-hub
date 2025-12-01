@@ -26,6 +26,7 @@ import PageHeader from '@/components/common/PageHeader';
 import DataTable from '@/components/table/DataTable';
 import { useDataFetch } from '@/hooks/useData';
 import { ENDPOINTS } from '@/apis/endpoints';
+import HelmetSeo from '@/components/HelmetSeo';
 
 const { Option } = Select;
 
@@ -388,6 +389,7 @@ const BankAccountTable = ({ accountType = 'all' }) => {
 
   return (
     <div className="space-y-4">
+      <HelmetSeo title="Bank Details" description="Manage vendor and user bank accounts, verification, and status" />
       <PageHeader
         title="Bank Details Management"
         subtitle="Manage vendor and user bank accounts, verification, and status"

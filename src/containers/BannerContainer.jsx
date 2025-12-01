@@ -6,6 +6,7 @@ import useBannerContainer from '@/hooks/banner/useBannerContainer';
 import { useDataFetch } from '@/hooks/useData';
 import { Button, Drawer, Space } from 'antd';
 import { FilterOutlined } from '@ant-design/icons';
+import HelmetSeo from '@/components/HelmetSeo';
 
 const BannerContainer = () => {
   const { columns, selectedBanner, setSelectedBanner, toggleModal, isOpen } = useBannerContainer();
@@ -17,6 +18,7 @@ const BannerContainer = () => {
 
   return (
     <div className="space-y-6">
+      <HelmetSeo title="Banner" description="Manage your banners for your platform" />
       <PageHeader
         title="Banner Management"
         subtitle="Create, edit, and organize banners for your platform"

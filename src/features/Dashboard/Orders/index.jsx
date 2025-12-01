@@ -5,6 +5,7 @@ import dayjs from 'dayjs';
 import PageHeader from '@/components/common/PageHeader';
 import { Button } from 'antd';
 import { FilterOutlined } from '@ant-design/icons';
+import HelmetSeo from '@/components/HelmetSeo';
 
 const Orders = () => {
   const [orders, setOrders] = useState([]);
@@ -21,6 +22,7 @@ const Orders = () => {
 
   return (
     <div>
+      <HelmetSeo title="Orders" description="View and manage all customer orders" />
       <PageHeader
         title="Order Management"
         subtitle="View and manage all customer orders"

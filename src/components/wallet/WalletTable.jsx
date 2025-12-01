@@ -23,6 +23,7 @@ import { useDataFetch } from '@/hooks/useData';
 import { ENDPOINTS } from '@/apis/endpoints';
 import DataTable from '@/components/table/DataTable';
 import WalletStats from '@/components/stats/WalletStats';
+import HelmetSeo from '@/components/HelmetSeo';
 
 const { Text } = Typography;
 const { Option } = Select;
@@ -321,6 +322,10 @@ const WalletTable = ({ loading = false, walletType = 'all', title = 'Wallet Mana
 
   return (
     <div className="space-y-4">
+      <HelmetSeo
+        title="Wallet Management"
+        description="Monitor user wallets, balances, transactions, and financial activities"
+      />
       <PageHeader
         title="Wallet Management"
         subtitle="Monitor user wallets, balances, transactions, and financial activities"
