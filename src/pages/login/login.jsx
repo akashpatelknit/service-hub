@@ -128,7 +128,7 @@ const AdminLogin = () => {
               </div>
 
               {/* Remember Me & Forgot Password */}
-              <div className="flex items-center justify-between">
+              {/* <div className="flex items-center justify-between">
                 <label className="flex items-center">
                   <input
                     type="checkbox"
@@ -141,7 +141,7 @@ const AdminLogin = () => {
                 <a href="#" className="text-sm text-blue-600 hover:text-blue-500 font-medium">
                   Forgot password?
                 </a>
-              </div>
+              </div> */}
 
               {/* Submit Button */}
               <button
@@ -176,14 +176,14 @@ const AdminLogin = () => {
           </div>
 
           {/* Footer */}
-          <div className="mt-8 text-center">
+          {/* <div className="mt-8 text-center">
             <p className="text-sm text-gray-500">
               Need help? Contact{' '}
               <a href="#" className="text-blue-600 hover:text-blue-500 font-medium">
                 IT Support
               </a>
             </p>
-          </div>
+          </div> */}
         </div>
       </div>
     </div>
