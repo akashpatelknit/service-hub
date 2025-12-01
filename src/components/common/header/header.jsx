@@ -86,9 +86,9 @@ const Header = ({ collapsed, setCollapsed }) => {
 
             <div className="flex items-center gap-3">
               <img
-                src="/logo.svg"
+                src="/homekrew.png"
                 alt="Logo"
-                className="h-8 w-auto"
+                className="h-12 w-auto"
                 onError={(e) => {
                   e.target.style.display = 'none';
                 }}
