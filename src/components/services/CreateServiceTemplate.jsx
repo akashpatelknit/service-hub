@@ -51,9 +51,6 @@ const CreateServiceTemplate = ({ data, onSubmit }) => {
       message.success('Service template updated successfully');
       onSubmit();
     },
-    onError: (error) => {
-      message.error(`Failed to create add-on`);
-    },
   });
   const { mutateAsync: create } = useMutate('POST', {
     invalidateKeys: ['service-templates'],
@@ -98,19 +95,18 @@ const CreateServiceTemplate = ({ data, onSubmit }) => {
         defaultIncluded: data.defaultIncluded || [],
         defaultExcluded: data.defaultExcluded || [],
         commissionRate: data.commissionRate,
+        isMultiOrder: data.isMultiOrder,
       });
       setImageList(data.images || []);
       setFeatures(data.features || []);
       setSupportedBrands(data.supportedBrands || []);
       setCommonFaqs(data.commonFaqs || []);
-      console.log('Form data set from existing service template:', data);
     } else {
       form.resetFields();
       setImageList([]);
       setFeatures([]);
       setSupportedBrands([]);
       setCommonFaqs([]);
-      console.log('Form reset for new service template');
     }
   }, [data, form]);
 
@@ -212,7 +208,6 @@ const CreateServiceTemplate = ({ data, onSubmit }) => {
       message.error('Failed to create service template. Please try again.');
     } finally {
       setLoading(false);
-      onSubmit();
     }
   };
 
@@ -257,7 +252,7 @@ const CreateServiceTemplate = ({ data, onSubmit }) => {
               </Col>
             </Row>
           </Panel>
-          
+
           {/* Basic Information */}
           <Panel header="Basic Information" key="1" extra={<InfoCircleOutlined />}>
             <Row gutter={16}>
@@ -297,6 +292,10 @@ const CreateServiceTemplate = ({ data, onSubmit }) => {
               rules={[{ max: 300, message: 'Short description cannot exceed 300 characters' }]}
             >
               <TextArea rows={2} placeholder="Enter brief service description" showCount maxLength={300} />
+            </Form.Item>
+
+            <Form.Item name="isMultiOrder" label="Is Multi Order" valuePropName="checked" initialValue={false}>
+              <Switch />
             </Form.Item>
           </Panel>
 
@@ -654,7 +653,7 @@ const CreateServiceTemplate = ({ data, onSubmit }) => {
           <Space size="middle">
             <Button onClick={() => form.resetFields()}>Reset</Button>
             <Button type="primary" htmlType="submit" loading={loading} style={{ minWidth: '120px' }}>
-              {isEditMode ? 'Update Service Template' : 'Create Service Template'}
+              {isEditMode ? 'Update' : 'Create'}
             </Button>
           </Space>
         </div>

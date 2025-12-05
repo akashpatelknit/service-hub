@@ -93,8 +93,6 @@ const ServiceTemplatesContainer = () => {
     }));
   };
 
-  console.log('filter', filters);
-
   return (
     <div className="space-y-4">
       <PageHeader
@@ -154,8 +152,8 @@ const ServiceTemplatesContainer = () => {
         <CreateServiceTemplate
           data={selectedTemplate}
           onSubmit={() => {
-            toggleModal();
             setSelectedTemplate(null);
+            toggleModal();
             refetch();
           }}
         />

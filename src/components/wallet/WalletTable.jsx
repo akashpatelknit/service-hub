@@ -13,8 +13,6 @@ import {
   CheckCircleOutlined,
   ExclamationCircleOutlined,
   ReloadOutlined,
-  LockOutlined,
-  UnlockOutlined,
   DownloadOutlined,
 } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
@@ -34,12 +32,26 @@ const WalletTable = ({ loading = false, walletType = 'all', title = 'Wallet Mana
   const [statusFilter, setStatusFilter] = useState('all');
   const [currencyFilter, setCurrencyFilter] = useState('all');
   const [userTypeFilter, setUserTypeFilter] = useState('all');
+  const [filters, setFilters] = useState({
+    page: 1,
+    limit: 10,
+    sortBy: 'createdAt',
+    sortOrder: 'desc',
+  });
 
   const { data, isLoading, refetch } = useDataFetch(ENDPOINTS.WALLETS.ALL_WALLETS, {
-    params: { userType: walletType },
+    params: { userType: walletType, ...filters },
   });
 
   const walletData = data?.wallets || [];
+
+  const handlePaginationChange = ({ page, limit }) => {
+    setFilters((prev) => ({
+      ...prev,
+      page,
+      limit,
+    }));
+  };
 
   // Status configurations
   const statusConfig = {
@@ -391,6 +403,7 @@ const WalletTable = ({ loading = false, walletType = 'all', title = 'Wallet Mana
         isScroll={false}
         pagination={data?.pagination}
         size="middle"
+        onPaginationChange={handlePaginationChange}
       />
     </div>
   );
