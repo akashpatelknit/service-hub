@@ -232,13 +232,13 @@ const useBookingContainer = (refetch) => {
         );
       },
     },
-    {
-      title: 'Address',
-      key: 'location',
-      dataIndex: 'location',
-      width: 200,
-      render: (location) => `${location?.address}`,
-    },
+    // {
+    //   title: 'Address',
+    //   key: 'location',
+    //   dataIndex: 'location',
+    //   width: 200,
+    //   render: (location) => `${location?.address}`,
+    // },
     {
       title: 'Actions',
       key: 'actions',
