@@ -1,35 +1,37 @@
-import { Button, Card, Space, Table, Tag, Typography, Badge, Input, Select, Row, Col, Dropdown, Menu } from 'antd';
+import { Button, Space, Tag, Typography, Badge, Input, Select, Row, Col, Dropdown, Menu } from 'antd';
 import DateRange from '../DateRange';
 import dayjs from 'dayjs';
 import { capitalize } from 'lodash';
-import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 
 import {
   ShoppingCartOutlined,
   ClockCircleOutlined,
-  EnvironmentOutlined,
-  CreditCardOutlined,
   CheckCircleOutlined,
   ExclamationCircleOutlined,
   LoadingOutlined,
   CloseCircleOutlined,
   SearchOutlined,
   MoreOutlined,
+  ReloadOutlined,
+  EyeOutlined,
+  EditOutlined,
 } from '@ant-design/icons';
 import { useOrders } from '@/hooks/queries/useOrderQueries';
 import { useOrderMutations } from '@/hooks/mutations/useOrderMutations';
-import Address from '@/components/common/Address';
-import StatCard from '@/components/common/StatCard';
+import OrderStats from '@/components/stats/OrderStats';
+import DataTable from '@/components/table/DataTable';
+import PageHeader from '@/components/common/PageHeader';
+import OrderDetailModal from '@/components/order/OrderDetailModal';
 
 const { Text } = Typography;
 const { Search } = Input;
 const { Option } = Select;
 
 const OrderTable = ({ dateRange, setDateRange }) => {
-  const navigate = useNavigate();
   const [searchText, setSearchText] = useState('');
-
+  const [isOrderDetailsVisible, setIsOrderDetailsVisible] = useState(false);
+  const [selectedOrder, setSelectedOrder] = useState(null);
   const [filters, setFilters] = useState({
     page: 1,
     limit: 10,
@@ -43,13 +45,20 @@ const OrderTable = ({ dateRange, setDateRange }) => {
     dateTo: '',
     search: '',
   });
-
   const { data, isLoading, refetch } = useOrders(filters);
   const updateStatusMutation = useOrderMutations();
   const tableData = data?.orders || [];
 
   const handleStatusUpdate = (orderId, orderStatus) => {
     updateStatusMutation.mutate({ orderId, orderStatus });
+  };
+
+  const handlePaginationChange = ({ page, limit }) => {
+    setFilters((prev) => ({
+      ...prev,
+      page,
+      limit,
+    }));
   };
 
   const filteredData =
@@ -65,51 +74,9 @@ const OrderTable = ({ dateRange, setDateRange }) => {
 
   const stats = data?.statistics;
 
-  const getStatusIcon = (status) => {
-    const icons = {
-      pending: <ClockCircleOutlined className="text-orange-600" />,
-      confirmed: <CheckCircleOutlined className="text-blue-600" />,
-      shipped: <LoadingOutlined className="text-purple-600" />,
-      delivered: <CheckCircleOutlined className="text-green-600" />,
-      cancelled: <CloseCircleOutlined className="text-red-600" />,
-    };
-    return icons[status] || <ExclamationCircleOutlined />;
-  };
-
-  const getPaymentStatusIcon = (status) => {
-    const icons = {
-      pending: <ClockCircleOutlined className="text-orange-600" />,
-      paid: <CheckCircleOutlined className="text-green-600" />,
-      failed: <CloseCircleOutlined className="text-red-600" />,
-      refunded: <ExclamationCircleOutlined className="text-blue-600" />,
-    };
-    return icons[status] || <ExclamationCircleOutlined />;
-  };
-
   const orderStatuses = ['pending', 'confirmed', 'shipped', 'delivered', 'cancelled'];
 
   const columns = [
-    {
-      title: 'Order ID',
-      dataIndex: 'orderIdSeq',
-      key: 'orderId',
-      width: 120,
-      fixed: 'left',
-      // render: (orderId, record) => (
-      //   <div className="space-y-1">
-      //     <Text
-      //       className="text-[#1976D2] font-semibold cursor-pointer hover:underline"
-      //       onClick={() => navigate(`/order/${record._id}`)}
-      //     >
-      //       {orderId}
-      //     </Text>
-      //     <div className="flex items-center gap-1">
-      //       <ClockCircleOutlined className="text-gray-500" size={12} />
-      //       <Text className="text-xs text-gray-500">{dayjs(record.timestamps?.orderPlacedAt).format('DD MMM')}</Text>
-      //     </div>
-      //   </div>
-      // ),
-    },
     {
       title: 'Products',
       key: 'products',
@@ -153,6 +120,13 @@ const OrderTable = ({ dateRange, setDateRange }) => {
       ),
     },
     {
+      title: 'Order ID',
+      dataIndex: 'orderIdSeq',
+      key: 'orderId',
+      width: 120,
+      fixed: 'left',
+    },
+    {
       title: 'Customer',
       key: 'customer',
       width: 200,
@@ -161,7 +135,7 @@ const OrderTable = ({ dateRange, setDateRange }) => {
           <Text className="font-medium block">
             {record.customerName || `${record.userId?.firstName} ${record.userId?.lastName}`}
           </Text>
-          <Text className="text-gray-500 text-sm block truncate">{record.userId?.email}</Text>
+          {/* <Text className="text-gray-500 text-sm block truncate">{record.userId?.email}</Text> */}
           <Text className="text-gray-500 text-xs">{record.userId?.phoneNumber}</Text>
         </div>
       ),
@@ -170,48 +144,29 @@ const OrderTable = ({ dateRange, setDateRange }) => {
       title: 'Amount',
       key: 'amount',
       width: 150,
-      render: (_, record) => (
-        <div>
-          <Text className="block">₹{record.totalAmount?.toFixed(2)}</Text>
-          <div className="flex items-center  gap-1 mt-1">
-            <Badge count={record.productCount || record.products?.length} size="small" color="#1976D2" />
-            <Text className="text-xs text-gray-500">items</Text>
-          </div>
-        </div>
-      ),
+      render: (_, record) => <Text className="block">₹{record.totalAmount?.toFixed(2)}</Text>,
     },
     {
       title: 'Payment',
       key: 'payment',
       width: 150,
       render: (_, record) => (
-        <div className="space-y-1">
-          <div className="flex items-center gap-1">
-            {getPaymentStatusIcon(record.payment?.paymentStatus)}
-            <Tag
-              color={
-                record.payment?.paymentStatus === 'paid'
-                  ? 'green'
-                  : record.payment?.paymentStatus === 'failed'
-                    ? 'red'
-                    : record.payment?.paymentStatus === 'refunded'
-                      ? 'blue'
-                      : 'orange'
-              }
-              size="small"
-            >
-              {capitalize(record.payment?.paymentStatus || 'pending')}
-            </Tag>{' '}
-          </div>
-          <div className="flex items-center gap-1">
-            <CreditCardOutlined className="text-gray-500" size={12} />
-            <Text className="text-xs text-gray-600">{capitalize(record.payment?.paymentMethod || 'N/A')}</Text>
-          </div>
-          {record.payment?.transactionId && (
-            <Text className="text-xs text-gray-500 font-mono truncate block" style={{ maxWidth: '100px' }}>
-              {record.payment.transactionId}
-            </Text>
-          )}
+        <div className="flex items-center gap-1">
+          <Tag
+            color={
+              record.payment?.paymentStatus === 'paid'
+                ? 'green'
+                : record.payment?.paymentStatus === 'failed'
+                  ? 'red'
+                  : record.payment?.paymentStatus === 'refunded'
+                    ? 'blue'
+                    : 'orange'
+            }
+            className="capitalize"
+          >
+            {record?.payment?.paymentStatus}
+          </Tag>{' '}
+          <Text className="uppercase">{record?.payment?.paymentMethod}</Text>
         </div>
       ),
     },
@@ -222,7 +177,6 @@ const OrderTable = ({ dateRange, setDateRange }) => {
       render: (_, record) => (
         <div className="space-y-1">
           <div className="flex items-center gap-1">
-            {getStatusIcon(record.orderStatus)}
             <Tag
               color={
                 record.orderStatus === 'delivered'
@@ -239,34 +193,39 @@ const OrderTable = ({ dateRange, setDateRange }) => {
               {capitalize(record.orderStatus)}
             </Tag>
           </div>
-          <Text className="text-xs text-gray-500">
-            {record.orderAge !== undefined && (record.orderAge === 0 ? 'Today' : `${record.orderAge} days ago`)}
-          </Text>
         </div>
       ),
     },
-    {
-      title: 'Delivery Address',
-      key: 'address',
-      width: 200,
-      render: (_, record) => (
-        <div className="space-y-1">
-          <div className="flex items-start gap-1">
-            <EnvironmentOutlined className="text-gray-500 mt-1" size={12} />
-            <Address address={record.address} />
-          </div>
-        </div>
-      ),
-    },
+    // {
+    //   title: 'Delivery Address',
+    //   key: 'address',
+    //   width: 200,
+    //   render: (_, record) => (
+    //     <div className="space-y-1">
+    //       <div className="flex items-start gap-1">
+    //         <EnvironmentOutlined className="text-gray-500 mt-1" size={12} />
+    //         <Address address={record.address} />
+    //       </div>
+    //     </div>
+    //   ),
+    // },
     {
       title: 'Actions',
       key: 'actions',
-      width: 70,
+      width: 100,
       align: 'center',
       fixed: 'right',
       render: (_, record) => (
         <Space direction="vertical" size="small" className="w-full">
           <Space size="small">
+            <Button
+              icon={<EyeOutlined />}
+              onClick={() => {
+                setSelectedOrder(record);
+                setIsOrderDetailsVisible(true);
+              }}
+              size="small"
+            />
             <Dropdown
               overlay={
                 <Menu>
@@ -277,7 +236,7 @@ const OrderTable = ({ dateRange, setDateRange }) => {
                     Email Customer
                   </Menu.Item> */}
                   {/* <Menu.Divider /> */}
-                  <Menu.SubMenu key="status" title="Update Status">
+                  <Menu.SubMenu key="status" title="Update Status" icon={<EditOutlined />}>
                     {orderStatuses.map((status) => (
                       <Menu.Item key={`status-${status}`} onClick={() => handleStatusUpdate(record._id, status)}>
                         {status.charAt(0).toUpperCase() + status.slice(1)}
@@ -306,51 +265,22 @@ const OrderTable = ({ dateRange, setDateRange }) => {
 
   return (
     <div className="w-full space-y-4">
-      <Row gutter={[16, 16]}>
-        <StatCard
-          icon={ShoppingCartOutlined}
-          title="Total Orders"
-          value={stats?.total || 0}
-          color="#1976D2"
-          badge={'Overall'}
-          // subtitle="Overall"
-        />
+      <PageHeader
+        title="Order Management"
+        subtitle="View and manage all customer orders"
+        actions={
+          <Space>
+            <Button icon={<ReloadOutlined />} onClick={refetch} loading={isLoading}>
+              Refresh
+            </Button>
+            {/* <Button type="primary" icon={<DownloadOutlined />}>
+              Export
+            </Button> */}
+          </Space>
+        }
+      />
+      <OrderStats stats={stats} />
 
-        <StatCard
-          icon={ClockCircleOutlined}
-          title="Pending Orders"
-          value={stats?.pending || 0}
-          color="#fa8c16"
-          badge="In Progress"
-          badgeColor="orange"
-          subtitle="Status"
-          trend={{ value: 12, type: 'up' }}
-        />
-
-        <StatCard
-          icon={CheckCircleOutlined}
-          title="Delivered Orders"
-          value={stats?.delivered || 0}
-          color="#52c41a"
-          badge="Completed"
-          badgeColor="green"
-          subtitle="Success"
-        />
-
-        <StatCard
-          icon={<span style={{ fontWeight: 'bold' }}>₹</span>}
-          title="Total Revenue"
-          value={stats?.revenue || 0}
-          color="#52c41a"
-          badge="Earnings"
-          badgeColor="green"
-          subtitle="Income"
-          precision={2}
-          prefix="₹"
-        />
-      </Row>
-
-      {/* Filters and Search */}
       <Row gutter={[16, 16]} align="middle">
         <Col xs={24} sm={12} md={8} lg={6}>
           <Search
@@ -406,53 +336,22 @@ const OrderTable = ({ dateRange, setDateRange }) => {
           />
         </Col>
       </Row>
-
-      {/* Orders Table */}
-      <Card
-        title={
-          <div className="flex items-center justify-between">
-            <span className="text-[#1976D2] text-[16px] font-semibold">Order Management</span>
-            <Space>
-              <Badge count={filteredData.length} showZero color="#1976D2" />
-            </Space>
-          </div>
-        }
-        styles={{
-          body: { padding: 0 },
-          header: { padding: '16px', borderBottom: '1px solid #f0f0f0' },
-        }}
-      >
-        <Table
-          columns={columns}
-          dataSource={filteredData}
-          rowKey="_id"
-          loading={isLoading}
-          bordered={true}
-          size="small"
-          pagination={{
-            showSizeChanger: true,
-            showQuickJumper: true,
-            showTotal: (total, range) => `${range[0]}-${range[1]} of ${data?.pagination?.totalOrders} orders`,
-            pageSize: filters.pageSize,
-            pageSizeOptions: ['10', '20', '50', '100'],
-            total: data?.pagination?.totalOrders,
-            onChange: (value) => setFilters({ ...filters, limit: value * filters.limit }),
-          }}
-          scroll={{ x: 1400 }}
-          className="homekrew-order-table"
-          rowClassName={(record) =>
-            `hover:bg-blue-50 transition-colors duration-200 ${
-              record.orderStatus === 'cancelled'
-                ? 'bg-red-50'
-                : record.orderStatus === 'delivered'
-                  ? 'bg-green-50'
-                  : record.payment?.paymentStatus === 'failed'
-                    ? 'bg-orange-50'
-                    : ''
-            }`
-          }
+      <DataTable
+        columns={columns}
+        tableData={filteredData}
+        rowKey="_id"
+        loading={isLoading}
+        pagination={data?.pagination}
+        onPaginationChange={handlePaginationChange}
+        size="small"
+      />
+      {selectedOrder && (
+        <OrderDetailModal
+          isModalOpen={isOrderDetailsVisible}
+          setIsModalOpen={setIsOrderDetailsVisible}
+          orderData={selectedOrder}
         />
-      </Card>
+      )}
     </div>
   );
 };

@@ -208,17 +208,17 @@ const VendorList = () => {
 
         return (
           <div className="space-y-2">
-            <div className="flex items-center gap-2">
+            {/* <div className="flex items-center gap-2">
               <Badge status={verification.status} />
               <Text className="text-sm font-medium">{verification.text}</Text>
-            </div>
+            </div> */}
 
-            <Progress
+            {/* <Progress
               percent={progress}
               size="small"
               strokeColor={progress === 100 ? '#52c41a' : '#1890ff'}
               format={() => `${progress}%`}
-            />
+            /> */}
 
             <div className="flex flex-wrap gap-1">
               {record.isEmailVerified && (

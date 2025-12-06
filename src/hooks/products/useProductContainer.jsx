@@ -176,28 +176,16 @@ const useProductContainer = (refetch) => {
         return (
           <div>
             <Text className={`font-semibold text-${stockLevel.color}-600`}>{record.stock}</Text>
-            {/* <Tag color={stockLevel.color} size="small" className="mt-1">
-              {stockLevel.level.toUpperCase()}
-            </Tag> */}
           </div>
         );
       },
     },
-
-    // Sales
     {
       title: 'Sales',
       key: 'sales',
       width: 80,
-      render: (_, record) => (
-        <div>
-          <BarChartOutlined className="text-blue-500 mb-1" />
-          <Text className="text-sm block">{record.totalSold || 0}</Text>
-        </div>
-      ),
+      render: (_, record) => <Text className="text-sm block">{record.totalSold || 0}</Text>,
     },
-
-    // Status
     {
       title: 'Status',
       key: 'status',

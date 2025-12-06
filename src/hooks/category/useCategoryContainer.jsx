@@ -9,17 +9,20 @@ import {
   CheckCircleOutlined,
   ToolOutlined,
   ShoppingOutlined,
+  StarFilled,
+  StarOutlined,
+  EyeOutlined,
 } from '@ant-design/icons';
 
 import DeleteWithConfirmation from '@/components/DeleteWithConfirmation';
 import useModalHandler from '@/hooks/useModal';
-import { useUpdateCategory, useDeleteCategory } from '@/hooks/mutations/useCategoryMutation';
+import { useUpdateCategory } from '@/hooks/mutations/useCategoryMutation';
 import { useMutate } from '@/hooks/useMutate';
 import { ENDPOINTS } from '@/apis/endpoints';
 
 const { Text } = Typography;
 
-const useCategoryContainer = (refetch) => {
+const useCategoryContainer = (refetch, categoryType) => {
   const navigate = useNavigate();
   const [isOpen, toggleModal] = useModalHandler();
   const [selectedCategory, setSelectedCategory] = useState(null);
@@ -36,43 +39,12 @@ const useCategoryContainer = (refetch) => {
     },
   });
 
-  // Filter categories based on search and filters
-  const getFilteredCategories = (categories) => {
-    return categories.filter((category) => {
-      const matchesSearch =
-        category.name.toLowerCase().includes(searchText.toLowerCase()) ||
-        (category.description || '').toLowerCase().includes(searchText.toLowerCase());
-      const matchesStatus =
-        statusFilter === 'all' ||
-        (statusFilter === 'active' && category.isActive) ||
-        (statusFilter === 'inactive' && !category.isActive);
-      const matchesType = typeFilter === 'all' || category.type === typeFilter;
-
-      return matchesSearch && matchesStatus && matchesType;
-    });
-  };
-
-  // Calculate statistics
-  const getStatistics = (categories) => ({
-    total: categories.length,
-    active: categories.filter((cat) => cat.isActive).length,
-    inactive: categories.filter((cat) => !cat.isActive).length,
-    service: categories.filter((cat) => cat.type === 'service').length,
-    product: categories.filter((cat) => cat.type === 'product').length,
-  });
-
   // Get type-specific styling
   const getTypeColor = (type) =>
     ({
       service: 'blue',
       product: 'green',
     })[type] || 'default';
-
-  const getTypeIcon = (type) =>
-    ({
-      service: <ToolOutlined />,
-      product: <ShoppingOutlined />,
-    })[type] || <AppstoreOutlined />;
 
   // Handle status toggle
   const handleStatusToggle = async (category, newStatus) => {
@@ -118,19 +90,6 @@ const useCategoryContainer = (refetch) => {
     toggleModal();
   };
 
-  // Handle add new category
-  const handleAddNew = () => {
-    setSelectedCategory(null);
-    toggleModal();
-  };
-
-  // Handle modal close
-  const handleModalClose = () => {
-    toggleModal();
-    setSelectedCategory(null);
-    reset();
-  };
-
   // Column definitions
   const columns = [
     {
@@ -154,8 +113,12 @@ const useCategoryContainer = (refetch) => {
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-1">
               <Text
-                className="text-[#1976D2] font-semibold cursor-pointer hover:underline truncate"
-                onClick={() => navigate(`/categories/${record._id}`)}
+                className={`${categoryType === 'category' ? 'text-[#1976D2] font-semibold cursor-pointer hover:underline truncate' : 'text-gray-800 font-medium truncate'}`}
+                onClick={() => {
+                  if (categoryType === 'category') {
+                    navigate(`/categories/${record._id}`);
+                  }
+                }}
               >
                 {record.name}
               </Text>
@@ -165,7 +128,7 @@ const useCategoryContainer = (refetch) => {
                 </Tag>
               )}
             </div>
-            <Text className="text-gray-600 text-sm block">{record.description || 'No description available'}</Text>
+            {/* <Text className="text-gray-600 text-sm block">{record.description || 'No description available'}</Text> */}
             <div className="flex items-center gap-2 mt-1">
               <Text className="text-xs text-gray-500">Slug: {record.slug}</Text>
             </div>
@@ -178,11 +141,9 @@ const useCategoryContainer = (refetch) => {
       key: 'typeLevel',
       width: 150,
       render: (_, record) => (
-        <div className="space-y-1">
-          <Tag color={getTypeColor(record.type)} className="mb-1">
-            {capitalize(record.type)}
-          </Tag>
-          <div className="text-xs text-gray-500">Level {record.level}</div>
+        <div className="flex items-center">
+          <Tag color={getTypeColor(record.type)}>{capitalize(record.type)}</Tag>
+          <Tag>Level {record.level}</Tag>
           {record.hasChildren && <div className="text-xs text-purple-600">Has subcategories</div>}
         </div>
       ),
@@ -212,100 +173,39 @@ const useCategoryContainer = (refetch) => {
       render: (_, record) => (
         <Space direction="vertical" size="small" className="w-full">
           <Space size="small">
-            <Tooltip title="Edit Category">
+            {categoryType === 'category' && (
               <Button
                 size="small"
-                onClick={() => handleEdit(record)}
-                icon={<EditOutlined />}
+                onClick={() => navigate(`/categories/${record._id}`)}
+                icon={<EyeOutlined />}
                 className="text-green-600"
               />
-            </Tooltip>
+            )}
+            <Button
+              size="small"
+              onClick={() => handleEdit(record)}
+              icon={<EditOutlined />}
+              className="text-green-600"
+            />
             <DeleteWithConfirmation onConfirm={() => handleDelete(record._id)} />
-            <Dropdown
-              overlay={
-                <Menu>
-                  <Menu.Item key="subcategories" onClick={() => navigate(`/categories/${record._id}`)}>
-                    View Subcategories
-                  </Menu.Item>
-                  <Menu.Divider />
-                  <Menu.Item
-                    key="feature"
-                    className={record.isFeatured ? 'text-orange-600' : 'text-purple-600'}
-                    onClick={() => handleFeaturedToggle(record)}
-                  >
-                    {record.isFeatured ? 'Remove from Featured' : 'Mark as Featured'}
-                  </Menu.Item>
-                </Menu>
-              }
-              trigger={['click']}
-            >
-              <Button size="small" shape="square" className="text-gray-600">
-                <MoreOutlined />
-              </Button>
-            </Dropdown>
+            <Button
+              size="small"
+              onClick={() => handleFeaturedToggle(record)}
+              icon={record.isFeatured ? <StarFilled /> : <StarOutlined />}
+              className="text-green-600"
+            />
           </Space>
         </Space>
       ),
     },
   ];
-
-  // Stats card configurations
-  const getStatsCardConfigs = (stats) => [
-    {
-      icon: AppstoreOutlined,
-      title: 'Total Categories',
-      value: stats.total,
-      color: '#1976D2',
-      subtitle: 'All Types',
-      badge: 'Overview',
-      badgeColor: 'blue',
-    },
-    {
-      icon: CheckCircleOutlined,
-      title: 'Active Categories',
-      value: stats.active,
-      color: '#52c41a',
-      subtitle: 'Available',
-      badge: 'Active',
-      badgeColor: 'green',
-    },
-    {
-      icon: ToolOutlined,
-      title: 'Service Categories',
-      value: stats.service,
-      color: '#1890ff',
-      subtitle: 'Services',
-      badge: 'Service',
-      badgeColor: 'blue',
-    },
-    {
-      icon: ShoppingOutlined,
-      title: 'Product Categories',
-      value: stats.product,
-      color: '#52c41a',
-      subtitle: 'Products',
-      badge: 'Product',
-      badgeColor: 'green',
-    },
-  ];
-
-  // Search and filter handlers
-  const handleSearchChange = (value) => {
-    setSearchText(value);
-  };
-
-  const handleStatusFilterChange = (value) => {
-    setStatusFilter(value);
-  };
-
-  const handleTypeFilterChange = (value) => {
-    setTypeFilter(value);
-  };
-
-  // Table row class name function
-  const getRowClassName = (record) => {
-    return `hover:bg-blue-50 transition-colors duration-200 ${!record.isActive ? 'opacity-60' : ''}`;
-  };
+  const getStatistics = (categories) => ({
+    total: categories.length,
+    active: categories.filter((cat) => cat.isActive).length,
+    inactive: categories.filter((cat) => !cat.isActive).length,
+    service: categories.filter((cat) => cat.type === 'service').length,
+    product: categories.filter((cat) => cat.type === 'product').length,
+  });
 
   return {
     // State
@@ -317,31 +217,8 @@ const useCategoryContainer = (refetch) => {
     statusFilter,
     typeFilter,
     isUpdating,
-
-    // Data processing
-    getFilteredCategories,
-    getStatistics,
-    getStatsCardConfigs,
-
-    // Handlers
-    handleEdit,
-    handleAddNew,
-    handleModalClose,
-    handleStatusToggle,
-    handleFeaturedToggle,
-    handleDelete,
-    handleSearchChange,
-    handleStatusFilterChange,
-    handleTypeFilterChange,
-
-    // Table configuration
     columns,
-    getRowClassName,
-
-    // Utilities
-    getTypeColor,
-    getTypeIcon,
-    navigate,
+    getStatistics,
   };
 };
 

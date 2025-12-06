@@ -1,7 +1,6 @@
 import useModalHandler from '@/hooks/useModal';
-import { Button, Space, Typography, Tag, Tooltip, Dropdown, Menu, Avatar, Progress } from 'antd';
+import { Button, Space, Typography, Tag, Tooltip, Dropdown, Menu, Avatar } from 'antd';
 import {
-  EditOutlined,
   EyeOutlined,
   UserOutlined,
   PhoneOutlined,
@@ -13,22 +12,14 @@ import {
   TeamOutlined,
   CheckCircleOutlined,
   CloseCircleOutlined,
-  CopyOutlined,
   MoreOutlined,
-  PlayCircleOutlined,
-  PauseCircleOutlined,
   BarChartOutlined,
   SendOutlined,
   StarOutlined,
-  BellOutlined,
-  MobileOutlined,
   LockOutlined,
   UnlockOutlined,
   CrownOutlined,
-  CreditCardOutlined,
-  DollarOutlined,
   EnvironmentOutlined,
-  TagOutlined,
   DeleteOutlined,
 } from '@ant-design/icons';
 import DeleteWithConfirmation from '@/components/DeleteWithConfirmation';
@@ -47,28 +38,6 @@ const useUserContainer = () => {
     invalidateKeys: 'users',
   });
 
-  const getRoleColor = (role) => {
-    const colors = {
-      admin: 'red',
-      manager: 'orange',
-      vendor: 'blue',
-      user: 'green',
-      premium: 'purple',
-    };
-    return colors[role] || 'default';
-  };
-
-  const getRoleIcon = (role) => {
-    const icons = {
-      admin: <CrownOutlined />,
-      manager: <TeamOutlined />,
-      vendor: <StarOutlined />,
-      user: <UserOutlined />,
-      premium: <CrownOutlined />,
-    };
-    return icons[role] || <UserOutlined />;
-  };
-
   const getVerificationStatus = (user) => {
     const verifiedCount = [user.isVerified, user.isEmailVerified, user.isMobileVerified].filter(Boolean).length;
 
@@ -81,15 +50,6 @@ const useUserContainer = () => {
       percentage,
       status: percentage === 100 ? 'verified' : percentage >= 50 ? 'partial' : 'unverified',
     };
-  };
-
-  const getVerificationColor = (status) => {
-    const colors = {
-      verified: 'success',
-      partial: 'warning',
-      unverified: 'error',
-    };
-    return colors[status] || 'default';
   };
 
   const formatPhoneNumber = (phone) => {
@@ -124,12 +84,11 @@ const useUserContainer = () => {
     {
       title: 'User Profile',
       key: 'profile',
-      width: 200,
+      width: 170,
       fixed: 'left',
       render: (_, record) => {
         const fullName =
           [record.firstName, record.middleName, record.lastName].filter(Boolean).join(' ') || 'Unnamed User';
-        const accountStatus = getAccountStatus(record);
 
         return (
           <div className="flex items-start gap-3">
@@ -140,16 +99,6 @@ const useUserContainer = () => {
                 onClick={() => navigate(`/users/${record._id}`)}
               >
                 {fullName}
-
-                <Tag
-                  color={
-                    accountStatus.status === 'active' ? 'green' : accountStatus.status === 'premium' ? 'purple' : 'blue'
-                  }
-                  size="small"
-                  className="ml-2"
-                >
-                  {accountStatus.text}
-                </Tag>
               </Text>
               <div className="flex items-center gap-2 mt-1">
                 <PhoneOutlined className="text-xs text-gray-500" />
@@ -163,27 +112,36 @@ const useUserContainer = () => {
                   )}
                 </Text>
               </div>
-              {record.email && (
-                <div className="flex items-center gap-2">
-                  <MailOutlined className="text-xs text-gray-500" />
-                  <Text className="text-sm text-gray-600 truncate">
-                    {record.email}
-
-                    {record.isEmailVerified ? (
-                      <CheckCircleOutlined className="text-green-500 ml-2" />
-                    ) : (
-                      <CloseCircleOutlined className="text-red-500 ml-2" />
-                    )}
-                  </Text>
-                </div>
-              )}
             </div>
           </div>
         );
       },
     },
+    {
+      title: 'Email',
+      key: 'email',
+      width: 150,
+      render: (_, record) => (
+        <div className="space-y-1">
+          <div className="flex items-center gap-1">
+            {record.email && (
+              <div className="flex items-center gap-2">
+                <MailOutlined className="text-xs text-gray-500" />
+                <Text className="text-sm text-gray-600 truncate">
+                  {record.email}
 
-    // Personal Info
+                  {record.isEmailVerified ? (
+                    <CheckCircleOutlined className="text-green-500 ml-2" />
+                  ) : (
+                    <CloseCircleOutlined className="text-red-500 ml-2" />
+                  )}
+                </Text>
+              </div>
+            )}
+          </div>
+        </div>
+      ),
+    },
     {
       title: 'Personal Info',
       key: 'personalInfo',
@@ -219,7 +177,7 @@ const useUserContainer = () => {
       key: 'accountStatus',
       width: 150,
       render: (_, record) => (
-        <div className="space-y-1">
+        <div className=" flex items-center gap-1">
           <div className="flex items-center gap-1">
             {record.isVerified ? (
               <Tag icon={<CheckCircleOutlined />} color="success" size="small">
@@ -247,110 +205,109 @@ const useUserContainer = () => {
               Deleted
             </Tag>
           )}
-          <Text className="text-xs text-gray-500">Updated: {formatDate(record.updatedAt)}</Text>
         </div>
       ),
     },
 
-    {
-      title: 'Referral',
-      key: 'referral',
-      width: 140,
-      render: (_, record) => {
-        const { userCount, totalEarnings } = calculateReferralEarnings(record.referralReward, record.referredUsers);
+    // {
+    //   title: 'Referral',
+    //   key: 'referral',
+    //   width: 140,
+    //   render: (_, record) => {
+    //     const { userCount, totalEarnings } = calculateReferralEarnings(record.referralReward, record.referredUsers);
 
-        return (
-          <div className="space-y-1">
-            {record.referralCode && (
-              <div className="flex items-center gap-1">
-                <GiftOutlined className="text-orange-500 text-xs" />
-                <Text className="text-xs font-mono">{record.referralCode}</Text>
-              </div>
-            )}
-            <div className="flex items-center gap-1">
-              <TeamOutlined className="text-blue-500 text-xs" />
-              <Text className="text-xs">{userCount} referred</Text>
-            </div>
-            {totalEarnings > 0 && (
-              <div className="flex items-center gap-1">
-                <WalletOutlined className="text-green-500 text-xs" />
-                <Text className="text-xs">₹{totalEarnings}</Text>
-              </div>
-            )}
-            {record.referredBy && <Text className="text-xs text-gray-500">Has referrer</Text>}
-          </div>
-        );
-      },
-    },
+    //     return (
+    //       <div className="space-y-1">
+    //         {record.referralCode && (
+    //           <div className="flex items-center gap-1">
+    //             <GiftOutlined className="text-orange-500 text-xs" />
+    //             <Text className="text-xs font-mono">{record.referralCode}</Text>
+    //           </div>
+    //         )}
+    //         <div className="flex items-center gap-1">
+    //           <TeamOutlined className="text-blue-500 text-xs" />
+    //           <Text className="text-xs">{userCount} referred</Text>
+    //         </div>
+    //         {totalEarnings > 0 && (
+    //           <div className="flex items-center gap-1">
+    //             <WalletOutlined className="text-green-500 text-xs" />
+    //             <Text className="text-xs">₹{totalEarnings}</Text>
+    //           </div>
+    //         )}
+    //         {record.referredBy && <Text className="text-xs text-gray-500">Has referrer</Text>}
+    //       </div>
+    //     );
+    //   },
+    // },
 
     // Membership & Wallet
-    {
-      title: 'Membership',
-      key: 'membership',
-      width: 180,
-      render: (_, record) => (
-        <div className="space-y-1">
-          {record.membership ? (
-            <>
-              <div className="flex items-center gap-1">
-                <CrownOutlined className="text-yellow-500" />
-                <Tag color="gold" size="small">
-                  {record?.membership?.plan?.name}
-                </Tag>
-              </div>
-              <div className="flex items-center gap-1">
-                <Tag color={record.membership.status === 'ACTIVE' ? 'green' : 'default'} size="small">
-                  {record.membership.status}
-                </Tag>
-              </div>
-              {record.membership.membershipUsage && (
-                <div className="flex items-center gap-1">
-                  <Text className="text-xs text-gray-600">Usage: ₹{record.membership.membershipUsage}</Text>
-                </div>
-              )}
-              <Text className="text-xs text-gray-500">Expires: {formatDate(record.membership.endDate)}</Text>
-              {record.membership.autoRenew && (
-                <Tag color="blue" size="small" icon={<SyncOutlined />}>
-                  Auto-renew
-                </Tag>
-              )}
-            </>
-          ) : (
-            <Text className="text-xs text-gray-400">No membership</Text>
-          )}
-        </div>
-      ),
-    },
+    // {
+    //   title: 'Membership',
+    //   key: 'membership',
+    //   width: 180,
+    //   render: (_, record) => (
+    //     <div className="space-y-1">
+    //       {record.membership ? (
+    //         <>
+    //           <div className="flex items-center gap-1">
+    //             <CrownOutlined className="text-yellow-500" />
+    //             <Tag color="gold" size="small">
+    //               {record?.membership?.plan?.name}
+    //             </Tag>
+    //           </div>
+    //           <div className="flex items-center gap-1">
+    //             <Tag color={record.membership.status === 'ACTIVE' ? 'green' : 'default'} size="small">
+    //               {record.membership.status}
+    //             </Tag>
+    //           </div>
+    //           {record.membership.membershipUsage && (
+    //             <div className="flex items-center gap-1">
+    //               <Text className="text-xs text-gray-600">Usage: ₹{record.membership.membershipUsage}</Text>
+    //             </div>
+    //           )}
+    //           <Text className="text-xs text-gray-500">Expires: {formatDate(record.membership.endDate)}</Text>
+    //           {record.membership.autoRenew && (
+    //             <Tag color="blue" size="small" icon={<SyncOutlined />}>
+    //               Auto-renew
+    //             </Tag>
+    //           )}
+    //         </>
+    //       ) : (
+    //         <Text className="text-xs text-gray-400">No membership</Text>
+    //       )}
+    //     </div>
+    //   ),
+    // },
 
     // NEW: Location Info
-    {
-      title: 'Location',
-      key: 'location',
-      width: 140,
-      render: (_, record) => {
-        const defaultAddress = record.addresses?.find((addr) => addr.isDefault)?.address;
+    // {
+    //   title: 'Location',
+    //   key: 'location',
+    //   width: 140,
+    //   render: (_, record) => {
+    //     const defaultAddress = record.addresses?.find((addr) => addr.isDefault)?.address;
 
-        return (
-          <div className="space-y-1">
-            {defaultAddress ? (
-              <>
-                <div className="flex items-center gap-1">
-                  <EnvironmentOutlined className="text-red-500 text-xs" />
-                  <Text className="text-xs font-medium">{defaultAddress.completeAddress}</Text>
-                </div>
-                {defaultAddress.addressType && (
-                  <Tag size="small" color="blue">
-                    {defaultAddress.addressType}
-                  </Tag>
-                )}
-              </>
-            ) : (
-              <Text className="text-xs text-gray-400">No address</Text>
-            )}
-          </div>
-        );
-      },
-    },
+    //     return (
+    //       <div className="space-y-1">
+    //         {defaultAddress ? (
+    //           <>
+    //             <div className="flex items-center gap-1">
+    //               <EnvironmentOutlined className="text-red-500 text-xs" />
+    //               <Text className="text-xs font-medium">{defaultAddress.completeAddress}</Text>
+    //             </div>
+    //             {defaultAddress.addressType && (
+    //               <Tag size="small" color="blue">
+    //                 {defaultAddress.addressType}
+    //               </Tag>
+    //             )}
+    //           </>
+    //         ) : (
+    //           <Text className="text-xs text-gray-400">No address</Text>
+    //         )}
+    //       </div>
+    //     );
+    //   },
+    // },
 
     // Quick Actions
     {
@@ -361,14 +318,14 @@ const useUserContainer = () => {
       render: (_, record) => (
         <Space size="small">
           <Tooltip title="View Profile">
-            <Button icon={<EyeOutlined />} size="small" type="text" onClick={() => navigate(`/users/${record._id}`)} />
+            <Button icon={<EyeOutlined />} size="small" onClick={() => navigate(`/users/${record._id}`)} />
           </Tooltip>
           <DeleteWithConfirmation
             title="user"
             onConfirm={() => mutate({ endpoint: `/user/delete/${record._id}` })}
             size="small"
           />
-          <Dropdown
+          {/* <Dropdown
             overlay={
               <Menu>
                 <Menu.Item
@@ -429,32 +386,11 @@ const useUserContainer = () => {
             placement="bottomRight"
           >
             <Button size="small" type="text" icon={<MoreOutlined />} />
-          </Dropdown>
+          </Dropdown> */}
         </Space>
       ),
     },
   ];
-
-  // Action Handlers
-  const handleVerifyUser = (user) => {
-    console.log('Verifying user:', user._id);
-    // Implementation for verifying user
-  };
-
-  const handleToggleStatus = (user) => {
-    console.log('Toggling status for user:', user._id);
-    // Implementation for toggling user status
-  };
-
-  const handleResetPassword = (user) => {
-    console.log('Resetting password for user:', user._id);
-    // Implementation for resetting password
-  };
-
-  const handleExport = (user) => {
-    console.log('Exporting data for user:', user._id);
-    // Implementation for exporting user data
-  };
 
   const sortedColumns = columns.map((col) => {
     if (col.key === 'personalInfo' || col.key === 'verification') {

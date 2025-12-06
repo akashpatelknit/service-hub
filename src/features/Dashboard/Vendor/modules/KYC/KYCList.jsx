@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import dayjs from 'dayjs';
-import { Input, Typography, Select, Row, Col } from 'antd';
-import { SearchOutlined } from '@ant-design/icons';
-import { useNavigate } from 'react-router-dom';
+import { Input, Select, Row, Col, Space, Button } from 'antd';
+import { ReloadOutlined, SearchOutlined } from '@ant-design/icons';
 
 import { isArray } from 'lodash';
 import { useAllKYCs } from '@/hooks/queries/useKycQueries';
@@ -16,7 +15,7 @@ const { Search } = Input;
 const { Option } = Select;
 
 const VendorKYCList = () => {
-  const { data, isLoading } = useAllKYCs();
+  const { data, isLoading, refetch } = useAllKYCs();
   const { columns } = useVendorContainer();
   const kycs = isArray(data) ? data : [];
 
@@ -54,7 +53,17 @@ const VendorKYCList = () => {
 
   return (
     <div className="w-full space-y-4 min-h-screen">
-      <PageHeader title="KYC Management" subtitle="Manage system users and their permissions" />
+      <PageHeader
+        title="KYC Management"
+        subtitle="Manage system users and their permissions"
+        actions={
+          <Space>
+            <Button icon={<ReloadOutlined />} onClick={refetch} loading={isLoading}>
+              Refresh
+            </Button>
+          </Space>
+        }
+      />
 
       <KYCStats stats={stats} />
       <Row gutter={[12, 12]} align="middle">

@@ -3,10 +3,11 @@ import PageHeader from '@/components/common/PageHeader';
 import DataTable from '@/components/table/DataTable';
 import useCategoryContainer from '@/hooks/category/useCategoryContainer';
 import { Button, Drawer, Space } from 'antd';
-import { FilterOutlined, PlusOutlined, ReloadOutlined } from '@ant-design/icons';
+import { PlusOutlined, ReloadOutlined } from '@ant-design/icons';
 import CategoryForm from '@/components/forms/CategoryForm';
 import { useDataFetch } from '@/hooks/useData';
 import { ENDPOINTS } from '@/apis/endpoints';
+import BackButton from '@/components/common/BackButton';
 
 const CategoryContainer = ({ type }) => {
   const {
@@ -20,8 +21,10 @@ const CategoryContainer = ({ type }) => {
     },
   });
 
-  const { columns, toggleModal, isOpen, selectedCategory, getStatistics, setSelectedCategory } =
-    useCategoryContainer(refetch);
+  const { columns, toggleModal, isOpen, selectedCategory, getStatistics, setSelectedCategory } = useCategoryContainer(
+    refetch,
+    'category'
+  );
 
   const categories = data?.categories || [];
 

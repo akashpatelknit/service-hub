@@ -123,8 +123,8 @@ const App = () => {
             {/* Chat Management Routes -   CHAT  MANAGEMENT****************************/}
             <Route path="/chats" element={<Chat />} />,
             {/* // Coupon Management Routes - COUPON MANAGEMENT ****************/}
-            <Route path="/coupons/active" element={<Coupons type="active" />} />
-            <Route path="/coupons/expired" element={<Coupons type="expired" />} />
+            <Route path="/coupons" element={<Coupons type="active" />} />
+            {/* <Route path="/coupons/expired" element={<Coupons type="expired" />} /> */}
             {/* <Route path="/coupon/add" element={<CouponForm />} /> */}
             {/* Membership Management Routes -   Membership  MANAGEMENT****************************/}
             <Route path="/membership/user" element={<Membership type="user" />} />

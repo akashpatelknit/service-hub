@@ -1,13 +1,6 @@
 import dayjs from 'dayjs';
 import { Button, Tag, Tooltip, Typography, Badge, Avatar, Progress, Space, Dropdown, Menu } from 'antd';
-import {
-  EyeOutlined,
-  CheckCircleOutlined,
-  UserOutlined,
-  FileTextOutlined,
-  CalendarOutlined,
-  MoreOutlined,
-} from '@ant-design/icons';
+import { EyeOutlined, CheckCircleOutlined, UserOutlined, FileTextOutlined, CalendarOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { useApproveKYC } from '@/hooks/mutations/useKycMutations';
@@ -43,17 +36,23 @@ const getStatusColor = (status) => {
 export const useVendorContainer = () => {
   const navigate = useNavigate();
   const [selectedKyc, setSelectedKyc] = useState(null);
-  const approveKycMutation = useApproveKYC();
 
   const columns = [
     {
       title: 'Vendor',
       key: 'vendor',
-      width: 250,
+      width: 200,
+      fixed: 'left',
       render: (_, record) => (
         <div className="flex items-center gap-3">
           <div className="relative">
-            <Avatar size={40} className="border-2 border-gray-200" icon={<UserOutlined />} src={record?.selfieImage}>
+            <Avatar
+              size={40}
+              className="border-gray-200"
+              shape="square"
+              icon={<UserOutlined />}
+              src={record?.selfieImage}
+            >
               {record?.firstName?.[0]}
               {record?.lastName?.[0]}
             </Avatar>
@@ -67,7 +66,7 @@ export const useVendorContainer = () => {
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-1">
               <Text
-                className="text-[#1976D2] font-semibold cursor-pointer hover:underline truncate"
+                className="text-[#1976D2] font-medium cursor-pointer hover:underline truncate"
                 onClick={() => navigate(`/kyc/${record._id}`)}
               >
                 {record?.firstName} {record?.lastName}
@@ -79,35 +78,35 @@ export const useVendorContainer = () => {
         </div>
       ),
     },
-    {
-      title: 'KYC Progress',
-      key: 'progress',
-      width: 200,
-      render: (_, record) => {
-        const percentage = getCompletionPercentage(record);
-        return (
-          <div className="space-y-2">
-            <div className="flex justify-between items-center">
-              <Text className="text-sm font-medium">Completion</Text>
-              <Text className="text-sm">{percentage}%</Text>
-            </div>
-            <Progress
-              percent={percentage}
-              size="small"
-              strokeColor={percentage === 100 ? '#52c41a' : '#1890ff'}
-              showInfo={false}
-            />
-            <div className="flex items-center gap-2">
-              <FileTextOutlined className="text-gray-500" size={12} />
-              <Text className="text-xs text-gray-600">
-                Documents: {record.primaryDocument ? '1' : '0'}
-                {record.secondaryDocument ? '+1' : ''}
-              </Text>
-            </div>
-          </div>
-        );
-      },
-    },
+    // {
+    //   title: 'KYC Progress',
+    //   key: 'progress',
+    //   width: 200,
+    //   render: (_, record) => {
+    //     const percentage = getCompletionPercentage(record);
+    //     return (
+    //       <div className="space-y-2">
+    //         <div className="flex justify-between items-center">
+    //           <Text className="text-sm font-medium">Completion</Text>
+    //           <Text className="text-sm">{percentage}%</Text>
+    //         </div>
+    //         {/* <Progress
+    //           percent={percentage}
+    //           size="small"
+    //           strokeColor={percentage === 100 ? '#52c41a' : '#1890ff'}
+    //           showInfo={false}
+    //         /> */}
+    //         <div className="flex items-center gap-2">
+    //           <FileTextOutlined className="text-gray-500" size={12} />
+    //           <Text className="text-xs text-gray-600">
+    //             Documents: {record.primaryDocument ? '1' : '0'}
+    //             {record.secondaryDocument ? '+1' : ''}
+    //           </Text>
+    //         </div>
+    //       </div>
+    //     );
+    //   },
+    // },
     {
       title: 'Document',
       key: 'documents',
@@ -116,9 +115,8 @@ export const useVendorContainer = () => {
         <div className="space-y-2">
           {record.primaryDocument && (
             <Tooltip title={`Document: ${record.primaryDocument.number}`}>
-              <Tag color="blue" className="mb-1">
-                {record.primaryDocument.type?.toUpperCase()}
-              </Tag>
+              <Tag color="blue">{record.primaryDocument.type?.toUpperCase()}</Tag>
+              <Tag color="blue">{record.secondaryDocument?.type?.toUpperCase()}</Tag>
             </Tooltip>
           )}
         </div>
@@ -136,7 +134,7 @@ export const useVendorContainer = () => {
             </Tag>
           </div>
 
-          {record.kycAmount && <Text className="text-xs text-gray-600 block">Amount: ₹{record.kycAmount}</Text>}
+          {/* {record.kycAmount && <Text className="text-xs text-gray-600 block">Amount: ₹{record.kycAmount}</Text>} */}
         </div>
       ),
     },
@@ -168,7 +166,6 @@ export const useVendorContainer = () => {
             <CalendarOutlined className="text-gray-500" size={12} />
             <Text className="text-sm">{dayjs(record.submittedAt).format('DD MMM YYYY')}</Text>
           </div>
-          <Text className="text-xs text-gray-500 block">{dayjs(record.submittedAt).format('HH:mm')}</Text>
 
           {record.verifiedAt && (
             <div className="flex items-center gap-2">

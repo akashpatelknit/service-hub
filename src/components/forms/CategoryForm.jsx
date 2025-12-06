@@ -43,18 +43,12 @@ const CategoryForm = ({
     onSuccess: () => {
       message.success('Category created successfully');
     },
-    onError: (error) => {
-      message.error(error?.response?.data?.message || 'Failed to create category');
-    },
   });
 
   const { mutateAsync: editCategory, isPending: isUpdating } = useMutate('PUT', {
     invalidateKeys: ['categories'],
     onSuccess: () => {
       message.success('Category updated successfully');
-    },
-    onError: (error) => {
-      message.error(error?.response?.data?.message || 'Failed to updated category');
     },
   });
 

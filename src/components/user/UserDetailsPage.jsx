@@ -9,41 +9,15 @@ import {
   Row,
   Col,
   Tabs,
-  Table,
   Timeline,
   Progress,
   Statistic,
   Badge,
   Descriptions,
-  Alert,
-  List,
-  Rate,
 } from 'antd';
-import {
-  BiEdit,
-  BiPhone,
-  BiMessage,
-  BiBlock,
-  BiCheck,
-  BiX,
-  BiCalendar,
-  BiMoney,
-  BiStar,
-  BiHistory,
-} from 'react-icons/bi';
+import { BiEdit, BiPhone, BiMessage, BiBlock, BiCheck, BiX, BiCalendar, BiMoney, BiStar } from 'react-icons/bi';
 import { FiMail, FiSmartphone, FiGift, FiActivity } from 'react-icons/fi';
-import {
-  MdOutlineVerified,
-  MdOutlineLocationOn,
-  MdOutlineCleaningServices,
-  MdOutlinePlumbing,
-  MdOutlineElectricalServices,
-  MdOutlineAcUnit,
-  MdOutlineHandyman,
-  MdOutlineCheckCircle,
-  MdOutlineCancel,
-  MdOutlinePendingActions,
-} from 'react-icons/md';
+import { MdOutlineVerified, MdOutlineLocationOn, MdOutlineCheckCircle } from 'react-icons/md';
 import { useParams } from 'react-router-dom';
 import { useDataFetch } from '@/hooks/useData';
 import { ENDPOINTS } from '@/apis/endpoints';
@@ -57,7 +31,7 @@ const { TabPane } = Tabs;
 const UserDetailsPage = () => {
   const params = useParams();
   const [user, setUser] = useState(null);
-  const [activeTab, setActiveTab] = useState('overview');
+  const [activeTab, setActiveTab] = useState('bookings');
 
   const { data: userInfo, isLoading } = useDataFetch(ENDPOINTS.USER.USER_BY_ID(params?.id));
 
@@ -68,14 +42,6 @@ const UserDetailsPage = () => {
   if (isLoading || !user) {
     return <div>Loading...</div>;
   }
-
-  const serviceIcons = {
-    cleaning: <MdOutlineCleaningServices className="text-blue-600" />,
-    plumbing: <MdOutlinePlumbing className="text-green-600" />,
-    electrical: <MdOutlineElectricalServices className="text-yellow-600" />,
-    ac_repair: <MdOutlineAcUnit className="text-cyan-600" />,
-    handyman: <MdOutlineHandyman className="text-orange-600" />,
-  };
 
   const getVerificationStatus = () => {
     if (user.isVerified && user.isEmailVerified && user.isMobileVerified) {
@@ -137,7 +103,7 @@ const UserDetailsPage = () => {
   return (
     <div className="w-full min-h-screen space-y-4">
       <BackButton />
-      {/* User Profile Header */}
+
       <Card className="mb-6 " style={{ borderRadius: '12px' }}>
         <Row gutter={[24, 24]} align="middle">
           <Col xs={24} sm={8} md={6} lg={4}>
@@ -166,9 +132,6 @@ const UserDetailsPage = () => {
                 <Title level={2} className="!mb-1">
                   {user?.firstName} {user?.middleName} {user?.lastName}
                 </Title>
-                <Tag color="gold" className="ml-2">
-                  {user?.membership?.plan?.name}
-                </Tag>
               </div>
 
               <div className="space-y-2">
@@ -182,10 +145,15 @@ const UserDetailsPage = () => {
                   <Text>{user.phoneNumber}</Text>
                   {user.isMobileVerified && <MdOutlineVerified className="text-green-600" />}
                 </div>
-                <div className="flex items-center gap-2">
-                  <MdOutlineLocationOn className="text-gray-500" />
+                <div className="flex items-start gap-2">
+                  <div className="h-5 w-5">
+                    <MdOutlineLocationOn className="text-gray-500 text-lg h-5" size={16} />
+                  </div>
                   <Text>
-                    {user.addresses[0]?.street}, {user.addresses[0]?.city}
+                    <Address
+                      address={user.addresses.find((addr) => addr.address.isDefault) || user.addresses[0].address}
+                      simple
+                    />
                   </Text>
                 </div>
                 <div className="flex items-center gap-2">
@@ -194,27 +162,6 @@ const UserDetailsPage = () => {
                 </div>
               </div>
             </div>
-          </Col>
-
-          <Col xs={24} sm={24} md={6} lg={8}>
-            <Row gutter={[16, 16]}>
-              <Col span={12}>
-                <Statistic
-                  title="Total Bookings"
-                  value={user.bookings.length}
-                  prefix={<BiStar className="text-yellow-500" />}
-                />
-              </Col>
-              {/* <Col span={12}>
-                <Statistic title="Total Spent" value={user.totalSpent} prefix="₹" precision={0} />
-              </Col>
-              <Col span={12}>
-                <Statistic title="Wallet Balance" value={user.walletBalance} prefix="₹" precision={0} />
-              </Col>
-              <Col span={12}>
-                <Statistic title="Referral Rewards" value={user.referralReward} prefix="₹" precision={0} />
-              </Col> */}
-            </Row>
           </Col>
         </Row>
 
@@ -250,21 +197,14 @@ const UserDetailsPage = () => {
       <Card className="hover:shadow-lg transition-shadow duration-300" style={{ borderRadius: '12px' }}>
         <Tabs activeKey={activeTab} onChange={setActiveTab}>
           {/* Overview Tab */}
-          <TabPane tab="Overview" key="overview">
+          {/* <TabPane tab="Overview" key="overview">
             <Row gutter={[24, 24]}>
               <Col xs={24} lg={12}>
                 <Card title="Account Information" size="small" className="mb-4" style={{ borderRadius: '8px' }}>
                   <Descriptions column={1} size="small">
                     <Descriptions.Item label="User ID">{user._id}</Descriptions.Item>
-                    <Descriptions.Item label="Firebase UID">{user.firebaseUID}</Descriptions.Item>
                     <Descriptions.Item label="Date of Birth">
                       {new Date(user.dob).toLocaleDateString()}
-                    </Descriptions.Item>
-                    <Descriptions.Item label="Referral Code">{user.referralCode}</Descriptions.Item>
-                    <Descriptions.Item label="Referred Users">{user.referredUsers.length}</Descriptions.Item>
-                    <Descriptions.Item label="Membership Type">{user.membershipType}</Descriptions.Item>
-                    <Descriptions.Item label="Membership Expiry">
-                      {new Date(user.membershipExpiryDate).toLocaleDateString()}
                     </Descriptions.Item>
                   </Descriptions>
                 </Card>
@@ -322,7 +262,7 @@ const UserDetailsPage = () => {
                 </Card>
               </Col>
             </Row>
-          </TabPane>
+          </TabPane> */}
 
           {/* Booking History Tab */}
           <TabPane tab="Booking History" key="bookings">
@@ -335,34 +275,39 @@ const UserDetailsPage = () => {
             />
           </TabPane>
 
+          <TabPane tab="Payments" key="payments">
+            <div>Payments content goes here...</div>
+          </TabPane>
+
+          <TabPane tab="Orders" key="orders">
+            <div>Referrals content goes here...</div>
+          </TabPane>
+
           {/* Addresses Tab */}
           <TabPane tab="Addresses" key="addresses">
             <Row gutter={[16, 16]}>
-              {user.addresses.map((address, index) => (
-                <Col xs={24} md={12} key={address._id}>
-                  <Card
-                    title={
-                      <div className="flex items-center justify-between">
-                        <span>{address.type} Address</span>
-                        <div>
-                          {address.isDefault && <Tag color="blue">Default</Tag>}
-                          {address.isCurrent && <Tag color="green">Current</Tag>}
+              {user.addresses.map((addr, index) => {
+                const address = addr.address;
+                return (
+                  <Col xs={24} md={12} key={address._id}>
+                    <Card
+                      title={
+                        <div className="flex items-center justify-between">
+                          <span>{address.type} Address</span>
+                          <div>
+                            {addr.isDefault && <Tag color="blue">Default</Tag>}
+                            {addr.isCurrent && <Tag color="green">Current</Tag>}
+                          </div>
                         </div>
-                      </div>
-                    }
-                    size="small"
-                    style={{ borderRadius: '8px' }}
-                    extra={
-                      <Space>
-                        <Button type="text" size="small" icon={<BiEdit />} />
-                        <Button type="text" size="small" icon={<BiX />} danger />
-                      </Space>
-                    }
-                  >
-                    <Address address={address} />
-                  </Card>
-                </Col>
-              ))}
+                      }
+                      size="small"
+                      style={{ borderRadius: '8px' }}
+                    >
+                      <Address address={address} />
+                    </Card>
+                  </Col>
+                );
+              })}
             </Row>
           </TabPane>
 

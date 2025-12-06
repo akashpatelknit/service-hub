@@ -8,6 +8,7 @@ import { useParams } from 'react-router-dom';
 import { useDataFetch } from '@/hooks/useData';
 import { ENDPOINTS } from '@/apis/endpoints';
 import SubCategoryForm from '@/components/forms/SubCategoryForm';
+import BackButton from '@/components/common/BackButton';
 
 const SubCategoryContainer = ({ type }) => {
   const { categoryId } = useParams();
@@ -24,8 +25,10 @@ const SubCategoryContainer = ({ type }) => {
     },
   });
 
-  const { columns, toggleModal, isOpen, selectedCategory, getStatistics, setSelectedCategory } =
-    useCategoryContainer(refetch);
+  const { columns, toggleModal, isOpen, selectedCategory, getStatistics, setSelectedCategory } = useCategoryContainer(
+    refetch,
+    'subcategory'
+  );
 
   const categories = data?.categories || [];
 
@@ -38,6 +41,7 @@ const SubCategoryContainer = ({ type }) => {
         subtitle={`Manage your ${type?.toLowerCase() || 'categories'}`}
         actions={
           <Space>
+            <BackButton />
             <Button icon={<ReloadOutlined />} onClick={() => refetch()}>
               Refresh
             </Button>

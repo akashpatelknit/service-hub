@@ -5,17 +5,8 @@ import useUserContainer from '@/hooks/user/useUserContainer';
 import { useDataFetch } from '@/hooks/useData';
 import { useMutate } from '@/hooks/useMutate';
 import { Button, Space, Row, Col, Dropdown, Menu, Input, Select, message, Modal } from 'antd';
-import {
-  CheckCircleOutlined,
-  FilterOutlined,
-  SearchOutlined,
-  BellOutlined,
-  ExportOutlined,
-  UserAddOutlined,
-  ReloadOutlined,
-} from '@ant-design/icons';
+import { CheckCircleOutlined, SearchOutlined, BellOutlined, ExportOutlined, ReloadOutlined } from '@ant-design/icons';
 import UserStats from '@/components/stats/UserStats';
-import UserStatsDashboard from '../components/stats/dashboard/UserStatsDashboard';
 
 const { Search } = Input;
 const { Option } = Select;
@@ -32,14 +23,10 @@ const UserContainer = () => {
     onSuccess: (data, variables) => {
       message.success(`${variables.action} completed successfully!`);
     },
-    onError: (error) => {
-      message.error(error.message || 'Bulk action failed');
-    },
   });
 
   const tableData = data?.users || [];
 
-  // Calculate comprehensive statistics
   const stats = {
     total: tableData.length,
     verified: tableData.filter((u) => u.isEmailVerified && u.isMobileVerified).length,
@@ -77,60 +64,11 @@ const UserContainer = () => {
     },
   };
 
-  // Bulk actions
-  const handleBulkVerification = () => {
-    Modal.confirm({
-      title: 'Bulk Verify Users',
-      content: 'Are you sure you want to verify all unverified users?',
-      onOk: () => {
-        bulkAction({
-          endpoint: '/users/bulk-verify',
-          action: 'verification',
-        });
-      },
-    });
-  };
-
-  const handleBulkNotification = () => {
-    Modal.confirm({
-      title: 'Send Bulk Notification',
-      content: 'This will send a notification to all active users. Continue?',
-      onOk: () => {
-        bulkAction({
-          endpoint: '/notifications/bulk-send',
-          action: 'notification',
-        });
-      },
-    });
-  };
-
-  const handleExportUsers = () => {
-    bulkAction({
-      endpoint: '/users/export',
-      action: 'export',
-    });
-  };
-
   const verificationFilters = [
     { text: 'Fully Verified', value: 'verified' },
     { text: 'Partially Verified', value: 'partial' },
     { text: 'Unverified', value: 'unverified' },
   ];
-
-  const bulkActionsMenu = (
-    <Menu>
-      <Menu.Item key="verify" icon={<CheckCircleOutlined />} onClick={handleBulkVerification}>
-        Bulk Verify Users
-      </Menu.Item>
-      <Menu.Item key="notify" icon={<BellOutlined />} onClick={handleBulkNotification}>
-        Send Notification
-      </Menu.Item>
-      <Menu.Divider />
-      <Menu.Item key="export" icon={<ExportOutlined />} onClick={handleExportUsers}>
-        Export All Users
-      </Menu.Item>
-    </Menu>
-  );
 
   return (
     <div className="space-y-4">
@@ -139,17 +77,9 @@ const UserContainer = () => {
         subtitle="Manage platform users, verifications, and user analytics"
         actions={
           <Space>
-            {/* <Dropdown overlay={bulkActionsMenu} trigger={['click']}>
-              <Button icon={<FilterOutlined />} loading={bulkLoading}>
-                Bulk Actions
-              </Button>
-            </Dropdown> */}
             <Button icon={<ReloadOutlined />} onClick={refetch} loading={loading}>
               Refresh
             </Button>
-            {/* <Button type="primary" icon={<UserAddOutlined />} onClick={() => navigate('/users/create')}>
-              Add User
-            </Button> */}
           </Space>
         }
       />
@@ -171,21 +101,13 @@ const UserContainer = () => {
             ))}
           </Select>
         </Col>
-        <Col xs={24} md={4}>
-          <Select placeholder="Membership Type" allowClear style={{ width: '100%' }} size="middle">
-            <Option value="premium">Premium</Option>
-            <Option value="basic">Basic</Option>
-            <Option value="wallet">Has Wallet</Option>
-          </Select>
-        </Col>
       </Row>
 
-      {/* Data Table */}
       <DataTable
         tableData={tableData}
         columns={columns}
         loading={loading}
-        scroll={{ x: 1800 }}
+        isScroll={false}
         rowKey="_id"
         pagination={{
           showSizeChanger: true,

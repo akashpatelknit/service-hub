@@ -132,9 +132,10 @@ const AddOnContainer = () => {
 
       <DataTable
         tableData={tableData}
+        isScroll={false}
         columns={columns}
         loading={loading}
-        scroll={{ x: 1600 }}
+        isActive={false}
         rowKey="_id"
         pagination={{
           showSizeChanger: true,

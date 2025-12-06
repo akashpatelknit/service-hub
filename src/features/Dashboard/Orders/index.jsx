@@ -23,15 +23,7 @@ const Orders = () => {
   return (
     <div>
       <HelmetSeo title="Orders" description="View and manage all customer orders" />
-      <PageHeader
-        title="Order Management"
-        subtitle="View and manage all customer orders"
-        actions={
-          <div className="space-x-2">
-            <Button icon={<FilterOutlined />}>Filter</Button>
-          </div>
-        }
-      />
+
       <OrderTable tableData={orders} loading={loading} dateRange={dateRange} setDateRange={setDateRange} />
     </div>
   );

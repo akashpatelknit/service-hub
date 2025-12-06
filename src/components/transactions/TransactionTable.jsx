@@ -219,24 +219,9 @@ const TransactionsTable = () => {
       width: 150,
       render: (purpose, record) => (
         <div>
-          <Tag color={record.isKYCTransaction ? 'blue' : 'default'}>{capitalize(purpose?.replace('_', ' '))}</Tag>
-          {record.isKYCTransaction && record.kycStatus && (
-            <div style={{ marginTop: 4 }}>
-              {record.kycStatus.isExpired ? (
-                <Text type="danger" style={{ fontSize: '11px' }}>
-                  Expired
-                </Text>
-              ) : record.kycStatus.isSubmitted ? (
-                <Text type="success" style={{ fontSize: '11px' }}>
-                  KYC Submitted
-                </Text>
-              ) : (
-                <Text type="warning" style={{ fontSize: '11px' }}>
-                  {record.kycStatus.remainingDays}d left
-                </Text>
-              )}
-            </div>
-          )}
+          <Tag color={record.isKYCTransaction ? 'blue' : 'default'}>
+            {capitalize(purpose?.replace('_', ' ')).toUpperCase()}
+          </Tag>
         </div>
       ),
     },

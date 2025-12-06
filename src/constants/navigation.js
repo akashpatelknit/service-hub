@@ -294,16 +294,16 @@ export const navigationItems = [
     children: [
       {
         key: 'active-coupons',
-        label: 'Active Coupons',
-        to: '/coupons/active',
+        label: 'Coupons',
+        to: '/coupons',
         icon: 'TagsOutlined',
       },
-      {
-        key: 'expired-coupons',
-        label: 'Expired Coupons',
-        to: '/coupons/expired',
-        icon: 'ClockCircleOutlined',
-      },
+      // {
+      //   key: 'expired-coupons',
+      //   label: 'Expired Coupons',
+      //   to: '/coupons/expired',
+      //   icon: 'ClockCircleOutlined',
+      // },
       // {
       //   key: 'create-coupon',
       //   label: 'Create Coupon',
