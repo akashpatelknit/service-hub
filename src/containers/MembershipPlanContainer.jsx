@@ -3,8 +3,8 @@ import MembershipPlanForm from '@/components/forms/MembershipPlanForm';
 import DataTable from '@/components/table/DataTable';
 import useMembershipPlanContainer from '@/hooks/membership/useMembershipPlanContainer';
 import { useDataFetch } from '@/hooks/useData';
-import { Button, Drawer } from 'antd';
-import { FilterOutlined } from '@ant-design/icons';
+import { Button, Drawer, Space } from 'antd';
+import { PlusOutlined, ReloadOutlined } from '@ant-design/icons';
 import { ENDPOINTS } from '@/apis/endpoints';
 
 const MembershipPlanContainer = () => {
@@ -22,16 +22,18 @@ const MembershipPlanContainer = () => {
         title="Membership Plans"
         subtitle="Create, edit, and manage membership plans for Users and Vendors"
         actions={
-          <div className="space-x-2">
-            <Button type="primary" onClick={toggleModal}>
-              {selectedPlan ? 'Edit Membership Plan' : 'Add Membership Plan'}
+          <Space>
+            <Button icon={<ReloadOutlined />} onClick={refetch} loading={isLoading}>
+              Refresh
             </Button>
-            <Button icon={<FilterOutlined />}>Filter Plans</Button>
-          </div>
+            <Button type="primary" onClick={toggleModal} icon={<PlusOutlined />}>
+              {selectedPlan ? 'Edit Plan' : 'Add Plan'}
+            </Button>
+          </Space>
         }
       />
 
-      <DataTable tableData={tableData} columns={columns} loading={isLoading} />
+      <DataTable tableData={tableData} columns={columns} loading={isLoading} isScroll={false} />
 
       <Drawer
         title={selectedPlan ? 'Edit Membership Plan' : 'Create New Membership Plan'}
@@ -45,6 +47,8 @@ const MembershipPlanContainer = () => {
       >
         <MembershipPlanForm
           membershipDetails={selectedPlan}
+          initialValues={selectedPlan}
+          mode={selectedPlan ? 'edit' : 'create'}
           onClose={() => {
             toggleModal();
             setSelectedPlan(null);

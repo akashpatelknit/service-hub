@@ -1,12 +1,12 @@
 import PageHeader from '@/components/common/PageHeader';
 import MembershipForm from '@/components/forms/MembershipForm';
-// import MembershipStats from '@/components/membership/MembershipStats';
 import DataTable from '@/components/table/DataTable';
 import useMembershipContainer from '@/hooks/membership/useMembershipContainer';
 import { useDataFetch } from '@/hooks/useData';
-import { Button, Drawer } from 'antd';
+import { Button, Drawer, Space } from 'antd';
 
-import { FilterOutlined } from '@ant-design/icons';
+import { ReloadOutlined } from '@ant-design/icons';
+
 import { ENDPOINTS } from '@/apis/endpoints';
 
 const MembershipContainer = ({ type }) => {
@@ -27,12 +27,14 @@ const MembershipContainer = ({ type }) => {
         title="Memberships"
         subtitle="Manage membership plans for Users and Vendors"
         actions={
-          <div className="space-x-2">
+          <Space>
+            <Button icon={<ReloadOutlined />} onClick={refetch} loading={isLoading}>
+              Refresh
+            </Button>
             <Button type="primary" onClick={toggleModal}>
               Add Membership
             </Button>
-            <Button icon={<FilterOutlined />}>Filter</Button>
-          </div>
+          </Space>
         }
       />
       {/* <MembershipStats /> */}

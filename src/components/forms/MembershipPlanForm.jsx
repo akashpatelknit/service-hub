@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Form,
   Input,
@@ -16,36 +16,44 @@ import {
   Alert,
   List,
   Select,
+  message,
 } from 'antd';
 import {
   SaveOutlined,
   ReloadOutlined,
   EyeOutlined,
   InfoCircleOutlined,
-  CalendarOutlined,
   DollarOutlined,
   GiftOutlined,
   PlusOutlined,
   DeleteOutlined,
   CheckCircleOutlined,
-  CloseCircleOutlined,
-  BarChartOutlined,
 } from '@ant-design/icons';
+import { useMutate } from '@/hooks/useMutate';
+import { ENDPOINTS } from '@/apis/endpoints';
 
 const { TextArea } = Input;
 const { Option } = Select;
 const { Title, Text } = Typography;
 
-const MembershipPlanForm = ({
-  initialValues = {},
-  onSubmit,
-  loading = false,
-  mode = 'create', // 'create' or 'edit'
-  onCancel,
-}) => {
+const MembershipPlanForm = ({ initialValues = {}, loading = false, mode = 'create', onSubmit }) => {
   const [form] = Form.useForm();
   const [benefits, setBenefits] = useState([]);
   const [newBenefit, setNewBenefit] = useState('');
+
+  const { mutateAsync: addPlan } = useMutate('POST', {
+    onSuccess: () => {
+      message.success('Plan created successfully');
+      onSubmit();
+    },
+  });
+
+  const { mutateAsync: updatePlan } = useMutate('PUT', {
+    onSuccess: () => {
+      message.success('Plan updated successfully');
+      onSubmit();
+    },
+  });
 
   useEffect(() => {
     if (mode === 'edit' && initialValues) {
@@ -66,7 +74,15 @@ const MembershipPlanForm = ({
         description: values.description?.trim(),
       };
 
-      await onSubmit(formattedValues);
+      if (mode === 'edit') {
+        formattedValues.id = initialValues.id;
+        await updatePlan({
+          endpoint: ENDPOINTS.MEMBERSHIP.UPDATE_PLAN(initialValues._id),
+          data: formattedValues,
+        });
+        return;
+      }
+      await addPlan({ endpoint: ENDPOINTS.MEMBERSHIP.CREATE_PLAN, data: formattedValues });
     } catch (error) {
       console.error('Form submission error:', error);
     }
@@ -134,18 +150,18 @@ const MembershipPlanForm = ({
   ];
 
   const commonBenefits = [
-    'Access to premium features',
-    'Priority customer support',
-    'Advanced analytics dashboard',
-    'Unlimited product listings',
-    'Enhanced seller tools',
-    'Monthly performance reports',
-    'Dedicated account manager',
-    'API access',
-    'White-label solutions',
-    'Custom integrations',
-    'Advanced security features',
-    'Multi-user support',
+    'Higher visibility in customer search results',
+    'Priority job allocation in nearby areas',
+    'Access to high-value service requests',
+    'Lower platform commission rates',
+    'Faster payout settlements',
+    'Dedicated relationship manager',
+    'Verified professional badge',
+    'Higher customer trust & profile priority',
+    'Early access to new service categories',
+    'Performance-based rewards & incentives',
+    'Reduced cancellation penalties',
+    'Exclusive training & certification programs',
   ];
 
   return (
@@ -480,7 +496,6 @@ const MembershipPlanForm = ({
             </Space>
 
             <Space>
-              {onCancel && <Button onClick={onCancel}>Cancel</Button>}
               <Button type="primary" htmlType="submit" loading={loading} icon={<SaveOutlined />}>
                 {mode === 'create' ? 'Create Plan' : 'Update Plan'}
               </Button>

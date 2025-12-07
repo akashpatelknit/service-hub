@@ -34,6 +34,7 @@ import {
   ArrowUpOutlined,
   LockOutlined,
   UnlockOutlined,
+  ExclamationCircleOutlined,
 } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { capitalize, debounce } from 'lodash';
@@ -166,7 +167,7 @@ const TransactionsTable = () => {
         const config = {
           credit: { color: 'green', icon: <ArrowDownOutlined />, label: 'Credit' },
           debit: { color: 'red', icon: <ArrowUpOutlined />, label: 'Debit' },
-          freeze: { color: 'orange', icon: <LockOutlined />, label: 'Freeze' },
+          liability: { color: 'orange', icon: <ExclamationCircleOutlined />, label: 'Liability' },
           unfreeze: { color: 'blue', icon: <UnlockOutlined />, label: 'Unfreeze' },
         };
         return (

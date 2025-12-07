@@ -185,6 +185,9 @@ export const ENDPOINTS = {
   MEMBERSHIP: {
     INDEX: '/memberships/all',
     PLANS: '/memberships/plans',
+    CREATE_PLAN: '/memberships/plans', // POST
+    UPDATE_PLAN: (id = ':id') => `/memberships/plans/${id}`, // PUT
+    DELETE_PLAN: (id = ':id') => `/memberships/plans/${id}`, // DELETE
   },
 
   ADDON: {

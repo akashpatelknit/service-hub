@@ -8,6 +8,7 @@ import { useState, useCallback, useMemo, useEffect } from 'react';
 
 import { FilterOutlined, SearchOutlined, ClearOutlined, ReloadOutlined } from '@ant-design/icons';
 import PageHeader from '@/components/common/PageHeader';
+import BookingDetailsModal from '@/components/bookings/BookingDetailsModal';
 
 const BookingContainer = ({ bookingType }) => {
   const [isVisible, setIsVisible] = useState(false);
@@ -36,7 +37,7 @@ const BookingContainer = ({ bookingType }) => {
     invalidateKey: bookingType,
   });
 
-  const { columns } = useBookingContainer(refetch);
+  const { columns, isOpen, toggleModal } = useBookingContainer(refetch);
   const allBookings = data?.bookings || [];
   const originalPagination = data?.pagination;
 
@@ -175,6 +176,8 @@ const BookingContainer = ({ bookingType }) => {
         pagination={originalPagination}
         onPaginationChange={handlePaginationChange}
       />
+
+      {isOpen && <BookingDetailsModal isOpen={isOpen} toggleModal={toggleModal} />}
     </div>
   );
 };

@@ -98,16 +98,7 @@ const useMembershipPlanContainer = () => {
       key: 'price',
       width: 120,
       sorter: (a, b) => a.price - b.price,
-      render: (_, record) => (
-        <div className="text-center">
-          <Tag color={getPriceColor(record.price)} className="text-lg font-semibold px-3 py-1">
-            {getPriceDisplay(record.price)}
-          </Tag>
-          {record.price > 0 && (
-            <div className="text-xs text-gray-500 mt-1">₹{(record.price / record.durationInDays).toFixed(1)}/day</div>
-          )}
-        </div>
-      ),
+      render: (_, record) => <div>{record.price === 0 ? 'Free' : `₹${record.price.toLocaleString('en-IN')}`}</div>,
     },
 
     // Duration
@@ -116,86 +107,43 @@ const useMembershipPlanContainer = () => {
       key: 'duration',
       width: 100,
       sorter: (a, b) => a.durationInDays - b.durationInDays,
-      render: (_, record) => (
-        <div className="text-center">
-          <div className="flex items-center justify-center gap-1">
-            <CalendarOutlined className="text-blue-500" />
-            <Text className="font-medium">{getDurationDisplay(record.durationInDays)}</Text>
-          </div>
-          <Text className="text-xs text-gray-500">{record.durationInDays} days</Text>
-        </div>
-      ),
+      render: (_, record) => <Text>{record.durationInDays} days</Text>,
     },
 
-    // Benefits
-    {
-      title: 'Benefits',
-      key: 'benefits',
-      width: 200,
-      render: (_, record) => (
-        <div>
-          {record.benefits && record.benefits.length > 0 ? (
-            <Tooltip
-              title={
-                <ul className="list-disc list-inside">
-                  {record.benefits.map((benefit, index) => (
-                    <li key={index}>{benefit}</li>
-                  ))}
-                </ul>
-              }
-            >
-              <div>
-                <Text className="text-sm">{formatBenefits(record.benefits)}</Text>
-                <div className="flex items-center gap-1 mt-1">
-                  <GiftOutlined className="text-green-500 text-xs" />
-                  <Text className="text-xs text-gray-500">
-                    {record.benefits.length} benefit{record.benefits.length > 1 ? 's' : ''}
-                  </Text>
-                </div>
-              </div>
-            </Tooltip>
-          ) : (
-            <Text className="text-gray-400 text-sm">No benefits listed</Text>
-          )}
-        </div>
-      ),
-    },
-
-    // Active Members (Mock count)
-    {
-      title: 'Active Members',
-      key: 'activeMembers',
-      width: 120,
-      render: (_, record) => (
-        <div className="text-center">
-          <div className="flex items-center justify-center gap-1">
-            <UserOutlined className="text-blue-500" />
-            <Text className="font-semibold">{Math.floor(Math.random() * 500)}</Text>
-          </div>
-          <Text className="text-xs text-gray-500">members</Text>
-        </div>
-      ),
-    },
+    // {
+    //   title: 'Active Members',
+    //   key: 'activeMembers',
+    //   width: 120,
+    //   render: (_, record) => (
+    //     <div className="text-center">
+    //       <div className="flex items-center justify-center gap-1">
+    //         <UserOutlined className="text-blue-500" />
+    //         <Text className="font-semibold">{Math.floor(Math.random() * 500)}</Text>
+    //       </div>
+    //       <Text className="text-xs text-gray-500">members</Text>
+    //     </div>
+    //   ),
+    // },
 
     // Revenue (Mock calculation)
-    {
-      title: 'Est. Revenue',
-      key: 'revenue',
-      width: 120,
-      render: (_, record) => {
-        const mockMembers = Math.floor(Math.random() * 500);
-        const revenue = record.price * mockMembers;
-        return (
-          <div className="text-center">
-            <div className="flex items-center justify-center gap-1">
-              <DollarOutlined className="text-green-500" />
-              <Text className="font-semibold text-green-600">₹{revenue.toLocaleString('en-IN')}</Text>
-            </div>
-            <Text className="text-xs text-gray-500">monthly</Text>
-          </div>
-        );
-      },
-    },
+    // {
+    //   title: 'Est. Revenue',
+    //   key: 'revenue',
+    //   width: 120,
+    //   render: (_, record) => {
+    //     const mockMembers = Math.floor(Math.random() * 500);
+    //     const revenue = record.price * mockMembers;
+    //     return (
+    //       <div className="text-center">
+    //         <div className="flex items-center justify-center gap-1">
+    //           <DollarOutlined className="text-green-500" />
+    //           <Text className="font-semibold text-green-600">₹{revenue.toLocaleString('en-IN')}</Text>
+    //         </div>
+    //         <Text className="text-xs text-gray-500">monthly</Text>
+    //       </div>
+    //     );
+    //   },
+    // },
 
     // Status
     {
@@ -208,32 +156,9 @@ const useMembershipPlanContainer = () => {
       ],
       onFilter: (value, record) => record.isActive === value,
       render: (_, record) => (
-        <div className="flex items-center justify-center gap-2">
+        <div className="flex items-center  gap-2">
           {getStatusIcon(record.isActive)}
           <Tag color={getStatusColor(record.isActive)}>{record.isActive ? 'Active' : 'Inactive'}</Tag>
-        </div>
-      ),
-    },
-
-    // Toggle Active Status
-    {
-      title: 'Active',
-      key: 'toggleActive',
-      width: 80,
-      render: (_, record) => (
-        <div className="flex justify-center">
-          <Switch
-            size="small"
-            checked={record.isActive}
-            onChange={(checked) => {
-              // Handle toggle active status
-              mutate({
-                endpoint: `/membership-plan/toggle-status/${record._id}`,
-                method: 'PATCH',
-                data: { isActive: checked },
-              });
-            }}
-          />
         </div>
       ),
     },
@@ -245,7 +170,7 @@ const useMembershipPlanContainer = () => {
       width: 120,
       sorter: (a, b) => new Date(a.createdAt) - new Date(b.createdAt),
       render: (_, record) => (
-        <div className="text-center">
+        <div>
           <Text className="text-sm">
             {new Date(record.createdAt).toLocaleDateString('en-IN', {
               day: '2-digit',
@@ -253,11 +178,6 @@ const useMembershipPlanContainer = () => {
               year: 'numeric',
             })}
           </Text>
-          <div className="text-xs text-gray-500">
-            {new Date(record.createdAt).toLocaleDateString('en-IN', {
-              weekday: 'short',
-            })}
-          </div>
         </div>
       ),
     },
@@ -299,44 +219,44 @@ const useMembershipPlanContainer = () => {
     },
 
     // More Actions
-    {
-      title: 'More',
-      key: 'moreActions',
-      width: 80,
-      fixed: 'right',
-      render: (_, record) => (
-        <Dropdown
-          overlay={
-            <Menu>
-              <Menu.Item key="duplicate" icon={<CopyOutlined />}>
-                Duplicate Plan
-              </Menu.Item>
-              <Menu.Item key="toggle-status" icon={record.isActive ? <CloseCircleOutlined /> : <CheckCircleOutlined />}>
-                {record.isActive ? 'Deactivate' : 'Activate'}
-              </Menu.Item>
-              <Menu.Divider />
-              <Menu.Item key="view-members" icon={<TeamOutlined />}>
-                View Members
-              </Menu.Item>
-              <Menu.Item key="analytics" icon={<BarChartOutlined />}>
-                Analytics
-              </Menu.Item>
-              <Menu.Item key="revenue-report" icon={<DollarOutlined />}>
-                Revenue Report
-              </Menu.Item>
-              <Menu.Divider />
-              <Menu.Item key="delete" danger disabled={record.isActive} icon={<CloseCircleOutlined />}>
-                Delete Plan
-              </Menu.Item>
-            </Menu>
-          }
-          trigger={['click']}
-          placement="bottomRight"
-        >
-          <Button size="small" type="text" icon={<MoreOutlined />} />
-        </Dropdown>
-      ),
-    },
+    // {
+    //   title: 'More',
+    //   key: 'moreActions',
+    //   width: 80,
+    //   fixed: 'right',
+    //   render: (_, record) => (
+    //     <Dropdown
+    //       overlay={
+    //         <Menu>
+    //           <Menu.Item key="duplicate" icon={<CopyOutlined />}>
+    //             Duplicate Plan
+    //           </Menu.Item>
+    //           <Menu.Item key="toggle-status" icon={record.isActive ? <CloseCircleOutlined /> : <CheckCircleOutlined />}>
+    //             {record.isActive ? 'Deactivate' : 'Activate'}
+    //           </Menu.Item>
+    //           <Menu.Divider />
+    //           <Menu.Item key="view-members" icon={<TeamOutlined />}>
+    //             View Members
+    //           </Menu.Item>
+    //           <Menu.Item key="analytics" icon={<BarChartOutlined />}>
+    //             Analytics
+    //           </Menu.Item>
+    //           <Menu.Item key="revenue-report" icon={<DollarOutlined />}>
+    //             Revenue Report
+    //           </Menu.Item>
+    //           <Menu.Divider />
+    //           <Menu.Item key="delete" danger disabled={record.isActive} icon={<CloseCircleOutlined />}>
+    //             Delete Plan
+    //           </Menu.Item>
+    //         </Menu>
+    //       }
+    //       trigger={['click']}
+    //       placement="bottomRight"
+    //     >
+    //       <Button size="small" type="text" icon={<MoreOutlined />} />
+    //     </Dropdown>
+    //   ),
+    // },
   ];
 
   return {

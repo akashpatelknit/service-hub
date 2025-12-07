@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Tag, Avatar, Button } from 'antd';
+import { Tag, Avatar, Button, Space } from 'antd';
 import {
   CalendarOutlined,
   UserOutlined,
@@ -11,6 +11,7 @@ import {
   PhoneOutlined,
   HistoryOutlined,
   WarningOutlined,
+  EyeOutlined,
 } from '@ant-design/icons';
 import useModalHandler from '@/hooks/useModal';
 import { useMutate } from '@/hooks/useMutate';
@@ -201,7 +202,7 @@ const useBookingContainer = (refetch) => {
       key: 'pricing',
       width: 120,
       render: (pricing) => (
-        <div className="font-semibold text-green-600 flex items-center gap-1">₹{pricing?.baseAmount?.toFixed(2)}</div>
+        <div className="font-semibold text-green-600 flex items-center gap-1">₹{pricing?.basePrice?.toFixed(2)}</div>
       ),
     },
     {
@@ -245,25 +246,33 @@ const useBookingContainer = (refetch) => {
       width: 110,
       fixed: 'right',
       render: (_, record) => (
-        // <Dropdown menu={{ items: getActionMenuItems(record) }} trigger={['click']} placement="bottomRight"></Dropdown>
-        <Button
-          icon={<MdCancel />}
-          className="text-red-600"
-          disabled={
-            record.status.current === 'cancelled' ||
-            record.status.current === 'cancelled_by_admin' ||
-            record.status.current === 'completed'
-          }
-          onClick={() => {
-            cancleBooking({
-              endpoint: ENDPOINTS.BOOKINGS.CANCEL_BOOKING(record.id),
-              data: {},
-            });
-            refetch();
-          }}
-        >
-          Cancel
-        </Button>
+        <Space>
+          <Button
+            icon={<EyeOutlined />}
+            size="small"
+            onClick={() => {
+              setSelectedBooking(record);
+              toggleModal();
+            }}
+          />
+          <Button
+            icon={<MdCancel />}
+            className="text-red-600"
+            size="small"
+            disabled={
+              record.status.current === 'cancelled' ||
+              record.status.current === 'cancelled_by_admin' ||
+              record.status.current === 'completed'
+            }
+            onClick={() => {
+              cancleBooking({
+                endpoint: ENDPOINTS.BOOKINGS.CANCEL_BOOKING(record.id),
+                data: {},
+              });
+              refetch();
+            }}
+          />
+        </Space>
       ),
     },
   ];
