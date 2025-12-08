@@ -201,8 +201,10 @@ const useBookingContainer = (refetch) => {
       dataIndex: 'pricing',
       key: 'pricing',
       width: 120,
-      render: (pricing) => (
-        <div className="font-semibold text-green-600 flex items-center gap-1">₹{pricing?.basePrice?.toFixed(2)}</div>
+      render: (_, record) => (
+        <div className="font-semibold text-green-600 flex items-center gap-1">
+          ₹{record?.pricing?.totalAmount?.toFixed(2)}
+        </div>
       ),
     },
     {

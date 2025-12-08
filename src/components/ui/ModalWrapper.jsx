@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 
-import { Button, Modal, Flex, Divider } from 'antd';
+import { Button, Modal, Divider } from 'antd';
 
 const ModalWrapper = ({ children, title, saveButtonText, onSave }) => {
   const [isModalVisible, setIsModalVisible] = useState(false);
@@ -18,7 +18,7 @@ const ModalWrapper = ({ children, title, saveButtonText, onSave }) => {
       </Button>
       <Modal
         title={<span className="px-5 font-medium">{title}</span>}
-        visible={isModalVisible}
+        open={isModalVisible}
         onOk={handleOk}
         onCancel={onCancel}
         width={400}
