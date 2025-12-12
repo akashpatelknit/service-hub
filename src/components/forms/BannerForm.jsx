@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import {
   Form,
   Input,
@@ -12,44 +12,25 @@ import {
   Button,
   Space,
   Divider,
-  Upload,
   Image,
-  Tag,
   Tooltip,
   Typography,
 } from 'antd';
-import {
-  SaveOutlined,
-  ReloadOutlined,
-  EyeOutlined,
-  UploadOutlined,
-  InfoCircleOutlined,
-  CalendarOutlined,
-  UserOutlined,
-  LinkOutlined,
-  BarChartOutlined,
-  GlobalOutlined,
-  HomeOutlined,
-  ShoppingOutlined,
-  TagOutlined,
-  BellOutlined,
-  TrophyOutlined,
-} from '@ant-design/icons';
+import { SaveOutlined, UploadOutlined, InfoCircleOutlined, CalendarOutlined, LinkOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
+
+import { bannerTypes, clickActionTypes } from './utils/banner';
+import { useMutate } from '@/hooks/useMutate';
+import { ENDPOINTS } from '@/apis/endpoints';
 
 const { TextArea } = Input;
 const { Option } = Select;
 const { RangePicker } = DatePicker;
-const { Title, Text } = Typography;
+const { Text } = Typography;
 
-const BannerForm = ({
-  initialValues = {},
-  onSubmit,
-  loading = false,
-  mode = 'create', // 'create' or 'edit'
-  onCancel,
-}) => {
+const BannerForm = ({ initialValues = {}, loading = false, mode = 'create', onCancel }) => {
   const [form] = Form.useForm();
+  const { mutate: crateBanner } = useMutate('POST');
 
   useEffect(() => {
     if (mode === 'edit' && initialValues) {
@@ -101,64 +82,13 @@ const BannerForm = ({
       delete formattedValues['clickAction.type'];
       delete formattedValues['clickAction.value'];
 
-      await onSubmit(formattedValues);
+      console.log('formattedValues', formattedValues);
+
+      await crateBanner({ endpoint: ENDPOINTS.BANNER.INDEX, body: formattedValues });
     } catch (error) {
       console.error('Form submission error:', error);
     }
   };
-
-  const handleReset = () => {
-    form.resetFields();
-  };
-
-  const handlePreview = () => {
-    const values = form.getFieldsValue();
-    console.log('Preview values:', values);
-    // Implement preview logic
-  };
-
-  const bannerTypes = [
-    { value: 'main_banner', label: 'Main Banner', icon: <HomeOutlined />, color: 'blue' },
-    { value: 'promotional', label: 'Promotional', icon: <TrophyOutlined />, color: 'red' },
-    { value: 'announcement', label: 'Announcement', icon: <BellOutlined />, color: 'orange' },
-    { value: 'category', label: 'Category', icon: <TagOutlined />, color: 'green' },
-  ];
-
-  const clickActionTypes = [
-    { value: 'none', label: 'No Action', icon: <EyeOutlined /> },
-    { value: 'external_link', label: 'External Link', icon: <GlobalOutlined /> },
-    { value: 'internal_navigation', label: 'Internal Navigation', icon: <LinkOutlined /> },
-    { value: 'product', label: 'Product Page', icon: <ShoppingOutlined /> },
-    { value: 'category', label: 'Category Page', icon: <TagOutlined /> },
-  ];
-
-  const userTypes = [
-    { value: 'all', label: 'All Users' },
-    { value: 'new_user', label: 'New Users' },
-    { value: 'premium', label: 'Premium Users' },
-    { value: 'regular', label: 'Regular Users' },
-  ];
-
-  const indianCities = [
-    'Mumbai',
-    'Delhi',
-    'Bangalore',
-    'Chennai',
-    'Kolkata',
-    'Hyderabad',
-    'Pune',
-    'Ahmedabad',
-    'Jaipur',
-    'Surat',
-    'Lucknow',
-    'Kanpur',
-    'Nagpur',
-    'Indore',
-    'Thane',
-    'Bhopal',
-    'Visakhapatnam',
-    'Pimpri-Chinchwad',
-  ];
 
   return (
     <Form
@@ -430,8 +360,7 @@ const BannerForm = ({
           </Card>
         </Col>
 
-        {/* Target Audience */}
-        <Col span={24}>
+        {/* <Col span={24}>
           <Card
             title={
               <Space>
@@ -485,68 +414,12 @@ const BannerForm = ({
               </Col>
             </Row>
           </Card>
-        </Col>
-
-        {/* Analytics Preview (Edit Mode Only) */}
-        {mode === 'edit' && initialValues?.analytics && (
-          <Col span={24}>
-            <Card
-              title={
-                <Space>
-                  <BarChartOutlined />
-                  Current Analytics
-                </Space>
-              }
-              size="small"
-            >
-              <Row gutter={[16, 0]}>
-                <Col xs={8} md={6}>
-                  <div className="text-center">
-                    <div className="text-2xl font-bold text-blue-600">{initialValues.analytics.views || 0}</div>
-                    <div className="text-sm text-gray-500">Views</div>
-                  </div>
-                </Col>
-                <Col xs={8} md={6}>
-                  <div className="text-center">
-                    <div className="text-2xl font-bold text-green-600">{initialValues.analytics.impressions || 0}</div>
-                    <div className="text-sm text-gray-500">Impressions</div>
-                  </div>
-                </Col>
-                <Col xs={8} md={6}>
-                  <div className="text-center">
-                    <div className="text-2xl font-bold text-orange-600">{initialValues.analytics.clicks || 0}</div>
-                    <div className="text-sm text-gray-500">Clicks</div>
-                  </div>
-                </Col>
-                <Col xs={24} md={6}>
-                  <div className="text-center">
-                    <div className="text-2xl font-bold text-purple-600">
-                      {initialValues.analytics.impressions > 0
-                        ? ((initialValues.analytics.clicks / initialValues.analytics.impressions) * 100).toFixed(2)
-                        : 0}
-                      %
-                    </div>
-                    <div className="text-sm text-gray-500">CTR</div>
-                  </div>
-                </Col>
-              </Row>
-            </Card>
-          </Col>
-        )}
+        </Col> */}
 
         {/* Form Actions */}
         <Col span={24}>
           <Divider />
-          <div className="flex justify-between">
-            <Space>
-              <Button icon={<EyeOutlined />} onClick={handlePreview}>
-                Preview
-              </Button>
-              <Button icon={<ReloadOutlined />} onClick={handleReset}>
-                Reset
-              </Button>
-            </Space>
-
+          <div className="flex justify-end">
             <Space>
               {onCancel && <Button onClick={onCancel}>Cancel</Button>}
               <Button type="primary" htmlType="submit" loading={loading} icon={<SaveOutlined />}>

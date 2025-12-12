@@ -118,12 +118,7 @@ const useBannerContainer = () => {
             />
           </div>
           <div className="flex-1 min-w-0">
-            <Text
-              className="text-[#1976D2] font-medium cursor-pointer hover:underline block truncate"
-              onClick={() => navigate(`/banners/${record._id}`)}
-            >
-              {record.title}
-            </Text>
+            <Text className="text-[#1976D2] font-medium  block truncate">{record.title}</Text>
             {record.subtitle && <Text className="text-sm text-gray-600 block truncate">{record.subtitle}</Text>}
             <div className="flex items-center gap-2 mt-1">
               <Text className="text-xs text-gray-500">Pos: {record.position}</Text>
@@ -243,7 +238,6 @@ const useBannerContainer = () => {
       width: 80,
       render: (_, record) => (
         <div className="text-center">
-          <EyeOutlined className="text-blue-500 mb-1" />
           <Text className="text-sm block font-semibold">{record.analytics?.views || 0}</Text>
         </div>
       ),
@@ -256,7 +250,6 @@ const useBannerContainer = () => {
       width: 90,
       render: (_, record) => (
         <div className="text-center">
-          <BarChartOutlined className="text-green-500 mb-1" />
           <Text className="text-sm block font-semibold">{record.analytics?.impressions || 0}</Text>
         </div>
       ),
@@ -269,7 +262,6 @@ const useBannerContainer = () => {
       width: 80,
       render: (_, record) => (
         <div className="text-center">
-          <LinkOutlined className="text-orange-500 mb-1" />
           <Text className="text-sm block font-semibold">{record.analytics?.clicks || 0}</Text>
         </div>
       ),
@@ -286,7 +278,6 @@ const useBannerContainer = () => {
 
         return (
           <div className="text-center">
-            <TrophyOutlined className="text-yellow-500 mb-1" />
             <Text className={`text-sm block font-semibold ${ctrColor}`}>{ctr}%</Text>
           </div>
         );
@@ -300,14 +291,14 @@ const useBannerContainer = () => {
       width: 140,
       render: (_, record) => (
         <Space size="small">
-          <Tooltip title="View Details">
+          {/* <Tooltip title="View Details">
             <Button
               icon={<EyeOutlined />}
               size="small"
               type="text"
               onClick={() => navigate(`/banners/${record._id}`)}
             />
-          </Tooltip>
+          </Tooltip> */}
           <Tooltip title="Edit Banner">
             <Button
               icon={<EditOutlined />}
@@ -319,14 +310,14 @@ const useBannerContainer = () => {
               }}
             />
           </Tooltip>
-          <Tooltip title="Analytics">
+          {/* <Tooltip title="Analytics">
             <Button
               icon={<BarChartOutlined />}
               size="small"
               type="text"
               onClick={() => navigate(`/banners/${record._id}/analytics`)}
             />
-          </Tooltip>
+          </Tooltip> */}
           <DeleteWithConfirmation
             title="banner"
             onConfirm={() => mutate({ endpoint: `/banner/delete/${record._id}` })}
@@ -337,55 +328,55 @@ const useBannerContainer = () => {
     },
 
     // More Actions
-    {
-      title: 'More',
-      key: 'moreActions',
-      width: 80,
-      fixed: 'right',
-      render: (_, record) => (
-        <Dropdown
-          overlay={
-            <Menu>
-              <Menu.Item key="duplicate" icon={<CopyOutlined />} onClick={() => handleDuplicate(record)}>
-                Duplicate
-              </Menu.Item>
-              <Menu.Item
-                key="toggle-status"
-                icon={record.isActive ? <PauseCircleOutlined /> : <PlayCircleOutlined />}
-                onClick={() => handleToggleStatus(record)}
-              >
-                {record.isActive ? 'Deactivate' : 'Activate'}
-              </Menu.Item>
-              <Menu.Item key="schedule" icon={<CalendarOutlined />} onClick={() => handleSchedule(record)}>
-                Edit Schedule
-              </Menu.Item>
-              <Menu.Divider />
-              <Menu.Item key="preview" icon={<EyeOutlined />} onClick={() => handlePreview(record)}>
-                Preview
-              </Menu.Item>
-              <Menu.Item
-                key="analytics"
-                icon={<BarChartOutlined />}
-                onClick={() => navigate(`/banners/${record._id}/analytics`)}
-              >
-                Detailed Analytics
-              </Menu.Item>
-              <Menu.Item key="test-click" icon={<LinkOutlined />} onClick={() => handleTestClick(record)}>
-                Test Click Action
-              </Menu.Item>
-              <Menu.Divider />
-              <Menu.Item key="export" icon={<SendOutlined />} onClick={() => handleExport(record)}>
-                Export Data
-              </Menu.Item>
-            </Menu>
-          }
-          trigger={['click']}
-          placement="bottomRight"
-        >
-          <Button size="small" type="text" icon={<MoreOutlined />} />
-        </Dropdown>
-      ),
-    },
+    // {
+    //   title: 'More',
+    //   key: 'moreActions',
+    //   width: 80,
+    //   fixed: 'right',
+    //   render: (_, record) => (
+    //     <Dropdown
+    //       overlay={
+    //         <Menu>
+    //           <Menu.Item key="duplicate" icon={<CopyOutlined />} onClick={() => handleDuplicate(record)}>
+    //             Duplicate
+    //           </Menu.Item>
+    //           <Menu.Item
+    //             key="toggle-status"
+    //             icon={record.isActive ? <PauseCircleOutlined /> : <PlayCircleOutlined />}
+    //             onClick={() => handleToggleStatus(record)}
+    //           >
+    //             {record.isActive ? 'Deactivate' : 'Activate'}
+    //           </Menu.Item>
+    //           <Menu.Item key="schedule" icon={<CalendarOutlined />} onClick={() => handleSchedule(record)}>
+    //             Edit Schedule
+    //           </Menu.Item>
+    //           <Menu.Divider />
+    //           <Menu.Item key="preview" icon={<EyeOutlined />} onClick={() => handlePreview(record)}>
+    //             Preview
+    //           </Menu.Item>
+    //           <Menu.Item
+    //             key="analytics"
+    //             icon={<BarChartOutlined />}
+    //             onClick={() => navigate(`/banners/${record._id}/analytics`)}
+    //           >
+    //             Detailed Analytics
+    //           </Menu.Item>
+    //           <Menu.Item key="test-click" icon={<LinkOutlined />} onClick={() => handleTestClick(record)}>
+    //             Test Click Action
+    //           </Menu.Item>
+    //           <Menu.Divider />
+    //           <Menu.Item key="export" icon={<SendOutlined />} onClick={() => handleExport(record)}>
+    //             Export Data
+    //           </Menu.Item>
+    //         </Menu>
+    //       }
+    //       trigger={['click']}
+    //       placement="bottomRight"
+    //     >
+    //       <Button size="small" type="text" icon={<MoreOutlined />} />
+    //     </Dropdown>
+    //   ),
+    // },
   ];
 
   // Action Handlers

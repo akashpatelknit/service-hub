@@ -29,7 +29,7 @@ const BookingContainer = ({ bookingType }) => {
   }, [bookingType]);
 
   // Include pagination parameters in the API call
-  const { data, loading, refetch } = useDataFetch(ENDPOINTS.BOOKINGS.INDEX, {
+  const { data, isLoading, refetch } = useDataFetch(ENDPOINTS.BOOKINGS.INDEX, {
     params: {
       ...filters,
       page: currentPage,
@@ -119,7 +119,7 @@ const BookingContainer = ({ bookingType }) => {
         subtitle="Manage service bookings, pricing, and availability"
         actions={
           <Space>
-            <Button icon={<ReloadOutlined />} onClick={refetch} loading={loading}>
+            <Button icon={<ReloadOutlined />} onClick={refetch} isLoading={isLoading}>
               Refresh
             </Button>
           </Space>
@@ -173,7 +173,7 @@ const BookingContainer = ({ bookingType }) => {
       <DataTable
         columns={columns}
         tableData={paginatedData}
-        loading={loading}
+        loading={isLoading}
         pagination={originalPagination}
         onPaginationChange={handlePaginationChange}
       />

@@ -5,7 +5,7 @@ import DataTable from '@/components/table/DataTable';
 import useBannerContainer from '@/hooks/banner/useBannerContainer';
 import { useDataFetch } from '@/hooks/useData';
 import { Button, Drawer, Space } from 'antd';
-import { FilterOutlined } from '@ant-design/icons';
+import { FilterOutlined, PlusOutlined, SyncOutlined } from '@ant-design/icons';
 import HelmetSeo from '@/components/HelmetSeo';
 
 const BannerContainer = () => {
@@ -24,17 +24,17 @@ const BannerContainer = () => {
         subtitle="Create, edit, and organize banners for your platform"
         actions={
           <Space>
-            <Button type="primary" onClick={toggleModal}>
-              Add Banner
+            <Button icon={<SyncOutlined />} onClick={refetch}>
+              Refresh
             </Button>
-            <Button icon={<FilterOutlined />} onClick={() => console.log('Filter clicked')}>
-              Filter
+            <Button type="primary" onClick={toggleModal} icon={<PlusOutlined />}>
+              Add Banner
             </Button>
           </Space>
         }
       />
 
-      <DataTable tableData={tableData} columns={columns} loading={isLoading} />
+      <DataTable tableData={tableData} columns={columns} loading={isLoading} isScroll={false} />
 
       <Drawer
         title={selectedBanner ? 'Edit Banner' : 'Create New Banner'}

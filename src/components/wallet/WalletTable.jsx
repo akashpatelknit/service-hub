@@ -237,7 +237,7 @@ const WalletTable = ({ loading = false, walletType = 'all', title = 'Wallet Mana
               onClick={() => console.log('Toggle freeze:', record._id)}
             />
           </Tooltip> */}
-          <Dropdown
+          {/* <Dropdown
             menu={{
               items: [
                 {
@@ -264,7 +264,7 @@ const WalletTable = ({ loading = false, walletType = 'all', title = 'Wallet Mana
             placement="bottomRight"
           >
             <Button size="small" type="text" icon={<MoreOutlined />} />
-          </Dropdown>
+          </Dropdown> */}
         </Space>
       ),
     },

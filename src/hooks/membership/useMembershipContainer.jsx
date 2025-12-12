@@ -90,14 +90,13 @@ const useMembershipContainer = () => {
       render: (_, record) => (
         <div className="flex items-center gap-3">
           <Text
-            className="text-[#1976D2] font-medium cursor-pointer hover:underline block truncate"
-            onClick={() => navigate(`/memberships/${record._id}`)}
+            className=" font-medium block truncate"
           >
             {record.memberId?.name || record.memberId?.businessName || 'N/A'}
           </Text>
-          <Tag color={record.memberType === 'Vendor' ? 'blue' : 'green'} size="small">
+          {/* <Tag color={record.memberType === 'Vendor' ? 'blue' : 'green'} size="small">
             {record.memberType === 'Vendor' ? 'V' : 'U'}
-          </Tag>
+          </Tag> */}
         </div>
       ),
     },
@@ -109,7 +108,7 @@ const useMembershipContainer = () => {
       width: 180,
       render: (_, record) => (
         <div>
-          <Text className="font-medium block">{record.planId?.name || 'N/A'}</Text>
+          <Text className="block">{record.planId?.name || 'N/A'}</Text>
           <Text className="text-xs text-gray-500">{record.planId?.description}</Text>
         </div>
       ),
@@ -180,7 +179,7 @@ const useMembershipContainer = () => {
       title: 'Membership Usage',
       key: 'usage',
       width: 150,
-      render: (_, record) => `₹ ${record.membershipUsage || 0}`,
+      render: (_, record) => `₹ ${record.membershipUsage.toFixed(2) || 0}`,
     },
 
     // Status

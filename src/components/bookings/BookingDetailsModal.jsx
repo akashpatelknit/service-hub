@@ -64,9 +64,9 @@ const BookingDetailsModal = ({ isOpen, toggleModal, bookingData }) => {
                 <Tag color={getStatusColor(bookingData?.status?.current)} className="border-0">
                   {bookingData?.status?.current?.replace('_', ' ')?.toUpperCase()}
                 </Tag>
-                <Tag color={bookingData?.status?.isPaid ? 'success' : 'warning'} className="border-0">
+                {/* <Tag color={bookingData?.status?.isPaid ? 'success' : 'warning'} className="border-0">
                   {bookingData?.status?.paymentStatus?.toUpperCase()}
-                </Tag>
+                </Tag> */}
               </div>
             </div>
             <div className="text-right">

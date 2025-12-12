@@ -42,6 +42,8 @@ import { useTransactions } from '@/hooks/queries/useTransactionQueries';
 import TransactionStats from '@/components/stats/TransactionStats';
 import DataTable from '@/components/table/DataTable';
 import PageHeader from '@/components/common/PageHeader';
+import useModalHandler from '@/hooks/useModal';
+import BookingDetailsModal from '@/components/transactions/BookingDetails';
 
 const { RangePicker } = DatePicker;
 const { Text, Title } = Typography;
@@ -59,6 +61,7 @@ const TransactionsTable = () => {
   const [selectedRowKeys, setSelectedRowKeys] = useState([]);
   const [transactionDetailVisible, setTransactionDetailVisible] = useState(false);
   const [selectedTransaction, setSelectedTransaction] = useState(null);
+  const [isOpen, toggleModal] = useModalHandler();
 
   const { data, isLoading, refetch } = useTransactions(filters);
   const transactions = data?.transactions || [];
@@ -135,6 +138,23 @@ const TransactionsTable = () => {
       render: (referenceId) => (
         <Text copyable={{ text: referenceId }} style={{ fontSize: '12px', fontFamily: 'monospace' }}>
           {referenceId?.substring(0, 16)}...
+        </Text>
+      ),
+    },
+    {
+      title: 'Booking ID',
+      dataIndex: 'relatedEntity',
+      key: 'relatedEntity',
+      width: 130,
+      fixed: 'left',
+      render: (relatedEntity) => (
+        <Text
+          copyable={{ text: relatedEntity?.entityId?.bookingId }}
+          style={{ fontSize: '12px', fontFamily: 'monospace' }}
+        >
+          {relatedEntity?.entityType === 'Order'
+            ? relatedEntity?.entityId?.orderIdSeq
+            : relatedEntity?.entityId?.bookingId}
         </Text>
       ),
     },
@@ -217,7 +237,7 @@ const TransactionsTable = () => {
       title: 'Purpose',
       dataIndex: 'transactionFor',
       key: 'transactionFor',
-      width: 150,
+      width: 170,
       render: (purpose, record) => (
         <div>
           <Tag color={record.isKYCTransaction ? 'blue' : 'default'}>
@@ -495,7 +515,7 @@ const TransactionsTable = () => {
               {Object.keys(filters).length > 4 && <Badge count={Object.keys(filters).length - 4} size="small" />}
             </Button>
 
-            <Dropdown
+            {/* <Dropdown
               menu={{
                 items: [
                   { key: 'csv', label: 'Export as CSV', icon: <DownloadOutlined /> },
@@ -508,9 +528,9 @@ const TransactionsTable = () => {
               <Button icon={<ExportOutlined />}>
                 Export {selectedRowKeys.length > 0 && `(${selectedRowKeys.length})`}
               </Button>
-            </Dropdown>
+            </Dropdown> */}
 
-            <Button icon={<ReloadOutlined />} onClick={refetch} />
+            {/* <Button icon={<ReloadOutlined />} onClick={refetch} /> */}
           </Space>
         }
         styles={{ body: { padding: 0 } }}
@@ -527,24 +547,15 @@ const TransactionsTable = () => {
 
       <AdvancedFiltersDrawer />
 
-      {/* Transaction Detail Modal */}
       <Modal
-        title="Transaction Details"
+        title="Booking Details"
         open={transactionDetailVisible}
         onCancel={() => setTransactionDetailVisible(false)}
         footer={null}
-        width={500}
+        width={800}
         styles={{ header: { paddingLeft: 16 } }}
       >
-        {selectedTransaction && (
-          <div className="p-4">
-            {/* Transaction detail content would go here */}
-            <p>Transaction ID: {selectedTransaction.references?.referenceId}</p>
-            <p>Amount: {selectedTransaction.formattedAmount}</p>
-            <p>Status: {selectedTransaction.status}</p>
-            {/* Add more transaction details */}
-          </div>
-        )}
+        <BookingDetailsModal data={selectedTransaction} />
       </Modal>
     </div>
   );

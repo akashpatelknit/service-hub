@@ -376,7 +376,9 @@ const VendorList = () => {
                     View Full Profile
                   </Menu.Item>
                   {/* <Menu.Item key="services">Manage Services</Menu.Item> */}
-                  <Menu.Item key="kyc">KYC Details</Menu.Item>
+                  <Menu.Item key="kyc" onClick={() => navigate(`/kyc/${record?.kyc}`)}>
+                    KYC Details
+                  </Menu.Item>
                   <Menu.Item
                     key="wallet"
                     disabled={!record?.wallet?._id}

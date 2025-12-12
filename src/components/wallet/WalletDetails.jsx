@@ -22,6 +22,7 @@ import {
   Timeline,
   Badge,
   Spin,
+  message,
 } from 'antd';
 import {
   UserOutlined,
@@ -42,6 +43,7 @@ import { useParams } from 'react-router-dom';
 import { useDataFetch } from '@/hooks/useData';
 import { ENDPOINTS } from '@/apis/endpoints';
 import BackButton from '@/components/common/BackButton';
+import toast from 'react-hot-toast';
 
 const { Title, Text } = Typography;
 const { TabPane } = Tabs;
@@ -163,20 +165,55 @@ const WalletDetails = ({ walletId = '1' }) => {
   };
 
   const handleFreezeWallet = () => {
+    let freezeAmount = '';
+
     Modal.confirm({
-      title: 'Freeze Wallet',
-      content: 'Are you sure you want to freeze this wallet? This will suspend all transactions.',
-      okText: 'Freeze',
+      title: 'Freeze Wallet Amount',
+      content: (
+        <div className="py-4">
+          <p className="mb-4 text-gray-600">
+            Enter the amount you want to freeze. This will suspend transactions up to this amount.
+          </p>
+          <Form.Item label="" required className="mb-0">
+            <Input
+              type="number"
+              prefix="₹"
+              placeholder="Enter amount to freeze"
+              min={0}
+              onChange={(e) => {
+                freezeAmount = e.target.value;
+              }}
+              onPressEnter={(e) => {
+                e.preventDefault();
+              }}
+              autoFocus
+            />
+          </Form.Item>
+        </div>
+      ),
+      okText: 'Freeze Wallet',
       okType: 'danger',
+      cancelText: 'Cancel',
       onOk: () => {
+        if (!freezeAmount || parseFloat(freezeAmount) <= 0) {
+          message.error('Please enter a valid amount to freeze.');
+          return Promise.reject();
+        }
+
         console.log('Freeze wallet:', walletId);
+        console.log('Freeze amount:', parseFloat(freezeAmount));
+
+        // Your API call here
+        // return api.freezeWallet(walletId, parseFloat(freezeAmount));
+
+        return Promise.resolve();
       },
       styles: {
         header: { padding: 16 },
         body: { padding: 16 },
       },
-
       centered: true,
+      width: 480,
     });
   };
 
@@ -215,12 +252,12 @@ const WalletDetails = ({ walletId = '1' }) => {
             </div>
           </div>
           <Space>
-            <Button icon={<EditOutlined />} onClick={() => setEditLimitsVisible(true)}>
+            {/* <Button icon={<EditOutlined />} onClick={() => setEditLimitsVisible(true)}>
               Edit Limits
             </Button>
             <Button icon={<DollarOutlined />} onClick={() => setAdjustBalanceVisible(true)}>
               Adjust Balance
-            </Button>
+            </Button> */}
             <Button danger icon={<LockOutlined />} onClick={handleFreezeWallet}>
               Freeze Wallet
             </Button>
@@ -255,8 +292,8 @@ const WalletDetails = ({ walletId = '1' }) => {
         <Col xs={24} sm={12} md={6}>
           <Card>
             <Statistic
-              title="Frozen Amount"
-              value={walletData.frozenBalance}
+              title="Pending Amount"
+              value={walletData.pendingBalance}
               prefix="₹"
               precision={2}
               valueStyle={{ color: '#fa8c16', fontSize: '24px' }}
@@ -266,10 +303,11 @@ const WalletDetails = ({ walletId = '1' }) => {
         <Col xs={24} sm={12} md={6}>
           <Card>
             <Statistic
-              title="Recent Transactions"
-              value={walletData.recentTransactions?.length || 0}
-              valueStyle={{ fontSize: '24px' }}
-              suffix={<TransactionOutlined />}
+              title="Frozen Amount"
+              value={walletData.frozenBalance}
+              prefix="₹"
+              precision={2}
+              valueStyle={{ color: '#fa8c16', fontSize: '24px' }}
             />
           </Card>
         </Col>
