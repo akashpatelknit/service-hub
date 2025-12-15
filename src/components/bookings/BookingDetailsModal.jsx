@@ -118,10 +118,6 @@ const BookingDetailsModal = ({ isOpen, toggleModal, bookingData }) => {
                     <PhoneOutlined className="text-[10px]" />
                     {bookingData?.customer?.phone}
                   </div>
-                  <div className="text-xs text-gray-500 flex items-center gap-1 truncate">
-                    <MailOutlined className="text-[10px]" />
-                    {bookingData?.customer?.email}
-                  </div>
                 </div>
               </div>
             </div>

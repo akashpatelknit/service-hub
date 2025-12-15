@@ -28,35 +28,37 @@ import {
   UserOutlined,
   ShopOutlined,
   CrownOutlined,
-  DollarOutlined,
   ArrowUpOutlined,
   ArrowDownOutlined,
   LockOutlined,
-  UnlockOutlined,
-  EditOutlined,
   ExclamationCircleOutlined,
   CheckCircleOutlined,
   StopOutlined,
-  TransactionOutlined,
+  UnlockOutlined,
 } from '@ant-design/icons';
 import { useParams } from 'react-router-dom';
 import { useDataFetch } from '@/hooks/useData';
 import { ENDPOINTS } from '@/apis/endpoints';
 import BackButton from '@/components/common/BackButton';
-import toast from 'react-hot-toast';
+import { useMutate } from '@/hooks/useMutate';
 
 const { Title, Text } = Typography;
 const { TabPane } = Tabs;
 
 const WalletDetails = ({ walletId = '1' }) => {
   const params = useParams();
-  const [loading, setLoading] = useState(false);
   const [editLimitsVisible, setEditLimitsVisible] = useState(false);
   const [adjustBalanceVisible, setAdjustBalanceVisible] = useState(false);
   const [form] = Form.useForm();
 
-  const { data: walletData, isLoading } = useDataFetch(ENDPOINTS.WALLETS.WALLET_BY_ID(params.id));
-  console.log('walletdata', walletData);
+  const { data: walletData, isLoading, refetch } = useDataFetch(ENDPOINTS.WALLETS.WALLET_BY_ID(params.id));
+
+  const { mutateAsync } = useMutate('POST', {
+    onSuccess: () => {
+      refetch();
+      message.success('Wallet frozen successfully!');
+    },
+  });
 
   // User type configurations
   const userTypeConfig = {
@@ -194,17 +196,78 @@ const WalletDetails = ({ walletId = '1' }) => {
       okText: 'Freeze Wallet',
       okType: 'danger',
       cancelText: 'Cancel',
-      onOk: () => {
+      onOk: async () => {
         if (!freezeAmount || parseFloat(freezeAmount) <= 0) {
           message.error('Please enter a valid amount to freeze.');
           return Promise.reject();
         }
 
-        console.log('Freeze wallet:', walletId);
-        console.log('Freeze amount:', parseFloat(freezeAmount));
+        await mutateAsync({
+          endpoint: ENDPOINTS.WALLETS.FREEZE_AMOUNT(walletId),
+          data: {
+            userId: walletData.userId._id,
+            userType: walletData.userType,
+            amount: parseFloat(freezeAmount),
+            reason: 'Freeze amount',
+          },
+        });
 
-        // Your API call here
-        // return api.freezeWallet(walletId, parseFloat(freezeAmount));
+        return Promise.resolve();
+      },
+      styles: {
+        header: { padding: 16 },
+        body: { padding: 16 },
+      },
+      centered: true,
+      width: 480,
+    });
+  };
+
+  const handleReleaseWalletAmount = () => {
+    let releaseAmount = '';
+
+    Modal.confirm({
+      title: 'Release Frozen Amount',
+      content: (
+        <div className="py-4">
+          <p className="mb-4 text-gray-600">
+            Enter the amount you want to release from the frozen balance back to the wallet.
+          </p>
+          <Form.Item label="" required className="mb-0">
+            <Input
+              type="number"
+              prefix="₹"
+              placeholder="Enter amount to release"
+              min={0}
+              onChange={(e) => {
+                releaseAmount = e.target.value;
+              }}
+              onPressEnter={(e) => {
+                e.preventDefault();
+              }}
+              autoFocus
+            />
+          </Form.Item>
+        </div>
+      ),
+      okText: 'Release Amount',
+      okType: 'primary',
+      cancelText: 'Cancel',
+      onOk: async () => {
+        if (!releaseAmount || parseFloat(releaseAmount) <= 0) {
+          message.error('Please enter a valid amount to release.');
+          return Promise.reject();
+        }
+
+        await mutateAsync({
+          endpoint: ENDPOINTS.WALLETS.RELEASE_AMOUNT(walletId),
+          data: {
+            userId: walletData.userId._id,
+            userType: walletData.userType,
+            amount: parseFloat(releaseAmount),
+            reason: 'Release frozen amount',
+          },
+        });
 
         return Promise.resolve();
       },
@@ -260,6 +323,9 @@ const WalletDetails = ({ walletId = '1' }) => {
             </Button> */}
             <Button danger icon={<LockOutlined />} onClick={handleFreezeWallet}>
               Freeze Wallet
+            </Button>
+            <Button danger icon={<UnlockOutlined />} onClick={handleReleaseWalletAmount}>
+              Release Frozen Amount
             </Button>
           </Space>
         </div>

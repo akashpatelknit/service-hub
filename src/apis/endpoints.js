@@ -81,6 +81,8 @@ export const ENDPOINTS = {
     DEDUCT_MONEY: (id) => `/wallets/${id}/deduct-money`,
     ALL_WALLETS: '/wallets/all',
     WALLET_STATS: '/wallets/stats',
+    FREEZE_AMOUNT: (id) => `/wallets/freeze-amount`,
+    RELEASE_AMOUNT: (id) => `/wallets/release-amount`,
   },
 
   BANK_ACCOUNTS: {
@@ -232,5 +234,6 @@ export const ENDPOINTS = {
 
   RATING: {
     RATINGS: (id) => `/rating/${id}`,
+    VENDOR_RATINGS: (vendorId) => `/rating/vendor/${vendorId}`,
   },
 };

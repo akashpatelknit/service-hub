@@ -49,6 +49,44 @@ import { useMutate } from '@/hooks/useMutate';
 
 const { Title, Text } = Typography;
 const { TabPane } = Tabs;
+import { Rate } from 'antd';
+
+const RatingCard = ({ rating }) => {
+  return (
+    <div className="bg-white border border-gray-200 rounded-xl p-4 mb-4 shadow-sm">
+      {/* Header */}
+      <div className="flex items-start justify-between">
+        <div>
+          <h4 className="font-semibold text-gray-900">{rating.user?.name || 'Anonymous'}</h4>
+          <div className="flex items-center gap-2 mt-1">
+            <Rate allowHalf disabled value={rating.rating} />
+            <span className="text-sm text-gray-600">{rating.rating}</span>
+
+            {rating.verifiedPurchase && (
+              <Tag color="green" className="ml-2">
+                Verified
+              </Tag>
+            )}
+          </div>
+        </div>
+
+        <span className="text-xs text-gray-500">{rating.createdAt}</span>
+      </div>
+
+      {/* Comment */}
+      {rating.comment && <p className="text-gray-700 mt-3 leading-relaxed">{rating.comment}</p>}
+
+      {/* Images */}
+      {rating.images?.length > 0 && (
+        <div className="flex gap-2 mt-3">
+          {rating.images.map((img, idx) => (
+            <img key={idx} src={img} alt="review" className="w-16 h-16 rounded-lg object-cover border" />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
 
 const VendorProfile = () => {
   const params = useParams();
@@ -61,6 +99,7 @@ const VendorProfile = () => {
   const { data: vendorTransactions, isLoading: transactionLoading } = useVendorTransactions(params.id);
   const { data: services } = useDataFetch(ENDPOINTS.VENDOR_SERVICES.SERVICES_BY_VENDOR(params.id));
   const { data: bookings } = useDataFetch(ENDPOINTS.BOOKINGS.VENDOR_BY_ID(params.id));
+  const { data: ratings } = useDataFetch(ENDPOINTS.RATING.VENDOR_RATINGS(params.id));
 
   const { mutateAsync: vendorManagement } = useMutate('POST', {
     onSuccess: () => {
@@ -511,6 +550,14 @@ const VendorProfile = () => {
                 </Card>
               </Col>
             </Row>
+          </TabPane>
+
+          <TabPane tab={`Ratings (${ratings?.length})`} key="ratings">
+            <div className="grid grid-cols-4 gap-4 mt-4">
+              {ratings?.map((rating) => (
+                <RatingCard key={rating._id} rating={rating} />
+              ))}
+            </div>
           </TabPane>
         </Tabs>
       </Card>

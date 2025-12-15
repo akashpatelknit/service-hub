@@ -84,14 +84,12 @@ const useMembershipContainer = () => {
     // Member Info
     {
       title: 'Member',
-      key: 'member',
+      key: 'member', // for sorting
       width: 200,
       fixed: 'left',
       render: (_, record) => (
         <div className="flex items-center gap-3">
-          <Text
-            className=" font-medium block truncate"
-          >
+          <Text className=" font-medium block truncate">
             {record.memberId?.name || record.memberId?.businessName || 'N/A'}
           </Text>
           {/* <Tag color={record.memberType === 'Vendor' ? 'blue' : 'green'} size="small">
