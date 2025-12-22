@@ -2,23 +2,40 @@ import { ENDPOINTS } from '@/apis/endpoints';
 import PageHeader from '@/components/common/PageHeader';
 import DataTable from '@/components/table/DataTable';
 import { useDataFetch } from '@/hooks/useData';
-import { Button, Space, Statistic, Card, Row, Col, Input, Select, message, Drawer } from 'antd';
+import { Button, Space, Row, Col, Input, Select, Drawer } from 'antd';
 import { PlusOutlined, SearchOutlined, ReloadOutlined } from '@ant-design/icons';
 import useAddOnContainer from '@/hooks/addOns/useAddOnContainer';
 import AddOnForm from '@/components/forms/AddOnForm';
 import AddonStats from '@/components/stats/AddonStats';
-import { Helmet } from 'react-helmet-async';
+import { useEffect, useState } from 'react';
 
 const { Search } = Input;
 const { Option } = Select;
 
 const AddOnContainer = () => {
-  const { data, loading, refetch } = useDataFetch(ENDPOINTS.ADDON.INDEX, {
-    invalidateKey: 'addons',
+  const [filters, setFilters] = useState({
+    page: 1,
+    limit: 10,
+    sortBy: 'createdAt',
+    sortOrder: 'desc',
+    search: '',
   });
+  const { data, isLoading, refetch } = useDataFetch(ENDPOINTS.ADDON.INDEX, {
+    invalidateKey: 'addons',
+    params: filters,
+  });
+
   const { columns, selectedAddOn, setSelectedAddOn, toggleModal, isOpen } = useAddOnContainer(refetch);
 
-  const tableData = data || [];
+  const tableData = data?.addOns || [];
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      refetch();
+    }, 300);
+
+    return () => clearTimeout(handler);
+  }, [filters.search, refetch]);
 
   const stats = {
     total: tableData.length,
@@ -62,6 +79,14 @@ const AddOnContainer = () => {
     })(),
   };
 
+  const handlePaginationChange = ({ page, limit }) => {
+    setFilters((prev) => ({
+      ...prev,
+      page,
+      limit,
+    }));
+  };
+
   return (
     <div className="addon-container space-y-4">
       <PageHeader
@@ -69,7 +94,7 @@ const AddOnContainer = () => {
         subtitle="Manage service add-ons, pricing, and availability"
         actions={
           <Space>
-            <Button icon={<ReloadOutlined />} onClick={refetch} loading={loading}>
+            <Button icon={<ReloadOutlined />} onClick={refetch} loading={isLoading}>
               Refresh
             </Button>
             <Button type="primary" icon={<PlusOutlined />} onClick={toggleModal}>
@@ -87,18 +112,32 @@ const AddOnContainer = () => {
             placeholder="Search add-ons by name or description"
             allowClear
             size="middle"
-            prefix={<SearchOutlined />}
+            // prefix={<SearchOutlined />}
+            // onChange={(e) => setFilters({ ...filters, search: e.target.value })}
+            onSearch={(value) => setFilters({ ...filters, search: value })}
           />
         </Col>
         <Col xs={24} md={4}>
-          <Select placeholder="Filter by Status" allowClear style={{ width: '100%' }} size="middle">
+          <Select
+            placeholder="Filter by Status"
+            allowClear
+            style={{ width: '100%' }}
+            size="middle"
+            onChange={(value) => setFilters({ ...filters, status: value })}
+          >
             <Option value="active">Active</Option>
             <Option value="inactive">Inactive</Option>
-            <Option value="deleted">Deleted</Option>
+            {/* <Option value="deleted">Deleted</Option> */}
           </Select>
         </Col>
         <Col xs={24} md={4}>
-          <Select placeholder="Price Range" allowClear style={{ width: '100%' }} size="middle">
+          <Select
+            placeholder="Price Range"
+            allowClear
+            style={{ width: '100%' }}
+            size="middle"
+            onChange={(value) => setFilters({ ...filters, priceRange: value })}
+          >
             <Option value="0-500">₹0 - ₹500</Option>
             <Option value="500-1000">₹500 - ₹1,000</Option>
             <Option value="1000-2500">₹1,000 - ₹2,500</Option>
@@ -134,16 +173,11 @@ const AddOnContainer = () => {
         tableData={tableData}
         isScroll={false}
         columns={columns}
-        loading={loading}
+        loading={isLoading}
         isActive={false}
         rowKey="_id"
-        pagination={{
-          showSizeChanger: true,
-          showQuickJumper: true,
-          showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} add-ons`,
-          pageSizeOptions: ['10', '20', '50', '100'],
-          defaultPageSize: 20,
-        }}
+        pagination={data?.pagination}
+        onPaginationChange={handlePaginationChange}
       />
     </div>
   );

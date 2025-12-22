@@ -99,6 +99,7 @@ const useAddOnContainer = (refetch) => {
       title: 'Price',
       key: 'price',
       width: 120,
+      sorter: (a, b) => a.pricing?.price - b.pricing?.price,
       render: (_, record) => {
         return <Text>{formatPrice(record.pricing?.price, record.pricing?.currency)}</Text>;
       },
