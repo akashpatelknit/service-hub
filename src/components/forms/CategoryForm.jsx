@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback, useMemo } from 'react';
-import { Form, Input, Select, Switch, Button, Flex, message, Spin } from 'antd';
+import { Form, Input, Select, Switch, Button, Flex, message, Spin, InputNumber } from 'antd';
 import { SaveOutlined, ReloadOutlined } from '@ant-design/icons';
 import SingleImageUploader from '@/components/common/time/SingleImageUploader';
 import { useMutate } from '@/hooks/useMutate';
@@ -24,6 +24,7 @@ const FORM_VALIDATION_RULES = {
     { max: 200, message: 'Description cannot exceed 200 characters' },
   ],
   type: [{ required: true, message: 'Please select a category type' }],
+  sortOrder: [{ required: true, message: 'Please select a sort order' }],
 };
 
 const CategoryForm = ({
@@ -63,6 +64,7 @@ const CategoryForm = ({
         description: category.description || '',
         type: category.type || '',
         isActive: category.isActive ?? true,
+        sortOrder: category.sortOrder || 0,
       });
       setImage(category.image || '');
     } else {
@@ -168,6 +170,10 @@ const CategoryForm = ({
 
         <Form.Item name="type" label="Category Type" rules={FORM_VALIDATION_RULES.type}>
           <Select placeholder="Select category type" options={CATEGORY_TYPES} showSearch optionFilterProp="label" />
+        </Form.Item>
+
+        <Form.Item name="sortOrder" label="Sort Order" rules={FORM_VALIDATION_RULES.sortOrder}>
+          <InputNumber placeholder="Enter sort order" min={0} max={100} />
         </Form.Item>
 
         <Form.Item

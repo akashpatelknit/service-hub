@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback, useMemo } from 'react';
-import { Form, Input, Select, Switch, Button, Flex, message, Spin } from 'antd';
+import { Form, Input, Select, Switch, Button, Flex, message, Spin, InputNumber } from 'antd';
 import { SaveOutlined, ReloadOutlined } from '@ant-design/icons';
 import SingleImageUploader from '@/components/common/time/SingleImageUploader';
 import { useMutate } from '@/hooks/useMutate';
@@ -66,6 +66,7 @@ const SubCategoryForm = ({
         type: subcategory.type,
         parentCategory: subcategory.parentCategory,
         isActive: subcategory.isActive,
+        sortOrder: subcategory.sortOrder || 0,
       });
       setImage(subcategory.image || '');
     } else {
@@ -152,6 +153,10 @@ const SubCategoryForm = ({
         {/* Type */}
         <Form.Item name="type" label="Subcategory Type" rules={FORM_VALIDATION_RULES.type}>
           <Select placeholder="Select type" options={CATEGORY_TYPES} />
+        </Form.Item>
+
+        <Form.Item name="sortOrder" label="Sort Order">
+          <InputNumber placeholder="Enter sort order" min={0} max={100} />
         </Form.Item>
 
         {/* Active Toggle */}

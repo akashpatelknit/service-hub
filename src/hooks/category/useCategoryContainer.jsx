@@ -1,18 +1,8 @@
 import { useState } from 'react';
 import { capitalize } from 'lodash';
 import { useNavigate } from 'react-router-dom';
-import { message, Typography, Tag, Switch, Space, Button, Tooltip, Dropdown, Menu, Avatar, Badge } from 'antd';
-import {
-  EditOutlined,
-  MoreOutlined,
-  AppstoreOutlined,
-  CheckCircleOutlined,
-  ToolOutlined,
-  ShoppingOutlined,
-  StarFilled,
-  StarOutlined,
-  EyeOutlined,
-} from '@ant-design/icons';
+import { message, Typography, Tag, Switch, Space, Button, Avatar, Badge } from 'antd';
+import { EditOutlined, AppstoreOutlined, StarFilled, StarOutlined, EyeOutlined } from '@ant-design/icons';
 
 import DeleteWithConfirmation from '@/components/DeleteWithConfirmation';
 import useModalHandler from '@/hooks/useModal';
@@ -147,6 +137,12 @@ const useCategoryContainer = (refetch, categoryType) => {
           {record.hasChildren && <div className="text-xs text-purple-600">Has subcategories</div>}
         </div>
       ),
+    },
+    {
+      title: 'Sort Order',
+      key: 'sortOrder',
+      dataIndex: 'sortOrder',
+      width: 150,
     },
     {
       title: 'Status',
