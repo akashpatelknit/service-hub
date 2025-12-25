@@ -126,6 +126,9 @@ export const ENDPOINTS = {
 
   BANNER: {
     INDEX: '/banner',
+    DELETE: (id) => `/banner/${id}`,
+    UPDATE: (id) => `/banner/${id}`,
+    CREATE: '/banner',
   },
 
   BOOKINGS: {

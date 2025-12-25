@@ -1,5 +1,5 @@
 import useModalHandler from '@/hooks/useModal';
-import { Button, Space, Typography, Tag, Tooltip, Dropdown, Menu, Image, Switch } from 'antd';
+import { Button, Space, Typography, Tag, Tooltip, Dropdown, Menu, Image, Switch, message } from 'antd';
 import {
   EditOutlined,
   EyeOutlined,
@@ -26,15 +26,19 @@ import { useState } from 'react';
 import { useMutate } from '@/hooks/useMutate';
 import { useNavigate } from 'react-router-dom';
 import dayjs from 'dayjs';
+import { ENDPOINTS } from '@/apis/endpoints';
 
 const { Text } = Typography;
 
-const useBannerContainer = () => {
-  const navigate = useNavigate();
+const useBannerContainer = (refetch) => {
   const [isOpen, toggleModal] = useModalHandler();
   const [selectedBanner, setSelectedBanner] = useState(null);
   const { mutate } = useMutate('DELETE', {
     invalidateKeys: 'banners',
+    onSuccess: () => {
+      message.success('Banner deleted successfully');
+      refetch();
+    },
   });
 
   const getTypeColor = (type) => {
@@ -320,7 +324,7 @@ const useBannerContainer = () => {
           </Tooltip> */}
           <DeleteWithConfirmation
             title="banner"
-            onConfirm={() => mutate({ endpoint: `/banner/delete/${record._id}` })}
+            onConfirm={() => mutate({ endpoint: ENDPOINTS.BANNER.DELETE(record._id) })}
             size="small"
           />
         </Space>

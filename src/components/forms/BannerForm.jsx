@@ -15,6 +15,7 @@ import {
   Image,
   Tooltip,
   Typography,
+  message,
 } from 'antd';
 import { SaveOutlined, UploadOutlined, InfoCircleOutlined, CalendarOutlined, LinkOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
@@ -28,9 +29,21 @@ const { Option } = Select;
 const { RangePicker } = DatePicker;
 const { Text } = Typography;
 
-const BannerForm = ({ initialValues = {}, loading = false, mode = 'create', onCancel }) => {
+const BannerForm = ({ initialValues = {}, loading = false, mode = 'create', onSubmit }) => {
   const [form] = Form.useForm();
-  const { mutate: crateBanner } = useMutate('POST');
+  const { mutateAsync: crateBanner } = useMutate('POST', {
+    onSuccess: () => {
+      message.success('Banner created successfully');
+      onSubmit();
+    },
+  });
+
+  const { mutateAsync: updateBanner } = useMutate('PUT', {
+    onSuccess: () => {
+      message.success('Banner updated successfully');
+      onSubmit();
+    },
+  });
 
   useEffect(() => {
     if (mode === 'edit' && initialValues) {
@@ -82,9 +95,11 @@ const BannerForm = ({ initialValues = {}, loading = false, mode = 'create', onCa
       delete formattedValues['clickAction.type'];
       delete formattedValues['clickAction.value'];
 
-      console.log('formattedValues', formattedValues);
-
-      await crateBanner({ endpoint: ENDPOINTS.BANNER.INDEX, body: formattedValues });
+      if (mode === 'edit') {
+        await updateBanner({ endpoint: ENDPOINTS.BANNER.UPDATE(initialValues._id), data: formattedValues });
+      } else {
+        await crateBanner({ endpoint: ENDPOINTS.BANNER.CREATE, data: formattedValues });
+      }
     } catch (error) {
       console.error('Form submission error:', error);
     }
@@ -360,68 +375,10 @@ const BannerForm = ({ initialValues = {}, loading = false, mode = 'create', onCa
           </Card>
         </Col>
 
-        {/* <Col span={24}>
-          <Card
-            title={
-              <Space>
-                <UserOutlined />
-                Target Audience
-              </Space>
-            }
-            size="small"
-          >
-            <Row gutter={[16, 0]}>
-              <Col xs={24} md={12}>
-                <Form.Item name="targetAudience.userTypes" label="User Types">
-                  <Select mode="multiple" placeholder="Select target user types" allowClear>
-                    {userTypes.map((type) => (
-                      <Option key={type.value} value={type.value}>
-                        {type.label}
-                      </Option>
-                    ))}
-                  </Select>
-                </Form.Item>
-              </Col>
-
-              <Col xs={24} md={12}>
-                <Form.Item name="targetAudience.locations" label="Target Locations (Optional)">
-                  <Select
-                    mode="multiple"
-                    placeholder="Select target cities"
-                    allowClear
-                    showSearch
-                    filterOption={(input, option) => option.children.toLowerCase().indexOf(input.toLowerCase()) >= 0}
-                  >
-                    {indianCities.map((city) => (
-                      <Option key={city} value={city}>
-                        {city}
-                      </Option>
-                    ))}
-                  </Select>
-                </Form.Item>
-              </Col>
-
-              <Col xs={24} md={12}>
-                <Form.Item name="targetAudience.ageRange.min" label="Minimum Age (Optional)">
-                  <InputNumber placeholder="18" min={0} max={100} style={{ width: '100%' }} />
-                </Form.Item>
-              </Col>
-
-              <Col xs={24} md={12}>
-                <Form.Item name="targetAudience.ageRange.max" label="Maximum Age (Optional)">
-                  <InputNumber placeholder="65" min={0} max={100} style={{ width: '100%' }} />
-                </Form.Item>
-              </Col>
-            </Row>
-          </Card>
-        </Col> */}
-
-        {/* Form Actions */}
         <Col span={24}>
           <Divider />
           <div className="flex justify-end">
             <Space>
-              {onCancel && <Button onClick={onCancel}>Cancel</Button>}
               <Button type="primary" htmlType="submit" loading={loading} icon={<SaveOutlined />}>
                 {mode === 'create' ? 'Create Banner' : 'Update Banner'}
               </Button>

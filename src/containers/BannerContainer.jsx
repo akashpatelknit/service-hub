@@ -5,14 +5,14 @@ import DataTable from '@/components/table/DataTable';
 import useBannerContainer from '@/hooks/banner/useBannerContainer';
 import { useDataFetch } from '@/hooks/useData';
 import { Button, Drawer, Space } from 'antd';
-import { FilterOutlined, PlusOutlined, SyncOutlined } from '@ant-design/icons';
+import { PlusOutlined, SyncOutlined } from '@ant-design/icons';
 import HelmetSeo from '@/components/HelmetSeo';
 
 const BannerContainer = () => {
-  const { columns, selectedBanner, setSelectedBanner, toggleModal, isOpen } = useBannerContainer();
   const { data, isLoading, refetch } = useDataFetch(ENDPOINTS.BANNER.INDEX, {
     invalidateKey: 'banner',
   });
+  const { columns, selectedBanner, setSelectedBanner, toggleModal, isOpen } = useBannerContainer(refetch);
 
   const tableData = data?.banners || [];
 
@@ -49,6 +49,7 @@ const BannerContainer = () => {
       >
         <BannerForm
           initialValues={selectedBanner}
+          mode={selectedBanner ? 'edit' : 'create'}
           onSubmit={() => {
             refetch();
             toggleModal();
