@@ -205,6 +205,7 @@ export const ENDPOINTS = {
     UPDATE: (id = ':id') => `/addon/${id}`, // PUT
     SOFT_DELETE: (id = ':id') => `/addon/${id}`, // DELETE (soft delete)
     HARD_DELETE: (id = ':id') => `/addon/${id}/hard`, // DELETE (hard delete)
+    UPLOAD: '/excel-upload/addons', // POST
   },
 
   SETTINGS: {

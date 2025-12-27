@@ -2,17 +2,19 @@ import { ENDPOINTS } from '@/apis/endpoints';
 import PageHeader from '@/components/common/PageHeader';
 import DataTable from '@/components/table/DataTable';
 import { useDataFetch } from '@/hooks/useData';
-import { Button, Space, Row, Col, Input, Select, Drawer } from 'antd';
-import { PlusOutlined, SearchOutlined, ReloadOutlined } from '@ant-design/icons';
+import { Button, Space, Row, Col, Input, Select, Drawer, Modal, Upload, message } from 'antd';
+import { PlusOutlined, ReloadOutlined, UploadOutlined } from '@ant-design/icons';
 import useAddOnContainer from '@/hooks/addOns/useAddOnContainer';
 import AddOnForm from '@/components/forms/AddOnForm';
 import AddonStats from '@/components/stats/AddonStats';
 import { useEffect, useState } from 'react';
+import { useMutate } from '@/hooks/useMutate';
 
 const { Search } = Input;
 const { Option } = Select;
 
 const AddOnContainer = () => {
+  const [uploadOpen, setUploadOpen] = useState(false);
   const [filters, setFilters] = useState({
     page: 1,
     limit: 10,
@@ -23,6 +25,12 @@ const AddOnContainer = () => {
   const { data, isLoading, refetch } = useDataFetch(ENDPOINTS.ADDON.INDEX, {
     invalidateKey: 'addons',
     params: filters,
+  });
+
+  const { mutateAsync: uploadExcel } = useMutate('POST', {
+    onSuccess: () => {
+      message.success('Add-Ons imported successfully');
+    },
   });
 
   const { columns, selectedAddOn, setSelectedAddOn, toggleModal, isOpen } = useAddOnContainer(refetch);
@@ -87,6 +95,17 @@ const AddOnContainer = () => {
     }));
   };
 
+  const handleExcelUpload = async ({ file }) => {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    try {
+      await uploadExcel({ endpoint: ENDPOINTS.ADDON.UPLOAD, data: formData });
+    } catch (err) {
+      console.error('Failed to upload file:', err);
+    }
+  };
+
   return (
     <div className="addon-container space-y-4">
       <PageHeader
@@ -97,6 +116,15 @@ const AddOnContainer = () => {
             <Button icon={<ReloadOutlined />} onClick={refetch} loading={isLoading}>
               Refresh
             </Button>
+
+            {/* 
+               import from excel file 
+            */}
+
+            <Button type="dashed" icon={<UploadOutlined />} onClick={() => setUploadOpen(true)}>
+              Import Add-Ons
+            </Button>
+
             <Button type="primary" icon={<PlusOutlined />} onClick={toggleModal}>
               Add New Add-On
             </Button>
@@ -179,8 +207,45 @@ const AddOnContainer = () => {
         pagination={data?.pagination}
         onPaginationChange={handlePaginationChange}
       />
+
+      <ImportExcelFormModal
+        uploadOpen={uploadOpen}
+        setUploadOpen={setUploadOpen}
+        handleExcelUpload={handleExcelUpload}
+      />
     </div>
   );
 };
 
 export default AddOnContainer;
+
+const ImportExcelFormModal = ({ uploadOpen, setUploadOpen, handleExcelUpload }) => {
+  return (
+    <Modal
+      title="Import Add-Ons from Excel"
+      open={uploadOpen}
+      onCancel={() => setUploadOpen(false)}
+      footer={null}
+      destroyOnClose
+      centered
+      styles={{
+        header: { padding: '0 0 16px 16px' },
+        body: { padding: '16px' },
+      }}
+    >
+      <Upload.Dragger
+        name="file"
+        multiple={false}
+        accept=".xlsx,.xls"
+        customRequest={handleExcelUpload}
+        showUploadList={false}
+      >
+        <p className="ant-upload-drag-icon">
+          <UploadOutlined />
+        </p>
+        <p className="ant-upload-text">Click or drag Excel file to upload</p>
+        <p className="ant-upload-hint">Only .xls or .xlsx files are supported</p>
+      </Upload.Dragger>
+    </Modal>
+  );
+};

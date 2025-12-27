@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Form,
   Input,
@@ -23,6 +23,7 @@ import dayjs from 'dayjs';
 import { bannerTypes, clickActionTypes } from './utils/banner';
 import { useMutate } from '@/hooks/useMutate';
 import { ENDPOINTS } from '@/apis/endpoints';
+import SingleImageUploader from '@/components/common/time/SingleImageUploader';
 
 const { TextArea } = Input;
 const { Option } = Select;
@@ -31,6 +32,10 @@ const { Text } = Typography;
 
 const BannerForm = ({ initialValues = {}, loading = false, mode = 'create', onSubmit }) => {
   const [form] = Form.useForm();
+  const [image, setImage] = useState('');
+  const [imagePreviewList, setImagePreviewList] = useState([]);
+  const { mutateAsync: uploadProductImage } = useMutate('POST');
+
   const { mutateAsync: crateBanner } = useMutate('POST', {
     onSuccess: () => {
       message.success('Banner created successfully');
@@ -63,6 +68,7 @@ const BannerForm = ({ initialValues = {}, loading = false, mode = 'create', onSu
         'clickAction.value': initialValues.clickAction?.value || '',
       };
       form.setFieldsValue(formValues);
+      setImage(initialValues?.imageUrl || '');
     }
   }, [initialValues, mode, form]);
 
@@ -70,6 +76,7 @@ const BannerForm = ({ initialValues = {}, loading = false, mode = 'create', onSu
     try {
       const formattedValues = {
         ...values,
+        imageUrl: image,
         startDate: values.dateRange?.[0]?.toISOString() || new Date().toISOString(),
         endDate: values.dateRange?.[1]?.toISOString() || null,
         targetAudience: {
@@ -217,7 +224,22 @@ const BannerForm = ({ initialValues = {}, loading = false, mode = 'create', onSu
           >
             <Row gutter={[16, 0]}>
               <Col xs={24} md={16}>
-                <Form.Item
+                <Form.Item label="">
+                  <SingleImageUploader
+                    existingImage={image}
+                    onUpload={(formData) =>
+                      uploadProductImage({
+                        endpoint: ENDPOINTS.IMAGES.UPLOAD_SINGLE,
+                        data: formData,
+                      })
+                    }
+                    onChangeImage={(updated) => {
+                      console.log(updated);
+                      setImage(updated);
+                    }}
+                  />
+                </Form.Item>
+                {/* <Form.Item
                   name="imageUrl"
                   label="Image URL"
                   rules={[
@@ -233,7 +255,7 @@ const BannerForm = ({ initialValues = {}, loading = false, mode = 'create', onSu
                       </Tooltip>
                     }
                   />
-                </Form.Item>
+                </Form.Item> */}
               </Col>
 
               <Col xs={24} md={8}>
@@ -242,7 +264,7 @@ const BannerForm = ({ initialValues = {}, loading = false, mode = 'create', onSu
                 </Form.Item>
               </Col>
 
-              <Col span={24}>
+              {/* <Col span={24}>
                 <Form.Item dependencies={['imageUrl']}>
                   {({ getFieldValue }) => {
                     const imageUrl = getFieldValue('imageUrl');
@@ -262,7 +284,7 @@ const BannerForm = ({ initialValues = {}, loading = false, mode = 'create', onSu
                     ) : null;
                   }}
                 </Form.Item>
-              </Col>
+              </Col> */}
             </Row>
           </Card>
         </Col>
