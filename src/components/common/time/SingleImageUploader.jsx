@@ -1,19 +1,21 @@
 import { useState, useEffect } from 'react';
 import { Upload, Button, Image, message as antdMessage } from 'antd';
 import { PlusOutlined, DeleteOutlined } from '@ant-design/icons';
+import { useMutate } from '@/hooks/useMutate';
+import { ENDPOINTS } from '@/apis/endpoints';
 
 const SingleImageUploader = ({ existingImage = null, onUpload, onChangeImage, onRemoveImage }) => {
   const [fileList, setFileList] = useState([]);
   const [uploading, setUploading] = useState(false);
   const [image, setImage] = useState(existingImage);
   const [messageApi, contextHolder] = antdMessage.useMessage();
+  const { mutateAsync: generatePresignedUrl } = useMutate('POST');
 
   useEffect(() => {
     setImage(existingImage);
   }, [existingImage]);
 
   const handleFileSelect = ({ fileList: newFileList }) => {
-    // Allow only 1 image
     const validFiles = newFileList.slice(-1).filter((file) => {
       if (file.originFileObj) {
         const isImage = file.originFileObj.type.startsWith('image/');
@@ -45,17 +47,39 @@ const SingleImageUploader = ({ existingImage = null, onUpload, onChangeImage, on
       const formData = new FormData();
       formData.append('image', fileList[0].originFileObj);
 
-      const response = await onUpload(formData);
+      console.log('Form data:', {
+        fileType: fileList[0].originFileObj.type,
+        fileSize: fileList[0].originFileObj.size,
+      });
 
-      if (response?.success) {
-        messageApi.success('Image uploaded successfully!');
-        const uploadedUrl = response.data.url;
-        setImage(uploadedUrl);
-        onChangeImage?.(uploadedUrl);
-        setFileList([]);
-      } else {
-        messageApi.error(response?.message || 'Upload failed');
-      }
+      const { uploadUrl, key, bucket } = await generatePresignedUrl({
+        endpoint: ENDPOINTS.IMAGES.GET_PRESINED_URL,
+        data: {
+          fileType: fileList[0].originFileObj.type,
+          fileSize: fileList[0].originFileObj.size,
+        },
+      });
+
+      console.log('fileList[0].originFileObj.type', fileList[0]);
+
+      const s3Res = await fetch(uploadUrl, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': fileList[0].originFileObj.type,
+        },
+        body: fileList[0].originFileObj,
+      });
+
+      console.log('S3 response:', s3Res, bucket);
+
+      if (!s3Res.ok) throw new Error('S3 upload failed');
+
+      const imageUrl = `https://${bucket}.s3.amazonaws.com/${key}`;
+      console.log('Image URL:', imageUrl);
+
+      setImage(imageUrl);
+      onChangeImage?.(imageUrl);
+      setFileList([]);
     } catch (err) {
       console.error('Upload error:', err);
       messageApi.error(err?.message || 'Upload failed. Please try again.');
