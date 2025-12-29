@@ -51,6 +51,7 @@ const DataTable = ({
         scroll={isScroll && { x: 1400 }}
         bordered={true}
         size={size}
+        rowClassName={(record) => (record.isDeleted ? 'row-deleted' : '')}
       />
     </Card>
   );

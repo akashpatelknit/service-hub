@@ -191,3 +191,11 @@ table {
   --uc-simple-btn-hover-light: oklch(92% 0 0);
   --uc-simple-btn-foreground-light: oklch(20% 0 0);
 }
+
+.row-deleted {
+  background-color: #f1b8b4 !important;
+}
+
+.row-deleted:hover > td {
+  background-color: #f1b8b4 !important;
+}

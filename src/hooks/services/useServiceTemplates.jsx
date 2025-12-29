@@ -56,12 +56,7 @@ const useServiceTemplateContainer = (refetch) => {
         <div className="py-2">
           <div className="flex items-start gap-3">
             <div className="relative">
-              <Avatar
-                size={45}
-                icon={<SettingOutlined />}
-                src={record?.image}
-                shape="square"
-              />
+              <Avatar size={45} icon={<SettingOutlined />} src={record?.image} shape="square" />
               {record.isFeatured && (
                 <Badge status="success" className="absolute -top-1 -right-1" title="Featured Category" />
               )}
@@ -247,74 +242,91 @@ const useServiceTemplateContainer = (refetch) => {
       fixed: 'right',
       align: 'center',
       render: (_, record) => (
-        <Space size="small">
-          <Tooltip title="View Details">
+        <div>
+          {record.isDeleted ? (
             <Button
-              size="small"
-              type="text"
-              icon={<EyeOutlined />}
-              onClick={() => navigate(`/services-template/${record._id}`)}
-            />
-          </Tooltip>
-          <Tooltip title="Edit">
-            <Button
-              size="small"
-              type="text"
-              icon={<EditOutlined />}
+              type="default"
+              style={{ color: '#52c41a', borderColor: '#52c41a' }}
               onClick={() => {
-                setSelectedTemplate(record);
-                toggleModal();
+                updateStatus({
+                  endpoint: ENDPOINTS.SERVICE_TEMPLATES.UPDATE_TEMPLATE(record._id),
+                  data: { isDeleted: false },
+                });
               }}
-            />
-          </Tooltip>
-          <Dropdown
-            overlay={
-              <Menu>
-                <Menu.Item key="duplicate" icon={<PlusOutlined />}>
-                  Duplicate
-                </Menu.Item>
-                <Menu.Item
-                  key="analytics"
-                  icon={<SettingOutlined />}
+            >
+              Restore
+            </Button>
+          ) : (
+            <Space size="small">
+              <Tooltip title="View Details">
+                <Button
+                  size="small"
+                  type="text"
+                  icon={<EyeOutlined />}
+                  onClick={() => navigate(`/services-template/${record._id}`)}
+                />
+              </Tooltip>
+              <Tooltip title="Edit">
+                <Button
+                  size="small"
+                  type="text"
+                  icon={<EditOutlined />}
                   onClick={() => {
                     setSelectedTemplate(record);
-                    toggleAddOn();
+                    toggleModal();
                   }}
-                >
-                  AddOns
-                </Menu.Item>
-                <Menu.Item
-                  key="analytics"
-                  icon={<StarOutlined />}
-                  onClick={() => {
-                    updateStatus({
-                      endpoint: ENDPOINTS.SERVICE_TEMPLATES.UPDATE_TEMPLATE(record._id),
-                      data: { isFeatured: !record.isFeatured },
-                    });
-                  }}
-                >
-                  {record.isFeatured ? 'Unmark' : 'Mark'} as Featured
-                </Menu.Item>
-                <Menu.Divider />
-                <Menu.Item
-                  key="delete"
-                  danger
-                  icon={<CloseCircleOutlined />}
-                  onClick={() => {
-                    deleteService({
-                      endpoint: ENDPOINTS.SERVICE_TEMPLATES.DELETE_TEMPLATE(record._id),
-                    });
-                  }}
-                >
-                  Delete
-                </Menu.Item>
-              </Menu>
-            }
-            trigger={['click']}
-          >
-            <Button size="small" type="text" icon={<MoreOutlined />} />
-          </Dropdown>
-        </Space>
+                />
+              </Tooltip>
+              <Dropdown
+                overlay={
+                  <Menu>
+                    <Menu.Item key="duplicate" icon={<PlusOutlined />}>
+                      Duplicate
+                    </Menu.Item>
+                    <Menu.Item
+                      key="analytics"
+                      icon={<SettingOutlined />}
+                      onClick={() => {
+                        setSelectedTemplate(record);
+                        toggleAddOn();
+                      }}
+                    >
+                      AddOns
+                    </Menu.Item>
+                    <Menu.Item
+                      key="analytics"
+                      icon={<StarOutlined />}
+                      onClick={() => {
+                        updateStatus({
+                          endpoint: ENDPOINTS.SERVICE_TEMPLATES.UPDATE_TEMPLATE(record._id),
+                          data: { isFeatured: !record.isFeatured },
+                        });
+                      }}
+                    >
+                      {record.isFeatured ? 'Unmark' : 'Mark'} as Featured
+                    </Menu.Item>
+                    <Menu.Divider />
+                    <Menu.Item
+                      key="delete"
+                      danger
+                      icon={<CloseCircleOutlined />}
+                      onClick={() => {
+                        deleteService({
+                          endpoint: ENDPOINTS.SERVICE_TEMPLATES.DELETE_TEMPLATE(record._id),
+                        });
+                      }}
+                    >
+                      Delete
+                    </Menu.Item>
+                  </Menu>
+                }
+                trigger={['click']}
+              >
+                <Button size="small" type="text" icon={<MoreOutlined />} />
+              </Dropdown>
+            </Space>
+          )}
+        </div>
       ),
     },
   ];
