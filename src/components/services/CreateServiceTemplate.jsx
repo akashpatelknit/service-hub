@@ -214,7 +214,7 @@ const CreateServiceTemplate = ({ data, onSubmit }) => {
   return (
     <div style={{ width: '100%', margin: '0 auto' }}>
       <Form form={form} layout="vertical" onFinish={handleSubmit}>
-        <Collapse defaultActiveKey={['1', '2', '7']}>
+        <Collapse defaultActiveKey={['1', '2', '3', '7']}>
           {/* Category Selection */}
           <Panel header="Category Structure" key="2" extra={<TagsOutlined />}>
             <Row gutter={16}>
@@ -316,7 +316,7 @@ const CreateServiceTemplate = ({ data, onSubmit }) => {
           </Panel>
 
           {/* Service Features */}
-          <Panel header="Service Features" key="4">
+          {/* <Panel header="Service Features" key="4">
             <div style={{ marginBottom: '16px' }}>
               <Button type="dashed" onClick={addFeature} icon={<PlusOutlined />}>
                 Add Feature
@@ -352,10 +352,10 @@ const CreateServiceTemplate = ({ data, onSubmit }) => {
                 </Row>
               </Card>
             ))}
-          </Panel>
+          </Panel> */}
 
           {/* Service Details */}
-          <Panel header="Service Details" key="5">
+          {/* <Panel header="Service Details" key="5">
             <Form.Item label="What's Included">
               <Form.List name="defaultIncluded">
                 {(fields, { add, remove }) => (
@@ -421,10 +421,10 @@ const CreateServiceTemplate = ({ data, onSubmit }) => {
                 )}
               </Form.List>
             </Form.Item>
-          </Panel>
+          </Panel> */}
 
           {/* Supported Brands */}
-          <Panel header="Supported Brands" key="6">
+          {/* <Panel header="Supported Brands" key="6">
             <div style={{ marginBottom: '16px' }}>
               <Button type="dashed" onClick={addSupportedBrand} icon={<PlusOutlined />}>
                 Add Brand
@@ -461,7 +461,7 @@ const CreateServiceTemplate = ({ data, onSubmit }) => {
                 </Row>
               </Card>
             ))}
-          </Panel>
+          </Panel> */}
 
           {/* Pricing Guidelines */}
           <Panel header="Pricing Guidelines" key="7" extra={<DollarOutlined />}>
@@ -525,7 +525,7 @@ const CreateServiceTemplate = ({ data, onSubmit }) => {
           </Panel>
 
           {/* Duration */}
-          <Panel header="Estimated Duration" key="8" extra={<ClockCircleOutlined />}>
+          {/* <Panel header="Estimated Duration" key="8" extra={<ClockCircleOutlined />}>
             <Row gutter={16}>
               <Col span={8}>
                 <Form.Item label="Minimum Duration" name={['estimatedDuration', 'min']}>
@@ -547,10 +547,10 @@ const CreateServiceTemplate = ({ data, onSubmit }) => {
                 </Form.Item>
               </Col>
             </Row>
-          </Panel>
+          </Panel> */}
 
           {/* FAQs */}
-          <Panel header="Common FAQs" key="9" extra={<QuestionCircleOutlined />}>
+          {/* <Panel header="Common FAQs" key="9" extra={<QuestionCircleOutlined />}>
             <div style={{ marginBottom: '16px' }}>
               <Button type="dashed" onClick={addFaq} icon={<PlusOutlined />}>
                 Add FAQ
@@ -580,10 +580,10 @@ const CreateServiceTemplate = ({ data, onSubmit }) => {
                 </Row>
               </Card>
             ))}
-          </Panel>
+          </Panel> */}
 
           {/* Tags & SEO */}
-          <Panel header="Tags & SEO" key="10">
+          {/* <Panel header="Tags & SEO" key="10">
             <Form.Item label="Tags">
               <Form.List name="tags">
                 {(fields, { add, remove }) => (
@@ -645,7 +645,7 @@ const CreateServiceTemplate = ({ data, onSubmit }) => {
                 )}
               </Form.List>
             </Form.Item>
-          </Panel>
+          </Panel> */}
         </Collapse>
 
         {/* Submit Button */}
