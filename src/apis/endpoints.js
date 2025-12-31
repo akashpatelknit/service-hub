@@ -241,4 +241,10 @@ export const ENDPOINTS = {
     RATINGS: (id) => `/rating/${id}`,
     VENDOR_RATINGS: (vendorId) => `/rating/vendor/${vendorId}`,
   },
+
+  CALCULATOR: {
+    ALL_CALCULATOR_LEADS: '/calculator/leads',
+    CALCULATOR_LEAD_BY_ID: (id) => `/calculator/leads/${id}`,
+    UPDATE_CALCULATOR_LEAD: (id) => `/calculator/leads/${id}`,
+  },
 };

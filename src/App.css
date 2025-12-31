@@ -148,10 +148,6 @@ table {
   border: none !important;
 }
 
-.ant-table-wrapper .ant-table-tbody > tr:last-of-type > td {
-  /* border-bottom: none !important; */
-}
-
 .ant-table-wrapper .ant-table-tbody > tr > td:last-child {
   border-right: none !important;
 }

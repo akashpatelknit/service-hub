@@ -281,14 +281,6 @@ const useServiceContainer = ({ type, refetch }) => {
                 className="text-blue-600"
               />
             </Tooltip>
-            <Tooltip title="Edit Service">
-              <Button
-                size="small"
-                onClick={() => navigate(`/service/edit/${record._id}`)}
-                icon={<EditOutlined />}
-                className="text-green-600"
-              />
-            </Tooltip>
             {type === 'pending' && (
               <Dropdown
                 overlay={

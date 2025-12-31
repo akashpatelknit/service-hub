@@ -60,6 +60,7 @@ const ServiceTemplatesContainer = () => {
     total: data?.statistics?.total || 0,
     active: data?.statistics?.active || 0,
     inactive: tableData.filter((t) => !t.isActive).length,
+    isDeleted: tableData.filter((t) => t.isDeleted).length,
     avgPrice:
       tableData.length > 0
         ? Math.round(tableData.reduce((sum, t) => sum + (t.pricingGuidelines?.basePrice || 0), 0) / tableData.length)
@@ -131,6 +132,14 @@ const ServiceTemplatesContainer = () => {
           allowClear
           showSearch
         />
+
+        <Select
+          options={[{
+            label:""
+          }]}
+        
+        />
+
       </div>
 
       <DataTable
@@ -152,8 +161,8 @@ const ServiceTemplatesContainer = () => {
         <CreateServiceTemplate
           data={selectedTemplate}
           onSubmit={() => {
-            setSelectedTemplate(null);
             toggleModal();
+            setSelectedTemplate(null);
             refetch();
           }}
         />

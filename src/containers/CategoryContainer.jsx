@@ -7,7 +7,6 @@ import { PlusOutlined, ReloadOutlined } from '@ant-design/icons';
 import CategoryForm from '@/components/forms/CategoryForm';
 import { useDataFetch } from '@/hooks/useData';
 import { ENDPOINTS } from '@/apis/endpoints';
-import BackButton from '@/components/common/BackButton';
 
 const CategoryContainer = ({ type }) => {
   const {
@@ -48,7 +47,13 @@ const CategoryContainer = ({ type }) => {
       />
 
       <CategoryStats stats={stats} />
-      <DataTable tableData={categories} columns={columns} loading={loading} isScroll={false} />
+      <DataTable
+        tableData={categories}
+        columns={columns}
+        loading={loading}
+        isScroll={false}
+        pagination={data?.pagination}
+      />
       <Drawer
         title={selectedCategory ? 'Edit Category' : 'Create New Category'}
         open={isOpen}

@@ -25,11 +25,11 @@ const ServiceTemplatesStats = ({ stats }) => {
       />
       <StatCard
         icon={CloseCircleOutlined}
-        title="Inactive Templates"
-        value={stats.inactive}
+        title="Deleted Templates"
+        value={stats.isDeleted}
         color="#ff4d4f"
-        subtitle="Unavailable"
-        badge="Inactive"
+        subtitle="Deleted"
+        badge="Deleted"
         badgeColor="red"
       />
       <StatCard

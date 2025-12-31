@@ -1,32 +1,7 @@
 import { useEffect, useState } from 'react';
-import {
-  Form,
-  Input,
-  Select,
-  InputNumber,
-  Switch,
-  Button,
-  Card,
-  Row,
-  Col,
-  Space,
-  Divider,
-  message,
-  Collapse,
-} from 'antd';
-import {
-  PlusOutlined,
-  DeleteOutlined,
-  UploadOutlined,
-  InfoCircleOutlined,
-  TagsOutlined,
-  DollarOutlined,
-  ClockCircleOutlined,
-  QuestionCircleOutlined,
-} from '@ant-design/icons';
-import { useCreateServiceTemplate, useUpdateServiceTemplate } from '../../hooks/mutations/useServiceTemplateMutations';
+import { Form, Input, Select, InputNumber, Switch, Button, Row, Col, Space, message, Collapse } from 'antd';
+import { UploadOutlined, InfoCircleOutlined, TagsOutlined, DollarOutlined } from '@ant-design/icons';
 import { useCategories } from '../../hooks/queries/useCategory';
-import { useLocation, useNavigate } from 'react-router-dom';
 import ImageUploader from '@/components/common/ImageUploader';
 import { ENDPOINTS } from '@/apis/endpoints';
 import { useMutate } from '@/hooks/useMutate';
@@ -96,6 +71,7 @@ const CreateServiceTemplate = ({ data, onSubmit }) => {
         defaultExcluded: data.defaultExcluded || [],
         commissionRate: data.commissionRate,
         isMultiOrder: data.isMultiOrder,
+        isMembershipDiscount: data.isMembershipDiscount,
       });
       setImageList(data.images || []);
       setFeatures(data.features || []);
@@ -292,10 +268,6 @@ const CreateServiceTemplate = ({ data, onSubmit }) => {
               rules={[{ max: 300, message: 'Short description cannot exceed 300 characters' }]}
             >
               <TextArea rows={2} placeholder="Enter brief service description" showCount maxLength={300} />
-            </Form.Item>
-
-            <Form.Item name="isMultiOrder" label="Is Multi Order" valuePropName="checked" initialValue={false}>
-              <Switch />
             </Form.Item>
           </Panel>
 
@@ -512,6 +484,21 @@ const CreateServiceTemplate = ({ data, onSubmit }) => {
               <Col span={8}>
                 <Form.Item label="Commission (%)" name="commissionRate">
                   <InputNumber style={{ width: '100%' }} placeholder="0" min={0} />
+                </Form.Item>
+              </Col>
+              <Col span={8}>
+                <Form.Item
+                  name="isMembershipDiscount"
+                  label="Membership Discount"
+                  valuePropName="checked"
+                  initialValue={true}
+                >
+                  <Switch />
+                </Form.Item>
+              </Col>
+              <Col span={8}>
+                <Form.Item name="isMultiOrder" label="Is Multi Order" valuePropName="checked" initialValue={true}>
+                  <Switch />
                 </Form.Item>
               </Col>
             </Row>

@@ -141,7 +141,7 @@ const KYCAdminView = () => {
       setFormData({ status: '', reason: '', comments: '' });
     } catch (error) {
       console.log(error);
-      message.error(error?.response?.data?.message);
+      message.error(error?.message);
     }
   };
 

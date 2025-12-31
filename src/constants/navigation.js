@@ -298,6 +298,12 @@ export const navigationItems = [
         to: '/coupons',
         icon: 'TagsOutlined',
       },
+      {
+        key: 'calculator-leads',
+        label: 'Calculator Leads',
+        to: '/calculator-leads',
+        icon: 'CalculatorOutlined',
+      },
       // {
       //   key: 'expired-coupons',
       //   label: 'Expired Coupons',

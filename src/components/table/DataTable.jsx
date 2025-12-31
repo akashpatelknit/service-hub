@@ -18,7 +18,7 @@ const DataTable = ({
         showSizeChanger: true,
         showQuickJumper: true,
         showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`,
-        pageSizeOptions: ['5', '10', '20', '50', '100'],
+        pageSizeOptions: ['10', '20', '50', '100'],
         onChange: (page, pageSize) => {
           onPaginationChange({ page, limit: pageSize }); // Change to 'limit'
         },
@@ -31,7 +31,7 @@ const DataTable = ({
         showQuickJumper: true,
         showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} items`,
         pageSize: 5,
-        pageSizeOptions: ['5', '10', '20', '50', '100'],
+        pageSizeOptions: ['10', '20', '50', '100'],
       };
 
   return (

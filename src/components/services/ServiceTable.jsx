@@ -1,7 +1,6 @@
 import {
   Button,
   Card,
-  Flex,
   Input,
   message,
   Space,
@@ -15,11 +14,8 @@ import {
   Select,
   Row,
   Col,
-  Statistic,
   Dropdown,
   Menu,
-  Rate,
-  Progress,
 } from 'antd';
 import { useState } from 'react';
 import { TiPlusOutline } from 'react-icons/ti';
@@ -51,7 +47,7 @@ import {
 import { useDeleteVendorService } from '../../hooks/mutations/useServiceMutations';
 import { useUpdateServiceRequest } from '@/hooks/mutations/useServiceTemplateMutations';
 
-const { Title, Text } = Typography;
+const { Text } = Typography;
 const { Search } = Input;
 const { Option } = Select;
 
