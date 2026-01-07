@@ -41,7 +41,7 @@ import SubCategory from '@/pages/SubCategory';
 import Setting from '@/pages/Setting';
 import Withdrawal from '@/pages/Withdrawal';
 import Admin from '@/pages/Admin';
-
+import Calculator from '@/pages/Calculator';
 const App = () => {
   return (
     <AuthProvider>
@@ -130,6 +130,7 @@ const App = () => {
             <Route path="/membership/user" element={<Membership type="user" />} />
             <Route path="/membership/vendor" element={<Membership type="vendor" />} />
             <Route path="/membership/plans" element={<Plans />} />
+            <Route path="/calculator-leads" element={<Calculator />} />
             {/* AddOns Management Routes -   ADDONS  MANAGEMENT****************************/}
             <Route path="/addons" element={<AddOns />} />
           </Route>

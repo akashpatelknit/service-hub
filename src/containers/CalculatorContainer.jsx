@@ -80,18 +80,33 @@ const CalculatorLeadsTable = () => {
       },
     },
     {
+      title: 'Paymemt',
+      dataIndex: 'payment',
+      key: 'payment',
+      render: (payment) => (
+        <Tag color={payment?.paymentStatus ? 'green' : 'blue'}>
+          {payment?.paymentStatus === 'paid' ? 'Paid' : 'Unpaid'}
+        </Tag>
+      ),
+    },
+    {
+      title: 'Amount',
+      dataIndex: 'payment',
+      key: 'amount',
+      render: (payment) => `${payment?.amount ? payment.amount : 0}`,
+    },
+    {
       title: 'Created',
       dataIndex: 'createdAt',
       key: 'createdAt',
       render: (date) => new Date(date).toLocaleDateString(),
     },
+
     {
       title: 'Action',
       key: 'action',
       render: (_, record) => (
-        <Button type="link" icon={<EyeOutlined />} onClick={() => console.log('View lead', record._id)}>
-          
-        </Button>
+        <Button type="link" icon={<EyeOutlined />} onClick={() => console.log('View lead', record._id)}></Button>
       ),
     },
   ];
