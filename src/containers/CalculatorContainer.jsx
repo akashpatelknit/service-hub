@@ -21,6 +21,7 @@ const CalculatorLeadsTable = () => {
       title: 'Customer',
       dataIndex: ['user', 'name'],
       key: 'name',
+      fixed: 'left',
       render: (_, record) => (
         <div>
           <p className="font-medium">{record.user?.name}</p>
@@ -102,13 +103,13 @@ const CalculatorLeadsTable = () => {
       render: (date) => new Date(date).toLocaleDateString(),
     },
 
-    {
-      title: 'Action',
-      key: 'action',
-      render: (_, record) => (
-        <Button type="link" icon={<EyeOutlined />} onClick={() => console.log('View lead', record._id)}></Button>
-      ),
-    },
+    // {
+    //   title: 'Action',
+    //   key: 'action',
+    //   render: (_, record) => (
+    //     <Button type="link" icon={<EyeOutlined />} onClick={() => console.log('View lead', record._id)}></Button>
+    //   ),
+    // },
   ];
 
   return (
@@ -130,7 +131,7 @@ const CalculatorLeadsTable = () => {
         tableData={data}
         loading={loading}
         pagination={{ pageSize: 10 }}
-        isScroll={false}
+        isScroll={true}
       />
     </div>
   );

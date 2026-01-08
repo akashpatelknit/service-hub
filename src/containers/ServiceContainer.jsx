@@ -6,7 +6,6 @@ import { Button, Space } from 'antd';
 import { SyncOutlined } from '@ant-design/icons';
 import useServiceContainer from '@/hooks/services/useServiceContainer';
 import ServiceStats from '@/components/stats/ServiceStats';
-import { useMutate } from '@/hooks/useMutate';
 
 const ServiceContainer = ({ type }) => {
   const { data, isLoading, refetch } = useDataFetch(ENDPOINTS.SERVICE_TEMPLATES.ALL_SERVICES, {

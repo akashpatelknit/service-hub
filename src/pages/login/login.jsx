@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Eye, EyeOff, Shield, Users, Calendar, TrendingUp } from 'lucide-react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { Avatar } from 'antd';
 
 const AdminLogin = () => {
   const navigate = useNavigate();
@@ -72,9 +73,7 @@ const AdminLogin = () => {
         <div className="sm:mx-auto sm:w-full sm:max-w-md">
           {/* Logo */}
           <div className="flex justify-center mb-8">
-            <div className="w-12 h-12 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-xl flex items-center justify-center">
-              <Shield className="w-6 h-6 text-white" />
-            </div>
+            <img src="/homekrew.png" width={'50%'} />
           </div>
 
           {/* Header */}

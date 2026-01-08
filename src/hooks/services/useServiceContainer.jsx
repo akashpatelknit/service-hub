@@ -85,7 +85,7 @@ const useServiceContainer = ({ type, refetch }) => {
             <Text className="text-gray-600 text-sm block truncate">Category: {record.category || 'Not specified'}</Text>
             <div className="flex items-center gap-2 mt-1">
               <Text className="text-xs text-gray-500">ID: {record._id.slice(-8)}</Text>
-              <Text className="text-xs text-gray-500">Priority: {record.priority || 0}</Text>
+              {/* <Text className="text-xs text-gray-500">Priority: {record.priority || 0}</Text> */}
             </div>
           </div>
         </div>
@@ -170,8 +170,8 @@ const useServiceContainer = ({ type, refetch }) => {
 
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <BookOutlined className="text-blue-500" size={12} />
-              <Text className="text-sm">{record.bookingStats?.totalBookings || 0} bookings</Text>
+              {/* <BookOutlined className="text-blue-500" size={12} /> */}
+              {/* <Text className="text-sm">{record.bookingStats?.totalBookings || 0} bookings</Text> */}
             </div>
 
             {record.bookingStats?.completedBookings > 0 && (
@@ -247,24 +247,24 @@ const useServiceContainer = ({ type, refetch }) => {
         </div>
       ),
     },
-    {
-      title: 'Timeline',
-      key: 'timeline',
-      width: 120,
-      render: (_, record) => (
-        <div className="space-y-1">
-          <div className="flex items-center gap-1">
-            <CalendarOutlined className="text-gray-500" size={12} />
-            <Text className="text-sm">{dayjs(record.createdAt).format('DD MMM')}</Text>
-          </div>
-          <Text className="text-xs text-gray-500 block">{dayjs(record.createdAt).fromNow()}</Text>
+    // {
+    //   title: 'Timeline',
+    //   key: 'timeline',
+    //   width: 120,
+    //   render: (_, record) => (
+    //     <div className="space-y-1">
+    //       <div className="flex items-center gap-1">
+    //         <CalendarOutlined className="text-gray-500" size={12} />
+    //         <Text className="text-sm">{dayjs(record.createdAt).format('DD MMM')}</Text>
+    //       </div>
+    //       <Text className="text-xs text-gray-500 block">{dayjs(record.createdAt).fromNow()}</Text>
 
-          {record.updatedAt !== record.createdAt && (
-            <Text className="text-xs text-gray-500 block">Updated: {dayjs(record.updatedAt).format('DD MMM')}</Text>
-          )}
-        </div>
-      ),
-    },
+    //       {record.updatedAt !== record.createdAt && (
+    //         <Text className="text-xs text-gray-500 block">Updated: {dayjs(record.updatedAt).format('DD MMM')}</Text>
+    //       )}
+    //     </div>
+    //   ),
+    // },
     {
       title: 'Actions',
       key: 'actions',
