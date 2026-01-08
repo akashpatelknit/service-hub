@@ -167,7 +167,7 @@ const Header = ({ collapsed, setCollapsed }) => {
               </Avatar>
             </div>
           </Dropdown>
-          <QuickActionsPopover />
+          {/* <QuickActionsPopover /> */}
           {/* <NotificationDrawer /> */}
           <AdminNotifications />
           <Tooltip title="Settings">
