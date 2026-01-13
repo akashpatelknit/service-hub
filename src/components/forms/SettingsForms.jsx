@@ -253,7 +253,7 @@ const SettingsForm = ({ onSuccess, onError, disabled = false }) => {
                   <InputNumber suffix="%" style={{ width: '100%' }} min={0} max={100} placeholder="Enter commission" />
                 </Form.Item>
               </Col>
-              <Col span={8}>
+              {/* <Col span={8}>
                 <Form.Item
                   name="commissionPerBilling"
                   label="Commission Per Billing (%)"
@@ -261,7 +261,7 @@ const SettingsForm = ({ onSuccess, onError, disabled = false }) => {
                 >
                   <InputNumber suffix="%" style={{ width: '100%' }} min={0} max={100} placeholder="Enter commission" />
                 </Form.Item>
-              </Col>
+              </Col> */}
               <Col span={8}>
                 <Form.Item name="platformFee" label="Platform Fee (₹)">
                   <InputNumber prefix="₹" style={{ width: '100%' }} min={0} placeholder="Enter platform fee" />
@@ -322,7 +322,7 @@ const SettingsForm = ({ onSuccess, onError, disabled = false }) => {
       ),
       children: (
         <>
-          <Card title="Payment Methods" className="mb-4">
+          {/* <Card title="Payment Methods" className="mb-4">
             <Row gutter={16}>
               <Col span={8}>
                 <Form.Item name="paymentMethodCash" label="Cash Payment" valuePropName="checked">
@@ -340,7 +340,7 @@ const SettingsForm = ({ onSuccess, onError, disabled = false }) => {
                 </Form.Item>
               </Col>
             </Row>
-          </Card>
+          </Card> */}
 
           <Card title="Wallet Settings" className="mb-4">
             <Row gutter={16}>
@@ -396,40 +396,40 @@ const SettingsForm = ({ onSuccess, onError, disabled = false }) => {
         </>
       ),
     },
-    {
-      key: '4',
-      label: (
-        <span>
-          <BellOutlined /> Notifications
-        </span>
-      ),
-      children: (
-        <Card title="Notification Channels" className="mb-4">
-          <Row gutter={16}>
-            <Col span={6}>
-              <Form.Item name="notificationEmail" label="Email" valuePropName="checked">
-                <Switch checkedChildren="Enabled" unCheckedChildren="Disabled" />
-              </Form.Item>
-            </Col>
-            <Col span={6}>
-              <Form.Item name="notificationSms" label="SMS" valuePropName="checked">
-                <Switch checkedChildren="Enabled" unCheckedChildren="Disabled" />
-              </Form.Item>
-            </Col>
-            <Col span={6}>
-              <Form.Item name="notificationPush" label="Push" valuePropName="checked">
-                <Switch checkedChildren="Enabled" unCheckedChildren="Disabled" />
-              </Form.Item>
-            </Col>
-            {/* <Col span={6}>
-              <Form.Item name="notificationWhatsapp" label="WhatsApp" valuePropName="checked">
-                <Switch checkedChildren="Enabled" unCheckedChildren="Disabled" />
-              </Form.Item>
-            </Col> */}
-          </Row>
-        </Card>
-      ),
-    },
+    // {
+    //   key: '4',
+    //   label: (
+    //     <span>
+    //       <BellOutlined /> Notifications
+    //     </span>
+    //   ),
+    //   children: (
+    //     <Card title="Notification Channels" className="mb-4">
+    //       <Row gutter={16}>
+    //         <Col span={6}>
+    //           <Form.Item name="notificationEmail" label="Email" valuePropName="checked">
+    //             <Switch checkedChildren="Enabled" unCheckedChildren="Disabled" />
+    //           </Form.Item>
+    //         </Col>
+    //         <Col span={6}>
+    //           <Form.Item name="notificationSms" label="SMS" valuePropName="checked">
+    //             <Switch checkedChildren="Enabled" unCheckedChildren="Disabled" />
+    //           </Form.Item>
+    //         </Col>
+    //         <Col span={6}>
+    //           <Form.Item name="notificationPush" label="Push" valuePropName="checked">
+    //             <Switch checkedChildren="Enabled" unCheckedChildren="Disabled" />
+    //           </Form.Item>
+    //         </Col>
+    //         {/* <Col span={6}>
+    //           <Form.Item name="notificationWhatsapp" label="WhatsApp" valuePropName="checked">
+    //             <Switch checkedChildren="Enabled" unCheckedChildren="Disabled" />
+    //           </Form.Item>
+    //         </Col> */}
+    //       </Row>
+    //     </Card>
+    //   ),
+    // },
     {
       key: '5',
       label: (
