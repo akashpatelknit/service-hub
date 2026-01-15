@@ -38,12 +38,12 @@ const Header = ({ collapsed, setCollapsed }) => {
   };
 
   const userMenuItems = [
-    {
-      key: 'profile',
-      icon: <UserOutlined />,
-      label: 'Profile',
-      onClick: () => navigate('/profile'),
-    },
+    // {
+    //   key: 'profile',
+    //   icon: <UserOutlined />,
+    //   label: 'Profile',
+    //   onClick: () => navigate('/profile'),
+    // },
     {
       key: 'settings',
       icon: <SettingOutlined />,

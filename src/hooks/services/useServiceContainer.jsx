@@ -82,11 +82,11 @@ const useServiceContainer = ({ type, refetch }) => {
                 </Tag>
               )}
             </div>
-            <Text className="text-gray-600 text-sm block truncate">Category: {record.category || 'Not specified'}</Text>
-            <div className="flex items-center gap-2 mt-1">
+            {/* <Text className="text-gray-600 text-sm block truncate">Category: {record.category || 'Not specified'}</Text> */}
+            {/* <div className="flex items-center gap-2 mt-1">
               <Text className="text-xs text-gray-500">ID: {record._id.slice(-8)}</Text>
-              {/* <Text className="text-xs text-gray-500">Priority: {record.priority || 0}</Text> */}
-            </div>
+              <Text className="text-xs text-gray-500">Priority: {record.priority || 0}</Text>
+            </div> */}
           </div>
         </div>
       ),
@@ -160,13 +160,13 @@ const useServiceContainer = ({ type, refetch }) => {
               {record.availability?.isAvailable ? 'Available' : 'Unavailable'}
             </Tag>
           </div>
-
+{/* 
           {record.availability?.workingHours && (
             <div className="text-xs text-gray-600">
               <CalendarOutlined className="mr-1" />
               Working days: {Object.values(record.availability.workingHours).filter((day) => day.isAvailable).length}/7
             </div>
-          )}
+          )} */}
 
           <div className="space-y-1">
             <div className="flex items-center gap-2">
@@ -273,14 +273,14 @@ const useServiceContainer = ({ type, refetch }) => {
       render: (_, record) => (
         <Space direction="vertical" size="small" className="w-full">
           <Space size="small">
-            <Tooltip title="View Details">
+            {/* <Tooltip title="View Details">
               <Button
                 size="small"
                 onClick={() => navigate(`/services/${record._id}`)}
                 icon={<EyeOutlined />}
                 className="text-blue-600"
               />
-            </Tooltip>
+            </Tooltip> */}
             {type === 'pending' && (
               <Dropdown
                 overlay={

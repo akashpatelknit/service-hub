@@ -83,6 +83,13 @@ const useBookingContainer = (refetch) => {
       priority: 5,
       description: 'Booking cancelled by admin',
     },
+    expired: {
+      color: 'gray',
+      icon: <CloseCircleOutlined />,
+      label: 'Expired',
+      priority: 5,
+      description: 'Booking expired',
+    },
   };
 
   const paymentStatusConfig = {
