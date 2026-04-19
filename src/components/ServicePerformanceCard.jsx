@@ -14,7 +14,7 @@ import {
   Area,
   AreaChart,
 } from 'recharts';
-import { Calendar, TrendingUp, TrendingDown, DollarSign, Users, Star, CheckCircle, Clock } from 'lucide-react';
+import { TrendingUp, TrendingDown, DollarSign, Users, Star, CheckCircle, Clock } from 'lucide-react';
 
 const AdminDashboardStats = () => {
   const [dateRange, setDateRange] = useState('7days');
