@@ -1,10 +1,12 @@
-import { Router } from 'express';
-import { authenticateUser, verifyOtp } from '../../../controllers/customer/auth.controller.js';
+import express from 'express';
+const router = express.Router();
 
-const router = Router();
+router.route('/register').post();
+router.route('/login').post();
+router.route('/verify-email-otp').post();
+router.route('/profile').get();
+router.route('/refresh-token').post();
+router.route('/logout').post();
 
-// User Authentication
-router.post('/authenticate', authenticateUser);
-router.post('/verify', verifyOtp);
 
 export default router;
