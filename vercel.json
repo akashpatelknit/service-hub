@@ -1,6 +1,1 @@
-{
-  "routes": [
-    { "src": "/maintenance.html", "dest": "/maintenance.html" },
-    { "src": "/(.*)", "dest": "/maintenance.html" }
-  ]
-}
+{ "routes": [{ "src": "/[^.]+", "dest": "/", "status": 200 }] }
