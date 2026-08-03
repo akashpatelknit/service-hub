@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Drawer, message } from 'antd';
 import { ToolOutlined, CheckCircleOutlined, StopOutlined } from '@ant-design/icons';
 import { PageHeader, StatCard, Button } from '@/components/ds';
+import { useBreakpoint } from '@/hooks/useBreakpoint';
 import ServiceTable from './ServiceTable';
 import ServiceForm from './ServiceForm';
 import { useServices, useCreateService, useUpdateService, useDeleteService } from '../hooks/useServices';
@@ -15,6 +16,7 @@ import { useServiceGroups } from '../hooks/useServiceGroups';
 // Templates" page. Category/Subcategory/Service Group are filters here, not URL
 // nesting, so admins don't have to drill through 3 pages just to see all services.
 const ServiceScreen = () => {
+  const { isMobile } = useBreakpoint();
   const [searchParams, setSearchParams] = useSearchParams();
   const serviceGroupId = searchParams.get('serviceGroup') || undefined;
 
@@ -99,7 +101,7 @@ const ServiceScreen = () => {
         subtitle="Admin-authored catalog leaf — price and duration are fixed here. Vendors request to offer these."
       />
 
-      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div className="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
         <StatCard icon={<ToolOutlined />} label="Total Services" value={total} tone="brand" tag="Overview" caption="All services" />
         <StatCard icon={<CheckCircleOutlined />} label="Active" value={activeCount} tone="success" tag="Active" caption="This page" />
         <StatCard icon={<StopOutlined />} label="Inactive" value={items.length - activeCount} tone="danger" tag="Inactive" caption="This page" />
@@ -157,7 +159,7 @@ const ServiceScreen = () => {
         title={drawerService ? 'Edit Service' : 'Add Service'}
         open={drawerService !== undefined}
         onClose={closeDrawer}
-        width={520}
+        width={isMobile ? '100%' : 520}
         destroyOnClose
       >
         <ServiceForm

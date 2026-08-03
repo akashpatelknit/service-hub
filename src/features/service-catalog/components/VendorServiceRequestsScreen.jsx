@@ -64,11 +64,11 @@ const VendorServiceRequestsScreen = () => {
       title: 'Vendor',
       dataIndex: 'vendor',
       render: (vendor) => (
-        <div>
-          <div className="font-medium text-ink-primary dark:text-ink-primary-dark">
+        <div className="min-w-0">
+          <div className="truncate font-medium text-ink-primary dark:text-ink-primary-dark">
             {vendor?.firstName} {vendor?.lastName}
           </div>
-          <div className="text-xs text-ink-muted dark:text-ink-muted-dark">{vendor?.phoneNumber || vendor?.email}</div>
+          <div className="truncate text-xs text-ink-muted dark:text-ink-muted-dark">{vendor?.phoneNumber || vendor?.email}</div>
         </div>
       ),
     },
@@ -76,9 +76,9 @@ const VendorServiceRequestsScreen = () => {
       title: 'Service',
       dataIndex: 'service',
       render: (service) => (
-        <div>
-          <div className="font-medium text-ink-primary dark:text-ink-primary-dark">{service?.name}</div>
-          <div className="text-xs text-ink-muted dark:text-ink-muted-dark">
+        <div className="min-w-0">
+          <div className="truncate font-medium text-ink-primary dark:text-ink-primary-dark">{service?.name}</div>
+          <div className="truncate text-xs text-ink-muted dark:text-ink-muted-dark">
             ₹{service?.price} · {service?.durationMins} min
           </div>
         </div>
@@ -128,7 +128,7 @@ const VendorServiceRequestsScreen = () => {
         subtitle="Vendors requesting to offer catalog services"
       />
 
-      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
         <StatCard icon={<TeamOutlined />} label="Total Requests" value={total} tone="brand" tag="Overview" caption="All requests" />
         <StatCard icon={<ClockCircleOutlined />} label="Pending" value={pendingCount} tone="warning" tag="Pending" caption="This page" />
       </div>

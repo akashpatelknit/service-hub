@@ -1,4 +1,4 @@
-import { lightTheme, darkTheme, radius, shadows } from "./src/theme/tokens.js";
+import { lightTheme, darkTheme, radius, shadows, breakpoints } from "./src/theme/tokens.js";
 
 /**
  * Design-system color tokens are added under new names (primary, secondary, danger,
@@ -37,6 +37,12 @@ export default {
   content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
   theme: {
     extend: {
+      // Same numeric values as Tailwind's stock sm/lg — kept here only so tokens.js
+      // stays the single source of truth (see src/hooks/useBreakpoint.js).
+      screens: {
+        sm: `${breakpoints.sm}px`,
+        lg: `${breakpoints.lg}px`,
+      },
       colors: {
         // legacy tokens — untouched, still relied on by pages outside Step 4 scope
         cardbg: "#F9F9F9",

@@ -33,6 +33,12 @@
   border-bottom: none;
 }
 
+/* Enlarge the row-checkbox hit area to ~44px without inflating the glyph itself. */
+.ds-table .ant-checkbox-wrapper {
+  padding: 10px;
+  margin: -10px;
+}
+
 .dark .ds-table .ant-table-thead > tr > th {
   background: #171a21;
   color: #b0b4be;

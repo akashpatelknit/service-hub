@@ -17,6 +17,14 @@
  * already shipped. Swap `primary` below if the real reference uses a different green.
  */
 
+// Single boundary pair drives every responsive decision in the app — mirrored into
+// tailwind.config.js `theme.extend.screens` and consumed by src/hooks/useBreakpoint.js,
+// so JS-based responsive logic and Tailwind's sm:/lg: classes never drift apart.
+export const breakpoints = {
+  sm: 640, // < sm = mobile
+  lg: 1024, // sm–lg = tablet, >= lg = desktop
+};
+
 export const radius = {
   sm: 6, // small chips, inner controls
   md: 8, // buttons, inputs, filter dropdown trigger

@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import PropTypes from 'prop-types';
 import { Card, Table, Dropdown, Modal, Skeleton, Input, Select, Pagination } from 'antd';
-import { SearchOutlined, MoreOutlined, FilterOutlined, EditOutlined, StopOutlined } from '@ant-design/icons';
+import { SearchOutlined, MoreOutlined, FilterOutlined, EditOutlined, StopOutlined, DownOutlined } from '@ant-design/icons';
+import { useBreakpoint } from '@/hooks/useBreakpoint';
 import Button from './Button';
 import EmptyState from './EmptyState';
 import './data-table.css';
@@ -55,6 +56,90 @@ const buildActionsColumn = (resolveActions) => ({
   },
 });
 
+// A column is "hideable" (demoted to the mobile disclosure) when it carries antd's
+// `responsive` marker — reused as pure metadata here, never passed through to antd's
+// own (differently-thresholded) responsive engine. The actions column is always
+// essential, regardless of its own markers. `mobileHidden` drops a column from the
+// mobile row entirely (e.g. a thumbnail column that can't render as inline text).
+const isActionsColumn = (column) => column.key === '__actions';
+const isHideableColumn = (column) => !isActionsColumn(column) && Array.isArray(column.responsive) && column.responsive.length > 0;
+
+const sanitizeColumn = ({ responsive, mobileLabel, mobileHidden, ...rest }) => rest;
+
+const getColumnValue = (column, record) => {
+  const raw = column.dataIndex !== undefined ? record[column.dataIndex] : undefined;
+  return column.render ? column.render(raw, record) : raw;
+};
+
+const HideableFieldsList = ({ columns, record }) => (
+  <div className="flex flex-wrap gap-x-8 gap-y-3">
+    {columns.map((column) => (
+      <div key={column.key ?? column.dataIndex}>
+        <div className="text-xs font-medium uppercase tracking-wide text-ink-muted dark:text-ink-muted-dark">
+          {column.mobileLabel ?? column.title}
+        </div>
+        <div className="text-sm text-ink-primary dark:text-ink-primary-dark">{getColumnValue(column, record)}</div>
+      </div>
+    ))}
+  </div>
+);
+
+HideableFieldsList.propTypes = {
+  columns: PropTypes.array.isRequired,
+  record: PropTypes.object.isRequired,
+};
+
+// Built-in mobile row, used whenever a table doesn't pass its own `mobileCard`
+// override. A dense single line per record (title + inline fields + actions),
+// derived from the same `columns` config every desktop table already uses — no
+// separate per-page mobile component needed. Fields the desktop table demotes via
+// `responsive` collapse behind a "Show details" disclosure instead of a horizontal
+// scroll or a second component.
+const CompactMobileRow = ({ record, essentialColumns, hideableColumns, actionsColumn }) => {
+  const [expanded, setExpanded] = useState(false);
+  const displayColumns = essentialColumns.filter((c) => !c.mobileHidden);
+  const [titleColumn, ...inlineColumns] = displayColumns;
+
+  return (
+    <div>
+      <div className="flex items-center gap-3">
+        <div className="min-w-0 flex-1">{titleColumn ? getColumnValue(titleColumn, record) : null}</div>
+        {inlineColumns.map((column) => (
+          <div key={column.key ?? column.dataIndex} className="shrink-0 text-sm text-ink-secondary dark:text-ink-secondary-dark">
+            {getColumnValue(column, record)}
+          </div>
+        ))}
+        {actionsColumn && <div className="shrink-0">{actionsColumn.render(undefined, record)}</div>}
+      </div>
+
+      {hideableColumns.length > 0 && (
+        <div className="mt-1">
+          <button
+            type="button"
+            onClick={() => setExpanded((v) => !v)}
+            className="flex min-h-[44px] items-center gap-1 text-xs font-medium text-secondary dark:text-secondary-dark"
+          >
+            {expanded ? 'Hide details' : 'Show details'}
+            <DownOutlined className={`transition-transform duration-300 ${expanded ? 'rotate-180' : ''}`} style={{ fontSize: 10 }} />
+          </button>
+          {expanded && (
+            <div className="mt-1 rounded-md bg-surface-sunken p-3 dark:bg-surface-dark-sunken">
+              <HideableFieldsList columns={hideableColumns} record={record} />
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
+
+CompactMobileRow.propTypes = {
+  record: PropTypes.object.isRequired,
+  essentialColumns: PropTypes.array.isRequired,
+  hideableColumns: PropTypes.array.isRequired,
+  actionsColumn: PropTypes.object,
+};
+
 const DataTable = ({
   columns,
   data = [],
@@ -87,6 +172,7 @@ const DataTable = ({
   mobileCard,
   rowClassName,
 }) => {
+  const { isMobile } = useBreakpoint();
   const [internalSelectedKeys, setInternalSelectedKeys] = useState([]);
   const selection = selectedRowKeys ?? internalSelectedKeys;
   const setSelection = onSelectedRowKeysChange ?? setInternalSelectedKeys;
@@ -107,7 +193,14 @@ const DataTable = ({
       ].filter(Boolean));
 
   const hasRowActions = Boolean(actions || onEdit || onDeactivate);
-  const resolvedColumns = hasRowActions ? [...columns, buildActionsColumn(resolveActions)] : columns;
+  // The actions column either comes from the generic `actions`/`onEdit`/`onDeactivate`
+  // resolver above, or — for tables with per-row-conditional actions (e.g. Vendor
+  // Requests) — is already authored directly into `columns` as `key: '__actions'`.
+  const allColumns = hasRowActions ? [...columns, buildActionsColumn(resolveActions)] : columns;
+  const actionsColumn = allColumns.find(isActionsColumn);
+  const dataColumns = allColumns.filter((c) => !isActionsColumn(c));
+  const essentialColumns = dataColumns.filter((c) => !isHideableColumn(c));
+  const hideableColumns = dataColumns.filter(isHideableColumn);
 
   const isEmpty = !loading && data.length === 0;
   const showToolbar = Boolean(onSearch || filters.length > 0 || primaryAction || secondaryAction || toolbarExtra);
@@ -115,8 +208,13 @@ const DataTable = ({
   const limit = pagination?.limit || 10;
   const currentPage = pagination?.currentPage || 1;
   const total = pagination?.total ?? data.length;
+  const totalPages = Math.max(1, Math.ceil(total / limit));
   const rangeStart = total === 0 ? 0 : (currentPage - 1) * limit + 1;
   const rangeEnd = Math.min(currentPage * limit, total);
+
+  // Tablet renders the same columns as desktop (only mobile demotes/hides fields) —
+  // narrower tablet widths fall back on the table's existing horizontal scroll.
+  const tableColumns = allColumns.map(sanitizeColumn);
 
   return (
     <Card className="!rounded-card !border-line dark:!border-line-dark !bg-surface dark:!bg-surface-dark !shadow-card-light dark:!shadow-card-dark transition-theme" styles={{ body: { padding: 0 } }}>
@@ -150,16 +248,16 @@ const DataTable = ({
                   showSearch={f.showSearch}
                   optionFilterProp={f.showSearch ? 'label' : undefined}
                   disabled={f.disabled}
-                  className={f.className || 'w-40'}
+                  className={f.className || 'w-full sm:w-40'}
                 />
               ))}
               {secondaryAction && (
-                <Button variant="secondary" icon={secondaryAction.icon} onClick={secondaryAction.onClick}>
+                <Button variant="secondary" icon={secondaryAction.icon} onClick={secondaryAction.onClick} className="w-full sm:w-auto">
                   {secondaryAction.label}
                 </Button>
               )}
               {primaryAction && (
-                <Button variant="primary" icon={primaryAction.icon} onClick={primaryAction.onClick}>
+                <Button variant="primary" icon={primaryAction.icon} onClick={primaryAction.onClick} className="w-full sm:w-auto">
                   {primaryAction.label}
                 </Button>
               )}
@@ -182,36 +280,69 @@ const DataTable = ({
             onAction={primaryAction?.onClick}
           />
         )
-      ) : (
-        <>
-          <div className={mobileCard ? 'hidden md:block' : ''}>
-            <Table
-              className="ds-table"
-              columns={resolvedColumns}
-              dataSource={data}
-              rowKey={rowKey}
-              pagination={false}
-              rowSelection={{
-                selectedRowKeys: selection,
-                onChange: setSelection,
-              }}
-              scroll={{ x: 'max-content' }}
-              size="middle"
-              rowClassName={(record) => rowClassName?.(record) ?? (record.isDeleted ? 'row-deleted' : '')}
-            />
-          </div>
-          {mobileCard && (
-            <div className="divide-y divide-line dark:divide-line-dark md:hidden">
-              {data.map((record) => (
-                <div key={record[rowKey]} className="p-4">
-                  {mobileCard(record)}
-                </div>
-              ))}
+      ) : isMobile ? (
+        <div className="divide-y divide-line dark:divide-line-dark">
+          {data.map((record) => (
+            <div key={record[rowKey]} className="px-4 py-3">
+              {mobileCard ? (
+                mobileCard(record)
+              ) : (
+                <CompactMobileRow
+                  record={record}
+                  essentialColumns={essentialColumns}
+                  hideableColumns={hideableColumns}
+                  actionsColumn={actionsColumn}
+                />
+              )}
             </div>
-          )}
+          ))}
+        </div>
+      ) : (
+        <Table
+          className="ds-table"
+          columns={tableColumns}
+          dataSource={data}
+          rowKey={rowKey}
+          pagination={false}
+          rowSelection={{
+            selectedRowKeys: selection,
+            onChange: setSelection,
+          }}
+          scroll={{ x: 'max-content' }}
+          size="middle"
+          rowClassName={(record) => rowClassName?.(record) ?? (record.isDeleted ? 'row-deleted' : '')}
+        />
+      )}
 
-          {pagination && (
-            <div className="flex flex-col items-center justify-between gap-3 border-t border-line dark:border-line-dark px-4 py-3 sm:flex-row transition-theme">
+      {!loading && !isEmpty && pagination && (
+        <div className="flex flex-col items-center justify-between gap-3 border-t border-line dark:border-line-dark px-4 py-3 sm:flex-row transition-theme">
+          {isMobile ? (
+            <div className="flex w-full flex-col items-center gap-2">
+              <span className="text-sm tabular-nums text-ink-muted dark:text-ink-muted-dark">
+                {rangeStart}-{rangeEnd} of {total}
+              </span>
+              <div className="flex w-full items-center justify-between gap-3">
+                <Button
+                  variant="secondary"
+                  disabled={currentPage <= 1}
+                  onClick={() => onPaginationChange?.({ page: currentPage - 1, limit })}
+                >
+                  Prev
+                </Button>
+                <span className="text-sm text-ink-secondary dark:text-ink-secondary-dark">
+                  Page {currentPage} of {totalPages}
+                </span>
+                <Button
+                  variant="secondary"
+                  disabled={currentPage >= totalPages}
+                  onClick={() => onPaginationChange?.({ page: currentPage + 1, limit })}
+                >
+                  Next
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <>
               <div className="flex items-center gap-2 text-sm text-ink-secondary dark:text-ink-secondary-dark">
                 <span>Show</span>
                 <Select
@@ -235,9 +366,9 @@ const DataTable = ({
                   onChange={(page) => onPaginationChange?.({ page, limit })}
                 />
               </div>
-            </div>
+            </>
           )}
-        </>
+        </div>
       )}
     </Card>
   );

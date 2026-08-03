@@ -120,7 +120,7 @@ const ServiceForm = ({ initialValues, defaultServiceGroupId, onSubmit, submittin
         <Input.TextArea rows={3} placeholder="Optional" />
       </Form.Item>
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Form.Item label="Price (₹)" name="price" rules={[{ required: true, message: 'Price is required' }]}>
           <InputNumber min={0} className="w-full" />
         </Form.Item>

@@ -2,12 +2,14 @@ import { useState } from 'react';
 import { Drawer, message } from 'antd';
 import { GiftOutlined, CheckCircleOutlined, StopOutlined } from '@ant-design/icons';
 import { PageHeader, StatCard } from '@/components/ds';
+import { useBreakpoint } from '@/hooks/useBreakpoint';
 import AddOnTable from './AddOnTable';
 import AddOnForm from './AddOnForm';
 import { useAddOns, useCreateAddOn, useUpdateAddOn, useDeleteAddOn } from '../hooks/useAddOns';
 import { useServices } from '../hooks/useServices';
 
 const AddOnScreen = () => {
+  const { isMobile } = useBreakpoint();
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(20);
   const [isActive, setIsActive] = useState(undefined);
@@ -67,7 +69,7 @@ const AddOnScreen = () => {
         subtitle="Optional extras linked to a Service or Service Group"
       />
 
-      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div className="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
         <StatCard icon={<GiftOutlined />} label="Total Add-ons" value={total} tone="brand" tag="Overview" caption="All add-ons" />
         <StatCard icon={<CheckCircleOutlined />} label="Active" value={activeCount} tone="success" tag="Active" caption="This page" />
         <StatCard icon={<StopOutlined />} label="Inactive" value={items.length - activeCount} tone="danger" tag="Inactive" caption="This page" />
@@ -102,7 +104,7 @@ const AddOnScreen = () => {
         title={drawerAddOn ? 'Edit Add-on' : 'Add Add-on'}
         open={drawerAddOn !== undefined}
         onClose={closeDrawer}
-        width={480}
+        width={isMobile ? '100%' : 480}
         destroyOnClose
       >
         <AddOnForm

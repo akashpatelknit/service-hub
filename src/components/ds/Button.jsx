@@ -36,7 +36,7 @@ const Button = ({ variant = 'primary', tone = 'primary', danger = false, icon, c
         type="text"
         shape="circle"
         icon={icon}
-        className={`flex h-9 w-9 items-center justify-center border-0 transition-theme ${toneClasses[effectiveTone]} ${toneHoverBg[effectiveTone]} ${className}`}
+        className={`flex h-11 w-11 items-center justify-center border-0 transition-theme ${toneClasses[effectiveTone]} ${toneHoverBg[effectiveTone]} ${className}`}
       >
         {children}
       </AntdButton>

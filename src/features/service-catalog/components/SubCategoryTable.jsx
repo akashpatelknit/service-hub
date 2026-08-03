@@ -2,7 +2,7 @@ import PropTypes from 'prop-types';
 import { Image } from 'antd';
 import { useNavigate } from 'react-router-dom';
 import { EditOutlined, DeleteOutlined, ArrowRightOutlined, TagsOutlined, PlusOutlined } from '@ant-design/icons';
-import { DataTable, StatusBadge, EmptyState, Button } from '@/components/ds';
+import { DataTable, StatusBadge, EmptyState } from '@/components/ds';
 
 const SubCategoryTable = ({
   data,
@@ -24,6 +24,7 @@ const SubCategoryTable = ({
       title: 'Image',
       dataIndex: 'image',
       width: 64,
+      mobileHidden: true,
       render: (image) =>
         image ? (
           <Image src={image.url} alt="" width={40} height={40} className="rounded-lg object-cover" />
@@ -36,13 +37,13 @@ const SubCategoryTable = ({
       dataIndex: 'name',
       sorter: (a, b) => a.name.localeCompare(b.name),
       render: (name, record) => (
-        <div>
-          <div className="font-medium text-ink-primary dark:text-ink-primary-dark">{name}</div>
-          <div className="text-xs text-ink-muted dark:text-ink-muted-dark">{record.slug}</div>
+        <div className="min-w-0">
+          <div className="truncate font-medium text-ink-primary dark:text-ink-primary-dark">{name}</div>
+          <div className="truncate text-xs text-ink-muted dark:text-ink-muted-dark">{record.slug}</div>
         </div>
       ),
     },
-    { title: 'Sort Order', dataIndex: 'sortOrder', width: 110, responsive: ['md'], sorter: (a, b) => a.sortOrder - b.sortOrder },
+    { title: 'Sort Order', dataIndex: 'sortOrder', width: 110, sorter: (a, b) => a.sortOrder - b.sortOrder },
     {
       title: 'Status',
       dataIndex: 'isActive',
@@ -102,35 +103,6 @@ const SubCategoryTable = ({
           onAction={onAddSubcategory}
         />
       }
-      mobileCard={(record) => (
-        <div className="flex items-start gap-3">
-          {record.image ? (
-            <Image src={record.image.url} alt="" width={44} height={44} className="rounded-lg object-cover" />
-          ) : (
-            <div className="h-11 w-11 shrink-0 rounded-lg bg-surface-sunken dark:bg-surface-dark-sunken" />
-          )}
-          <div className="min-w-0 flex-1">
-            <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0">
-                <div className="truncate font-medium text-ink-primary dark:text-ink-primary-dark">{record.name}</div>
-                <div className="truncate text-xs text-ink-muted dark:text-ink-muted-dark">{record.slug}</div>
-              </div>
-              <StatusBadge tone={record.isActive ? 'success' : 'danger'} label={record.isActive ? 'Active' : 'Inactive'} />
-            </div>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <Button variant="secondary" onClick={() => navigate(`/categories/${categoryId}/${record._id}`)}>
-                Service Groups
-              </Button>
-              <Button variant="secondary" onClick={() => onEdit(record)}>
-                Edit
-              </Button>
-              <Button variant="secondary" danger onClick={() => onDelete(record)}>
-                Delete
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
     />
   );
 };

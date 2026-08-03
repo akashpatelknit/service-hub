@@ -10,6 +10,7 @@ import {
 } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 
+import { useBreakpoint } from '@/hooks/useBreakpoint';
 import QuickActionsPopover from '@/components/common/header/QuickActionsPopover';
 import { useLogout, useAuthStore } from '@/features/auth';
 import NotificationDrawer from '@/components/drawer/NotificationDrawer';
@@ -29,8 +30,9 @@ import ThemeToggle from '@/components/common/header/ThemeToggle';
 //   </Tooltip>
 // );
 
-const Header = ({ collapsed, setCollapsed }) => {
+const Header = ({ collapsed, setCollapsed, onOpenMobileNav = () => {} }) => {
   const navigate = useNavigate();
+  const { isDesktop } = useBreakpoint();
   const [loading, setLoading] = useState(false);
   const logoutMutation = useLogout();
   const { admin } = useAuthStore();
@@ -71,17 +73,19 @@ const Header = ({ collapsed, setCollapsed }) => {
         <div className="flex items-center gap-6 flex-1">
           {/* Menu Toggle & Logo */}
           <div className="flex items-center gap-4">
-            <Tooltip title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
+            <Tooltip title={!isDesktop ? 'Open menu' : collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
               <Button
                 type="text"
                 size="large"
-                onClick={() => setCollapsed(!collapsed)}
-                className="flex items-center justify-center hover:bg-surface-sunken dark:hover:bg-surface-dark-sunken rounded-btn transition-all duration-200 hover:scale-105"
+                onClick={() => (isDesktop ? setCollapsed(!collapsed) : onOpenMobileNav())}
+                className="flex h-11 w-11 items-center justify-center hover:bg-surface-sunken dark:hover:bg-surface-dark-sunken rounded-btn transition-all duration-200 hover:scale-105"
               >
-                {collapsed ? (
+                {isDesktop && collapsed ? (
                   <MenuUnfoldOutlined className="text-ink-secondary dark:text-ink-secondary-dark" />
-                ) : (
+                ) : isDesktop ? (
                   <MenuFoldOutlined className="text-ink-secondary dark:text-ink-secondary-dark" />
+                ) : (
+                  <MenuUnfoldOutlined className="text-ink-secondary dark:text-ink-secondary-dark" />
                 )}
               </Button>
             </Tooltip>
@@ -156,7 +160,7 @@ const Header = ({ collapsed, setCollapsed }) => {
             arrow={{ pointAtCenter: true }}
           >
             <div className="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-surface-sunken dark:hover:bg-surface-dark-sunken cursor-pointer transition-all duration-200 hover:shadow-sm">
-              <div className="hidden md:flex flex-col items-end">
+              <div className="hidden lg:flex flex-col items-end">
                 <span className="font-semibold text-ink-primary dark:text-ink-primary-dark text-sm">{admin?.fullName}</span>
                 <span className="text-xs text-ink-secondary dark:text-ink-secondary-dark">Administrator</span>
               </div>
@@ -179,7 +183,7 @@ const Header = ({ collapsed, setCollapsed }) => {
               size="large"
               onClick={() => navigate('/settings')}
               loading={loading}
-              className="flex items-center justify-center bg-surface-sunken dark:bg-surface-dark-sunken rounded-btn transition-theme"
+              className="hidden lg:flex h-11 w-11 items-center justify-center bg-surface-sunken dark:bg-surface-dark-sunken rounded-btn transition-theme"
               icon={<SettingOutlined className="text-ink-secondary dark:text-ink-secondary-dark" style={{ fontSize: 18 }} />}
             />
           </Tooltip>

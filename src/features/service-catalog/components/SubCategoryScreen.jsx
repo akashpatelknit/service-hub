@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import { Drawer, message } from 'antd';
 import { TagsOutlined, CheckCircleOutlined, StopOutlined } from '@ant-design/icons';
 import { PageHeader, StatCard } from '@/components/ds';
+import { useBreakpoint } from '@/hooks/useBreakpoint';
 import CatalogBreadcrumb from './CatalogBreadcrumb';
 import SubCategoryTable from './SubCategoryTable';
 import SubCategoryForm from './SubCategoryForm';
@@ -10,6 +11,7 @@ import { useSubcategories, useCreateSubcategory, useUpdateSubcategory, useDelete
 import { useCategory } from '../hooks/useCategories';
 
 const SubCategoryScreen = () => {
+  const { isMobile } = useBreakpoint();
   const { categoryId } = useParams();
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(20);
@@ -69,7 +71,7 @@ const SubCategoryScreen = () => {
         subtitle="Second level of the catalog hierarchy"
       />
 
-      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div className="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
         <StatCard icon={<TagsOutlined />} label="Total Subcategories" value={total} tone="brand" tag="Overview" caption="All subcategories" />
         <StatCard icon={<CheckCircleOutlined />} label="Active" value={activeCount} tone="success" tag="Active" caption="This page" />
         <StatCard icon={<StopOutlined />} label="Inactive" value={items.length - activeCount} tone="danger" tag="Inactive" caption="This page" />
@@ -99,7 +101,7 @@ const SubCategoryScreen = () => {
         title={drawerSubcategory ? 'Edit Subcategory' : 'Add Subcategory'}
         open={drawerSubcategory !== undefined}
         onClose={closeDrawer}
-        width={480}
+        width={isMobile ? '100%' : 480}
         destroyOnClose
       >
         <SubCategoryForm

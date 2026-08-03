@@ -5,7 +5,7 @@ import { getIcon } from '../../../utils/iconMapping';
 import { topNavigationItems, navigationGroups, systemNavigationItem, navigationItems } from '../../../constants/navigation';
 import { useTheme } from '@/theme/ThemeProvider';
 
-const Sidebar = ({ collapsed }) => {
+const Sidebar = ({ collapsed, onNavigate = () => {}, topOffset = true }) => {
   const location = useLocation();
   const [openKeys, setOpenKeys] = useState([]);
   const { isDark } = useTheme();
@@ -111,7 +111,7 @@ const Sidebar = ({ collapsed }) => {
   // submenu flyouts, not for leaf items.
   const renderLabel = (label, to) => {
     const link = (
-      <Link to={to} className="menu-link">
+      <Link to={to} className="menu-link" onClick={onNavigate}>
         {label}
       </Link>
     );
@@ -170,7 +170,7 @@ const Sidebar = ({ collapsed }) => {
       style={{
         width: collapsed ? 80 : 260,
       }}
-      className="h-full flex flex-col border-r border-line dark:border-line-dark pt-[72px] pb-2 transition-all duration-300 bg-surface dark:bg-surface-dark"
+      className={`h-full flex flex-col border-r border-line dark:border-line-dark ${topOffset ? 'pt-[72px]' : 'pt-4'} pb-2 transition-all duration-300 bg-surface dark:bg-surface-dark`}
     >
       <div className="flex-1 min-h-0 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100 mt-2 pr-2">
         <Menu

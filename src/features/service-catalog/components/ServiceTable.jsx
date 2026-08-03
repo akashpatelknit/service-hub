@@ -1,7 +1,7 @@
 import PropTypes from 'prop-types';
 import { Image, Rate } from 'antd';
 import { EditOutlined, DeleteOutlined, ToolOutlined, PlusOutlined } from '@ant-design/icons';
-import { DataTable, StatusBadge, EmptyState, Button } from '@/components/ds';
+import { DataTable, StatusBadge, EmptyState } from '@/components/ds';
 
 const ServiceTable = ({
   data,
@@ -29,6 +29,7 @@ const ServiceTable = ({
       title: 'Image',
       dataIndex: 'images',
       width: 64,
+      mobileHidden: true,
       render: (images) =>
         images?.[0] ? (
           <Image src={images[0].url} alt="" width={40} height={40} className="rounded-lg object-cover" />
@@ -42,9 +43,9 @@ const ServiceTable = ({
       width: 400,
       sorter: (a, b) => a.name.localeCompare(b.name),
       render: (name, record) => (
-        <div>
-          <div className="font-medium text-ink-primary dark:text-ink-primary-dark">{name}</div>
-          <div className="text-xs text-ink-muted dark:text-ink-muted-dark">{record.slug}</div>
+        <div className="min-w-0">
+          <div className="truncate font-medium text-ink-primary dark:text-ink-primary-dark">{name}</div>
+          <div className="truncate text-xs text-ink-muted dark:text-ink-muted-dark">{record.slug}</div>
         </div>
       ),
     },
@@ -144,34 +145,6 @@ const ServiceTable = ({
           onAction={onAddService}
         />
       }
-      mobileCard={(record) => (
-        <div className="flex items-start gap-3">
-          {record.images?.[0] ? (
-            <Image src={record.images[0].url} alt="" width={44} height={44} className="rounded-lg object-cover" />
-          ) : (
-            <div className="h-11 w-11 shrink-0 rounded-lg bg-surface-sunken dark:bg-surface-dark-sunken" />
-          )}
-          <div className="min-w-0 flex-1">
-            <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0">
-                <div className="truncate font-medium text-ink-primary dark:text-ink-primary-dark">{record.name}</div>
-                <div className="text-xs text-ink-muted dark:text-ink-muted-dark">
-                  ₹{record.price} · {record.durationMins != null ? `${record.durationMins} min` : '—'}
-                </div>
-              </div>
-              <StatusBadge tone={record.isActive ? 'success' : 'danger'} label={record.isActive ? 'Active' : 'Inactive'} />
-            </div>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <Button variant="secondary" onClick={() => onEdit(record)}>
-                Edit
-              </Button>
-              <Button variant="secondary" danger onClick={() => onDelete(record)}>
-                Delete
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
     />
   );
 };
