@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import socket from '@/socket/socket';
 import { notification } from 'antd';
-import { useAuth } from '@/context/AuthContext';
+import { useAuthStore } from '@/features/auth';
 import NotificationDrawer from '@/components/drawer/NotificationDrawer';
 import { useDataFetch } from '@/hooks/useData';
 import { ENDPOINTS } from '@/apis/endpoints';
@@ -117,7 +117,7 @@ const notificationTemplates = {
 };
 
 const AdminNotifications = () => {
-  const { user } = useAuth();
+  const { admin } = useAuthStore();
   const [api, contextHolder] = notification.useNotification();
   const [notifications, setNotifications] = useState([]);
   const [page, setPage] = useState(1);
@@ -145,9 +145,9 @@ const AdminNotifications = () => {
   };
 
   useEffect(() => {
-    if (!user?._id) return;
+    if (!admin?._id) return;
 
-    socket.emit('registerAdmin', user._id);
+    socket.emit('registerAdmin', admin._id);
 
     socket.on('newBooking', (data) => {
       refetch();
@@ -241,7 +241,7 @@ const AdminNotifications = () => {
       socket.off('walletBalanceLow');
       socket.off('walletSuspended');
     };
-  }, [user?._id]);
+  }, [admin?._id]);
 
   return (
     <div>

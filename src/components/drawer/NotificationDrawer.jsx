@@ -280,8 +280,8 @@ const NotificationDrawer = ({
           <Button
             type="text"
             size="large"
-            className="flex items-center justify-center bg-gray-100 rounded-lg transition-colors hover:bg-gray-200"
-            icon={<BellOutlined className="text-gray-600" style={{ fontSize: 18 }} />}
+            className="flex items-center justify-center bg-surface-sunken dark:bg-surface-dark-sunken rounded-btn transition-theme hover:bg-surface-hover dark:hover:bg-surface-dark-hover"
+            icon={<BellOutlined className="text-ink-secondary dark:text-ink-secondary-dark" style={{ fontSize: 18 }} />}
             onClick={() => setVisible(true)}
           />
         </Badge>

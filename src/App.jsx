@@ -8,7 +8,7 @@ import Login from './pages/login/login';
 import { VendorList, VendorProfile, KYCProfile, AddKYC, AddVendorForm } from './pages/Vendor';
 import Product from './pages/Product';
 
-import ProtectedRoutes from './helper/ProtectedRoutes';
+import { ProtectedRoute, useCurrentAdmin } from './features/auth';
 
 import { Notification } from './pages/Notification';
 import User from './pages/User';
@@ -18,14 +18,9 @@ import { Orders } from './pages/Order';
 
 import OrderDetail from './features/Dashboard/Orders/modules/OrderDetail';
 import ProductInfo from './components/product/ProductInfo';
-import AvailableService from './features/services/modules/AvailableService';
-import RequestedServiceProfile from './components/services/RequestedServiceProfile';
 import { VendorKYCList } from './pages/kyc/Kycs';
-import ServiceTemplateDetails from './components/services/ServiceTemplateDetails';
-import VendorServicePage from './components/services/VendorServicePage';
 import { WalletDetails, WalletTable } from './pages/Wallet';
 import { BankAccountDetails, BankAccountTable } from './pages/BankAccount';
-import { AuthProvider } from './context/AuthContext';
 import Chat from './pages/Chat';
 import Banner from '@/pages/Banner';
 import Booking from '@/pages/Booking';
@@ -35,20 +30,30 @@ import Category from '@/pages/Category';
 import Membership from '@/pages/Membership';
 import Plans from '@/pages/Plans';
 import AddOns from '@/pages/AddOns';
-import ServiceTemplates from '@/pages/ServiceTemplates';
 import Service from '@/pages/Service';
+import ServiceGroup from '@/pages/ServiceGroup';
 import SubCategory from '@/pages/SubCategory';
+import VendorServiceRequests from '@/pages/VendorServiceRequests';
 import Setting from '@/pages/Setting';
 import Withdrawal from '@/pages/Withdrawal';
 import Admin from '@/pages/Admin';
 import Calculator from '@/pages/Calculator';
+import DesignPreview from '@/pages/DesignPreview';
+import DesignPreviewLive from '@/pages/DesignPreviewLive';
 const App = () => {
+  // Kicks off the session bootstrap check on load (see useCurrentAdmin) — this is what
+  // flips isSessionChecked so ProtectedRoute can stop showing its loader.
+  useCurrentAdmin();
+
   return (
-    <AuthProvider>
+    <>
       {/* <RouteChangeHandler /> */}
       <Routes>
         <Route path="/login" element={<Login />} />
-        <Route element={<ProtectedRoutes />}>
+        {/* Scratch/unauthenticated route for design-system review — see DesignPreview.jsx */}
+        <Route path="/design-preview" element={<DesignPreview />} />
+        <Route path="/design-preview/live" element={<DesignPreviewLive />} />
+        <Route element={<ProtectedRoute />}>
           <Route element={<BaseLayout />}>
             <Route path="/" element={<HomePage />} />
             <Route path="/admins" element={<Admin />} />
@@ -77,28 +82,18 @@ const App = () => {
             <Route path="/bookings/cancelled" element={<Booking bookingType="cancelled" />} />,
             <Route path="/reports" element={<Reports />} />
             <Route path="/real-time-monitoring" element={<RealTime />} />
-            {/* // Category Routes - CATEGOTY MANAGEMENT  */}
-            <Route path="/service/categories" element={<Category type="service" />} />
-            <Route path="/product/categories" element={<Category type="product" />} />
-            <Route path="/categories/:categoryId" element={<SubCategory />} />
-            <Route path="/categories/:categoryId/:subcategoryId" element={<AvailableService />} />
+            {/* // Service Catalog Routes - CATEGORY -> SUBCATEGORY -> SERVICE GROUP hierarchy,
+                plus flat Services (leaf-level "templates") and Vendor Requests management */}
             <Route path="/categories" element={<Category />} />
+            <Route path="/categories/:categoryId" element={<SubCategory />} />
+            <Route path="/categories/:categoryId/:subcategoryId" element={<ServiceGroup />} />
+            <Route path="/services" element={<Service />} />
+            <Route path="/vendor-service-requests" element={<VendorServiceRequests />} />
             {/* // Product  Routes - PRODUCT MANAGEMENT  */}
             <Route path="/products" element={<Product />} />
             <Route path="/products/:id" element={<ProductInfo />} />
             {/* <Route path="/products/add" element={<AddProduct />} />
             <Route path="/products/edit/:id" element={<EditProduct />} /> */}
-            {/* // Service Templates  Routes - SERVICE TEMPLATES MANAGEMENT  */}
-            <Route path="/service-template" element={<ServiceTemplates />} />
-            <Route path="/services-template/:id" element={<ServiceTemplateDetails />} />
-            {/* <Route path="/service-template/add" element={<CreateServiceTemplate type="add" />} />
-            <Route path="/service-template/edit" element={<CreateServiceTemplate type="edit" />} /> */}
-            <Route path="/services" element={<Service type="approved" />} />
-            <Route path="/services/requested" element={<Service type="pending" />} />
-            <Route path="/services/requested/:id" element={<RequestedServiceProfile />} />
-            {/* // <Route path="/services/:id" element={<ServiceCard />} /> */}
-            <Route path="/services/:id" element={<VendorServicePage />} />
-            {/* <Route path="/service/edit/:id" element={<AddServiceForm />} /> */}
             <Route path="/settings" element={<Setting />} />
             <Route path="/transactions" element={<Transactions />} />
             <Route path="/transactions/payments" element={<Transactions />} />
@@ -136,7 +131,7 @@ const App = () => {
           </Route>
         </Route>
       </Routes>
-    </AuthProvider>
+    </>
   );
 };
 

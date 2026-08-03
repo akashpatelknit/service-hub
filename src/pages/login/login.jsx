@@ -1,28 +1,14 @@
-import { useState } from 'react';
-import { Eye, EyeOff, Shield, Users, Calendar, TrendingUp } from 'lucide-react';
+import { Shield, Users, Calendar, TrendingUp } from 'lucide-react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
-import { Avatar } from 'antd';
+
+import { LoginForm, useAuthStore } from '../../features/auth';
 
 const AdminLogin = () => {
   const navigate = useNavigate();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(false);
-  const { login, isAuthenticated, loading } = useAuth();
+  const { isAuthenticated } = useAuthStore();
   const location = useLocation();
 
   const from = location.state?.from?.pathname || '/';
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    const result = await login(email, password);
-
-    if (result.success) {
-      navigate('/');
-    }
-  };
 
   if (isAuthenticated) return <Navigate to={from} replace />;
 
@@ -73,7 +59,7 @@ const AdminLogin = () => {
         <div className="sm:mx-auto sm:w-full sm:max-w-md">
           {/* Logo */}
           <div className="flex justify-center mb-8">
-            <img src="/homekrew.png" width={'50%'} />
+            <img src="/servicehub-logo.svg" alt="ServiceHub" width={'50%'} />
           </div>
 
           {/* Header */}
@@ -84,81 +70,7 @@ const AdminLogin = () => {
 
           {/* Form */}
           <div className="bg-white px-8 py-10 shadow-xl rounded-2xl border border-gray-100">
-            <div className="space-y-6">
-              {/* Email Input */}
-              <div>
-                <label htmlFor="email" className="block text-sm font-semibold text-gray-700 mb-2">
-                  Email Address
-                </label>
-                <input
-                  id="email"
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200 text-gray-900 placeholder-gray-500"
-                  placeholder="admin@company.com"
-                />
-              </div>
-
-              {/* Password Input */}
-              <div>
-                <label htmlFor="password" className="block text-sm font-semibold text-gray-700 mb-2">
-                  Password
-                </label>
-                <div className="relative">
-                  <input
-                    id="password"
-                    type={showPassword ? 'text' : 'password'}
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="w-full px-4 py-3 pr-12 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200 text-gray-900 placeholder-gray-500"
-                    placeholder="Enter your password"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600"
-                  >
-                    {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-                  </button>
-                </div>
-              </div>
-
-              {/* Remember Me & Forgot Password */}
-              {/* <div className="flex items-center justify-between">
-                <label className="flex items-center">
-                  <input
-                    type="checkbox"
-                    checked={rememberMe}
-                    onChange={(e) => setRememberMe(e.target.checked)}
-                    className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                  />
-                  <span className="ml-2 text-sm text-gray-600">Remember me</span>
-                </label>
-                <a href="#" className="text-sm text-blue-600 hover:text-blue-500 font-medium">
-                  Forgot password?
-                </a>
-              </div> */}
-
-              {/* Submit Button */}
-              <button
-                type="button"
-                onClick={handleSubmit}
-                disabled={loading}
-                className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white py-3 px-4 rounded-lg font-semibold hover:from-blue-700 hover:to-indigo-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg"
-              >
-                {loading ? (
-                  <div className="flex items-center justify-center">
-                    <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
-                    Signing in...
-                  </div>
-                ) : (
-                  'Sign In to Dashboard'
-                )}
-              </button>
-            </div>
+            <LoginForm onSuccess={() => navigate(from, { replace: true })} />
 
             {/* Security Notice */}
             <div className="mt-6 p-4 bg-gray-50 rounded-lg border border-gray-200">
@@ -173,16 +85,6 @@ const AdminLogin = () => {
               </div>
             </div>
           </div>
-
-          {/* Footer */}
-          {/* <div className="mt-8 text-center">
-            <p className="text-sm text-gray-500">
-              Need help? Contact{' '}
-              <a href="#" className="text-blue-600 hover:text-blue-500 font-medium">
-                IT Support
-              </a>
-            </p>
-          </div> */}
         </div>
       </div>
     </div>

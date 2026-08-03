@@ -14,7 +14,7 @@ const BaseLayout = () => {
   const showBackButton = pathSegments.length === 2 || pathSegments.length === 3;
 
   return (
-    <div className="flex h-screen overflow-hidden">
+    <div className="flex h-screen overflow-hidden bg-page dark:bg-page-dark transition-theme">
       {/* Sidebar */}
       <div className={`transition-all duration-300 ease-in-out ${collapsed ? 'w-[80px]' : 'w-[256px]'}`}>
         <Sidebar collapsed={collapsed} setCollapsed={setCollapsed} />
@@ -26,7 +26,7 @@ const BaseLayout = () => {
         <Header collapsed={collapsed} setCollapsed={setCollapsed} />
 
         {/* Scrollable Content Area */}
-        <div className="flex-1 p-5 mt-[70px] overflow-auto">
+        <div className="flex-1 p-5 mt-[70px] overflow-auto bg-page dark:bg-page-dark transition-theme">
           {/* {showBackButton && (
             <Button onClick={() => navigate(-1)} icon={<LeftOutlined />} className="mb-4">
               Back

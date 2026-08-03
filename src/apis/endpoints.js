@@ -1,15 +1,19 @@
 export const ENDPOINTS = {
+  // Admin dashboard authenticates only as Admin — backend also exposes the identical
+  // shape under /auth/user and /auth/vendor for the other identities.
+  AUTH: {
+    LOGIN: '/auth/admin/login',
+    LOGOUT: '/auth/admin/logout',
+    REFRESH: '/auth/admin/refresh',
+    ME: '/auth/admin/me',
+  },
+
   USER: {
     INDEX: '/user/all',
     USER_STATS: '/users/stats',
     CURRENT_USER_PROFILE: '/users/profile',
     USER_BY_ID: (id) => `/users/${id}`,
     USER_PUBLIC_PROFILE: (id) => `/users/${id}/public`,
-    AUTH: {
-      LOGIN: '/auth/login',
-      REGISTER: '/auth/register',
-      REFRESH: '/auth/refresh',
-    },
   },
 
   VENDORS: {
@@ -71,6 +75,42 @@ export const ENDPOINTS = {
     UPDATE_SERVICE_STATUS: (id) => `/services/${id}/status`,
     TOGGLE_AVAILABILITY: (id) => `/services/${id}/availability`,
     UPDATE_PRICING: (id) => `/services/${id}/pricing`,
+  },
+
+  // service-catalog feature module — see docs/features/service-catalog.md for the full
+  // contract. Mounted at /api/v1/service-catalog on the backend; apiClient's baseURL
+  // already includes /api/v1, so paths below start at /service-catalog.
+  SERVICE_CATALOG: {
+    CATEGORIES: {
+      LIST: '/service-catalog/categories',
+      BY_ID: (id) => `/service-catalog/categories/${id}`,
+    },
+    SUBCATEGORIES: {
+      LIST: '/service-catalog/subcategories',
+      BY_ID: (id) => `/service-catalog/subcategories/${id}`,
+    },
+    SERVICE_GROUPS: {
+      LIST: '/service-catalog/service-groups',
+      BY_ID: (id) => `/service-catalog/service-groups/${id}`,
+    },
+    SERVICES: {
+      LIST: '/service-catalog/services',
+      BY_ID: (id) => `/service-catalog/services/${id}`,
+    },
+    ADD_ONS: {
+      LIST: '/service-catalog/add-ons',
+      BY_ID: (id) => `/service-catalog/add-ons/${id}`,
+    },
+    VENDOR_SERVICES: {
+      LIST: '/service-catalog/vendor-services',
+      REQUEST: '/service-catalog/vendor-services',
+      MINE: '/service-catalog/vendor-services/me',
+      APPROVE: (id) => `/service-catalog/vendor-services/${id}/approve`,
+      REJECT: (id) => `/service-catalog/vendor-services/${id}/reject`,
+    },
+    MEDIA: {
+      PRESIGNED_URL: '/service-catalog/media/presigned-url',
+    },
   },
 
   WALLETS: {

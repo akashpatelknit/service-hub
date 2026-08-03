@@ -9,11 +9,11 @@ const HomePage = () => {
   return (
     <div className="w-full flex flex-col gap-4 min-h-screen">
       <HelmetSeo
-        title="Homekrew Admin Panel"
+        title="ServiceHub Admin Panel"
         description="Monitor platform activity, manage vendors, customers, and services"
       />
       <PageHeader
-        title="Homekrew Admin Panel"
+        title="ServiceHub Admin Panel"
         subtitle="Monitor platform activity, manage vendors, customers, and services"
         actions={
           <Space>

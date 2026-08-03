@@ -1,5 +1,7 @@
 import axios from 'axios';
 
+import { authStore } from '../features/auth/hooks/useAuthStore';
+
 const API_BASE_URL =
   import.meta.env.VITE_APP_ENVIRONMENT === 'development'
     ? import.meta.env.VITE_APP_LOCALHOST_BASE_URL
@@ -12,18 +14,18 @@ export const apiClient = axios.create({
     'Content-Type': 'application/json',
   },
   timeout: 10000,
+  // Required so the httpOnly refresh-token cookie is sent/received on auth calls
+  withCredentials: true,
 });
 
 apiClient.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('accessToken') || sessionStorage.getItem('accessToken');
+    const token = authStore.getState().accessToken;
     if (config.data instanceof FormData) {
       delete config.headers['Content-Type'];
     }
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
-    } else {
-      console.warn('No access token found in storage');
     }
     return config;
   },
@@ -67,18 +69,6 @@ apiClient.interceptors.response.use(
     });
   }
 );
-
-// Utility function to check if token exists
-export const hasValidToken = () => {
-  const token = localStorage.getItem('accessToken') || sessionStorage.getItem('accessToken');
-  return !!token;
-};
-
-// Utility function to clear all tokens
-export const clearTokens = () => {
-  localStorage.removeItem('accessToken');
-  sessionStorage.removeItem('accessToken');
-};
 
 // Export default for backward compatibility if needed
 export default apiClient;

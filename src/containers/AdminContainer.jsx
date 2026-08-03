@@ -57,7 +57,7 @@ const AdminContainer = () => {
   return (
     <div className="admin-container space-y-4">
       <Helmet>
-        <title>Admin Management | Homekrew</title>
+        <title>Admin Management | ServiceHub</title>
         <meta name="description" content={`Manage admin users, permissions, and location access`} />
       </Helmet>
       <PageHeader

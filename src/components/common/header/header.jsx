@@ -11,9 +11,10 @@ import {
 import { useNavigate } from 'react-router-dom';
 
 import QuickActionsPopover from '@/components/common/header/QuickActionsPopover';
-import { useAuth } from '@/context/AuthContext';
+import { useLogout, useAuthStore } from '@/features/auth';
 import NotificationDrawer from '@/components/drawer/NotificationDrawer';
 import AdminNotifications from '@/components/notification/AdminNotifications';
+import ThemeToggle from '@/components/common/header/ThemeToggle';
 
 // const NotificationDrawer = () => (
 //   <Tooltip title="Notifications">
@@ -31,10 +32,11 @@ import AdminNotifications from '@/components/notification/AdminNotifications';
 const Header = ({ collapsed, setCollapsed }) => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
-  const { logout, userProfile } = useAuth();
+  const logoutMutation = useLogout();
+  const { admin } = useAuthStore();
 
-  const handleLogout = async () => {
-    await logout();
+  const handleLogout = () => {
+    logoutMutation.mutate();
   };
 
   const userMenuItems = [
@@ -63,7 +65,7 @@ const Header = ({ collapsed, setCollapsed }) => {
   ];
 
   return (
-    <header className="h-[72px] w-full flex items-center px-6 border-b border-gray-200 fixed right-0 top-0 bg-white/95 backdrop-blur-sm z-50 shadow-sm">
+    <header className="h-[72px] w-full flex items-center px-6 border-b border-line dark:border-line-dark fixed right-0 top-0 bg-surface/95 dark:bg-surface-dark/95 backdrop-blur-sm z-50 shadow-sm transition-theme">
       <div className="flex items-center justify-between w-full">
         {/* Left Section */}
         <div className="flex items-center gap-6 flex-1">
@@ -74,21 +76,21 @@ const Header = ({ collapsed, setCollapsed }) => {
                 type="text"
                 size="large"
                 onClick={() => setCollapsed(!collapsed)}
-                className="flex items-center justify-center hover:bg-gray-100 rounded-lg transition-all duration-200 hover:scale-105"
+                className="flex items-center justify-center hover:bg-surface-sunken dark:hover:bg-surface-dark-sunken rounded-btn transition-all duration-200 hover:scale-105"
               >
                 {collapsed ? (
-                  <MenuUnfoldOutlined className="text-gray-700" />
+                  <MenuUnfoldOutlined className="text-ink-secondary dark:text-ink-secondary-dark" />
                 ) : (
-                  <MenuFoldOutlined className="text-gray-700" />
+                  <MenuFoldOutlined className="text-ink-secondary dark:text-ink-secondary-dark" />
                 )}
               </Button>
             </Tooltip>
 
             <div className="flex items-center gap-3">
               <img
-                src="/homekrew.png"
-                alt="Logo"
-                className="h-12 w-auto"
+                src={collapsed ? '/servicehub-icon.svg' : '/servicehub-logo.svg'}
+                alt="ServiceHub"
+                className={collapsed ? 'h-9 w-auto' : 'h-12 w-auto'}
                 onError={(e) => {
                   e.target.style.display = 'none';
                 }}
@@ -153,15 +155,15 @@ const Header = ({ collapsed, setCollapsed }) => {
             trigger={['click']}
             arrow={{ pointAtCenter: true }}
           >
-            <div className="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-gray-50 cursor-pointer transition-all duration-200 hover:shadow-sm">
+            <div className="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-surface-sunken dark:hover:bg-surface-dark-sunken cursor-pointer transition-all duration-200 hover:shadow-sm">
               <div className="hidden md:flex flex-col items-end">
-                <span className="font-semibold text-gray-800 text-sm">{userProfile?.fullName}</span>
-                <span className="text-xs text-gray-500">Administrator</span>
+                <span className="font-semibold text-ink-primary dark:text-ink-primary-dark text-sm">{admin?.fullName}</span>
+                <span className="text-xs text-ink-secondary dark:text-ink-secondary-dark">Administrator</span>
               </div>
               <Avatar
                 size={40}
-                className="border-2 border-gray-200 hover:border-blue-300 transition-colors"
-                style={{ backgroundColor: '#1976D2' }}
+                className="border-2 border-line dark:border-line-dark hover:border-primary dark:hover:border-primary-dark transition-colors"
+                style={{ backgroundColor: '#16A34A' }}
               >
                 <UserOutlined />
               </Avatar>
@@ -170,14 +172,15 @@ const Header = ({ collapsed, setCollapsed }) => {
           {/* <QuickActionsPopover /> */}
           {/* <NotificationDrawer /> */}
           <AdminNotifications />
+          <ThemeToggle />
           <Tooltip title="Settings">
             <Button
               type="text"
               size="large"
               onClick={() => navigate('/settings')}
               loading={loading}
-              className="flex items-center justify-center bg-gray-100 rounded-lg transition-colors"
-              icon={<SettingOutlined className="text-gray-600" style={{ fontSize: 18 }} />}
+              className="flex items-center justify-center bg-surface-sunken dark:bg-surface-dark-sunken rounded-btn transition-theme"
+              icon={<SettingOutlined className="text-ink-secondary dark:text-ink-secondary-dark" style={{ fontSize: 18 }} />}
             />
           </Tooltip>
         </div>

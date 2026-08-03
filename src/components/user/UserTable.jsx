@@ -89,7 +89,7 @@ const UsersTable = () => {
           rowSelection={rowSelection}
           onChange={setPagination}
           scroll={{ x: 1200 }}
-          className="homekrew-users-table"
+          className="servicehub-users-table"
           rowClassName="hover:bg-blue-50 transition-colors duration-200"
         />
       </Card>

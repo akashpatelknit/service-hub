@@ -1,11 +1,11 @@
 import HelmetSeo from '@/components/HelmetSeo';
-import ServiceContainer from '@/containers/ServiceContainer';
+import { ServiceScreen } from '@/features/service-catalog';
 
-const Service = ({ type }) => {
+const Service = () => {
   return (
     <div>
-      <HelmetSeo title={`Services`} description={`Manage your ${type?.toLowerCase() || 'services'}`} />
-      <ServiceContainer type={type} />
+      <HelmetSeo title="Services" description="Manage your service catalog services" />
+      <ServiceScreen />
     </div>
   );
 };

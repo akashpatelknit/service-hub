@@ -1,12 +1,14 @@
-import { Menu } from 'antd';
+import { Menu, Tooltip } from 'antd';
 import { Link, useLocation } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { getIcon } from '../../../utils/iconMapping';
-import { navigationItems } from '../../../constants/navigation';
+import { topNavigationItems, navigationGroups, systemNavigationItem, navigationItems } from '../../../constants/navigation';
+import { useTheme } from '@/theme/ThemeProvider';
 
 const Sidebar = ({ collapsed }) => {
   const location = useLocation();
   const [openKeys, setOpenKeys] = useState([]);
+  const { isDark } = useTheme();
 
   // Create a flat map of all routes to keys for easier lookup
   const createRouteKeyMap = (items) => {
@@ -104,115 +106,274 @@ const Sidebar = ({ collapsed }) => {
     }
   }, [location.pathname]);
 
+  // Wraps a nav item's label so collapsed (icon-only) mode still exposes the
+  // full label via a hover tooltip — antd only does this automatically for
+  // submenu flyouts, not for leaf items.
+  const renderLabel = (label, to) => {
+    const link = (
+      <Link to={to} className="menu-link">
+        {label}
+      </Link>
+    );
+
+    if (!collapsed) return link;
+
+    return (
+      <Tooltip title={label} placement="right">
+        {link}
+      </Tooltip>
+    );
+  };
+
   const convertToMenuItems = (items) => {
     return items.map((item) => {
       if (item.children) {
         return {
           key: item.key,
+          // Collapsed parent sections already reveal their label contextually via
+          // antd's hover flyout (which lists these children with their own labels),
+          // so no extra tooltip here — that would just double up with the flyout.
           label: item.label,
           icon: getIcon(item.icon),
           children: item.children.map((child) => ({
             key: child.key,
             icon: getIcon(child.icon),
-            label: (
-              <Link to={child.to} className="menu-link">
-                {child.label}
-              </Link>
-            ),
+            label: renderLabel(child.label, child.to),
           })),
         };
       }
       return {
         key: item.key,
-        label: (
-          <Link to={item.to} className="menu-link">
-            {item.label}
-          </Link>
-        ),
+        label: renderLabel(item.label, item.to),
         icon: getIcon(item.icon),
       };
     });
   };
 
-  const menuItems = convertToMenuItems(navigationItems);
+  const mainMenuItems = [
+    ...convertToMenuItems(topNavigationItems),
+    ...navigationGroups.map((group) => ({
+      key: `group-${group.key}`,
+      type: 'group',
+      label: collapsed ? null : group.label,
+      children: convertToMenuItems(group.items),
+    })),
+  ];
+
+  const systemMenuItems = convertToMenuItems([systemNavigationItem]);
+
   const selectedKey = getSelectedKey(location.pathname);
+  const selectedKeys = selectedKey ? [selectedKey] : [];
 
   return (
     <div
       style={{
         width: collapsed ? 80 : 260,
       }}
-      className="h-full border-r border-gray-200 pt-[72px] pb-4  transition-all duration-300 bg-white shadow-sm"
+      className="h-full flex flex-col border-r border-line dark:border-line-dark pt-[72px] pb-2 transition-all duration-300 bg-surface dark:bg-surface-dark"
     >
-      <div className="h-full overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100 mt-2 pr-2">
+      <div className="flex-1 min-h-0 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100 mt-2 pr-2">
         <Menu
           mode="inline"
-          theme="light"
+          theme={isDark ? 'dark' : 'light'}
           inlineCollapsed={collapsed}
-          items={menuItems}
+          items={mainMenuItems}
           className="h-full border-r-0"
           style={{
             fontSize: '14px',
           }}
-          selectedKeys={selectedKey ? [selectedKey] : []}
+          selectedKeys={selectedKeys}
           openKeys={collapsed ? [] : openKeys}
-          onOpenChange={(keys) => {
-            console.log('Menu onOpenChange:', keys);
-            setOpenKeys(keys);
+          onOpenChange={(keys) => setOpenKeys(keys)}
+        />
+      </div>
+
+      <div className="shrink-0 border-t border-line dark:border-line-dark pt-2 px-0">
+        <Menu
+          mode="inline"
+          theme={isDark ? 'dark' : 'light'}
+          inlineCollapsed={collapsed}
+          items={systemMenuItems}
+          className="border-r-0"
+          style={{
+            fontSize: '14px',
           }}
+          selectedKeys={selectedKeys}
         />
       </div>
 
       <style jsx>{`
+        /* ============================================================
+           Group section labels ("CATALOG", "PEOPLE", ...)
+           ============================================================ */
+        .ant-menu-item-group-title {
+          padding: 20px 20px 6px 20px !important;
+          font-size: 12px;
+          line-height: 1.3;
+          font-weight: 600;
+          text-transform: uppercase;
+          letter-spacing: 0.03em;
+          color: #9ca3af;
+        }
+
+        .ant-menu-item-group:first-of-type .ant-menu-item-group-title {
+          padding-top: 8px !important;
+        }
+
+        .dark .ant-menu-item-group-title {
+          color: #7b8190;
+        }
+
+        /* ============================================================
+           Base link/icon colors — inactive state (muted, standard weight)
+           ============================================================ */
         .menu-link {
-          color: #374151;
+          color: #9ca3af;
           transition: color 0.2s ease;
           text-decoration: none;
         }
 
-        .menu-link:hover {
-          color: #1976d2;
-          text-decoration: none;
+        .ant-menu-item .anticon,
+        .ant-menu-submenu-title .anticon {
+          color: #9ca3af;
+          transition: color 0.2s ease;
         }
 
-        .ant-menu-item-selected .menu-link {
-          color: #1976d2 !important;
+        .dark .menu-link,
+        .dark .ant-menu-item .anticon,
+        .dark .ant-menu-submenu-title .anticon {
+          color: #7b8190;
+        }
+
+        /* ============================================================
+           Hover (non-active) — subtle neutral tint, distinct from active green
+           ============================================================ */
+        .ant-menu-item:not(.ant-menu-item-selected):hover {
+          background-color: #f9fafb !important;
+        }
+
+        .ant-menu-submenu:not(.ant-menu-submenu-selected) > .ant-menu-submenu-title:hover {
+          background-color: #f9fafb !important;
+        }
+
+        .dark .ant-menu-item:not(.ant-menu-item-selected):hover {
+          background-color: #232733 !important;
+        }
+
+        .dark .ant-menu-submenu:not(.ant-menu-submenu-selected) > .ant-menu-submenu-title:hover {
+          background-color: #232733 !important;
+        }
+
+        /* ============================================================
+           Active PARENT section (e.g. "Products" expanded/current) —
+           tinted green fill, full green icon/text, medium weight.
+           No border/outline — fill + color only.
+           ============================================================ */
+        .ant-menu-submenu-selected > .ant-menu-submenu-title,
+        .ant-menu-submenu-open > .ant-menu-submenu-title {
+          background-color: #f0fdf4 !important;
+        }
+
+        .ant-menu-submenu-selected > .ant-menu-submenu-title .ant-menu-title-content,
+        .ant-menu-submenu-open > .ant-menu-submenu-title .ant-menu-title-content,
+        .ant-menu-submenu-selected > .ant-menu-submenu-title .anticon,
+        .ant-menu-submenu-open > .ant-menu-submenu-title .anticon {
+          color: #16a34a !important;
           font-weight: 500;
         }
 
-        .ant-menu-submenu-selected > .ant-menu-submenu-title {
-          color: #1976d2 !important;
-          font-weight: 500;
+        .dark .ant-menu-submenu-selected > .ant-menu-submenu-title,
+        .dark .ant-menu-submenu-open > .ant-menu-submenu-title {
+          background-color: #12281b !important;
         }
 
-        .ant-menu-item:hover {
-          background-color: #f8fafc !important;
+        .dark .ant-menu-submenu-selected > .ant-menu-submenu-title .ant-menu-title-content,
+        .dark .ant-menu-submenu-open > .ant-menu-submenu-title .ant-menu-title-content,
+        .dark .ant-menu-submenu-selected > .ant-menu-submenu-title .anticon,
+        .dark .ant-menu-submenu-open > .ant-menu-submenu-title .anticon {
+          color: #22c55e !important;
         }
 
-        .ant-menu-submenu-title:hover {
-          background-color: #f8fafc !important;
-        }
-
+        /* ============================================================
+           Active LEAF item (the actual current page) — tinted green fill
+           PLUS a left-edge accent bar. Items sit on an 8/12px inset "pill"
+           margin (see layout rules below), so the bar is a pseudo-element
+           pulled outward with a negative offset to reach the sidebar's true
+           inner edge, rather than a border/box-shadow on the item itself —
+           that keeps every row's own box (and its hover/rest state) unchanged.
+           ============================================================ */
         .ant-menu-item-selected {
-          background-color: #e3f2fd !important;
-          border-right: 3px solid #1976d2;
+          background-color: #f0fdf4 !important;
           position: relative;
         }
 
-        .ant-menu-item-selected::after {
+        .ant-menu-item-selected::before {
           content: '';
           position: absolute;
-          left: 0;
           top: 0;
           bottom: 0;
+          left: -8px;
           width: 3px;
-          background: #1976d2;
+          border-radius: 0 2px 2px 0;
+          background: #16a34a;
         }
 
-        .ant-menu-submenu-open > .ant-menu-submenu-title {
-          background-color: #f1f5f9 !important;
+        .ant-menu-sub .ant-menu-item-selected::before {
+          left: -12px;
         }
 
+        .ant-menu-item-selected .menu-link,
+        .ant-menu-item-selected .anticon {
+          color: #16a34a !important;
+          font-weight: 500;
+        }
+
+        .dark .ant-menu-item-selected {
+          background-color: #12281b !important;
+        }
+
+        .dark .ant-menu-item-selected::before {
+          background: #22c55e;
+        }
+
+        .dark .ant-menu-item-selected .menu-link,
+        .dark .ant-menu-item-selected .anticon {
+          color: #22c55e !important;
+        }
+
+        /* ============================================================
+           Kill every leftover antd focus/selection artifact (outline,
+           default box-shadow, active-state ripple) so the styles above
+           are the ONLY thing communicating active state — this is the
+           root cause of the stray outline box around expanded sections.
+           ============================================================ */
+        .ant-menu-item,
+        .ant-menu-submenu-title {
+          outline: none !important;
+        }
+
+        .ant-menu-item:focus,
+        .ant-menu-item:focus-visible,
+        .ant-menu-submenu-title:focus,
+        .ant-menu-submenu-title:focus-visible {
+          outline: none !important;
+          box-shadow: none !important;
+        }
+
+        .ant-menu-item::after {
+          border-right: none !important;
+        }
+
+        /* ============================================================
+           Chevron rotation — smooth, matches ThemeToggle's 200ms timing
+           ============================================================ */
+        .ant-menu-submenu-arrow {
+          transition: transform 200ms ease !important;
+        }
+
+        /* ============================================================
+           Layout — row sizing/spacing scale, and scrollbar cosmetics.
+           ============================================================ */
         .scrollbar-thin::-webkit-scrollbar {
           width: 4px;
         }
@@ -230,22 +391,13 @@ const Sidebar = ({ collapsed }) => {
           background: #94a3b8;
         }
 
-        .ant-menu-inline .ant-menu-item {
-          margin: 0;
-          margin-bottom: 2px;
-          border-radius: 6px;
-          margin-left: 8px;
-          margin-right: 8px;
-          height: 40px;
-          line-height: 40px;
-        }
-
+        .ant-menu-inline .ant-menu-item,
         .ant-menu-inline .ant-menu-submenu-title {
-          margin: 0;
-          margin-bottom: 2px;
+          margin: 0 0 2px 0;
           border-radius: 6px;
           margin-left: 8px;
           margin-right: 8px;
+          width: calc(100% - 16px);
           height: 40px;
           line-height: 40px;
         }
@@ -253,14 +405,10 @@ const Sidebar = ({ collapsed }) => {
         .ant-menu-sub .ant-menu-item {
           margin-left: 12px;
           margin-right: 12px;
+          width: calc(100% - 24px);
           height: 36px;
           line-height: 36px;
           padding-left: 32px !important;
-        }
-
-        .ant-menu-sub .ant-menu-item-selected {
-          background-color: #e3f2fd !important;
-          border-radius: 6px;
         }
       `}</style>
     </div>

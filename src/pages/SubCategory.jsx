@@ -1,11 +1,11 @@
 import HelmetSeo from '@/components/HelmetSeo';
-import SubCategoryContainer from '@/containers/SubCategoryContainer';
+import { SubCategoryScreen } from '@/features/service-catalog';
 
-const SubCategory = ({ type }) => {
+const SubCategory = () => {
   return (
     <div>
-      <HelmetSeo title={`Sub-Categories`} description={`Manage your ${type?.toLowerCase() || 'sub-categories'}`} />
-      <SubCategoryContainer type={type} />
+      <HelmetSeo title="Subcategories" description="Manage your service catalog subcategories" />
+      <SubCategoryScreen />
     </div>
   );
 };

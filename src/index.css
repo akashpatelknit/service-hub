@@ -6,7 +6,41 @@ body {
   width: 100%;
   margin: 0;
   font-family: 'Poppins', sans-serif;
-  background-color: white;
+  background-color: #f5f6fa;
+}
+
+.dark body {
+  background-color: #0f1115;
+}
+
+/* Smooth, non-flashing light/dark transition. Scoped to color-related properties
+   only, so layout/transform animations elsewhere are unaffected. */
+body,
+body * {
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body,
+  body * {
+    transition: none;
+  }
+}
+
+/* Engaged for one paint by ThemeProvider during a mode switch (see theme/ThemeProvider.jsx).
+   Kills every transition — ours AND antd's own internal per-component ones (buttons,
+   inputs, menu items each ship a different default duration/easing we don't control) —
+   so the switch lands as a single atomic flip instead of components visibly cross-fading
+   at different speeds. Regular hover/interaction transitions are unaffected; this class
+   is never present outside the ~2-frame window of an active toggle. !important is
+   required to beat antd's own non-important transition declarations. */
+.theme-switching,
+.theme-switching * {
+  transition: none !important;
 }
 
 .hidescrollbar::-webkit-scrollbar {

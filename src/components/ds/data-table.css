@@ -1,0 +1,56 @@
+/* Scoped to .ds-table only — never touches antd Table instances elsewhere in the app.
+   Hex values mirror src/theme/tokens.js (kept in sync by hand since antd Table's
+   internal header/row/hover surfaces aren't reachable through Tailwind's dark: variant). */
+.ds-table .ant-table-thead > tr > th {
+  background: #f9fafb;
+  color: #6b7280;
+  font-weight: 600;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 12px 16px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.ds-table .ant-table-tbody > tr > td {
+  padding: 14px 16px;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.ds-table .ant-table-tbody > tr:nth-child(even) > td {
+  background: #fafafa;
+}
+
+.ds-table .ant-table-tbody > tr:hover > td {
+  background: #f0fdf4 !important;
+}
+
+.ds-table .ant-table-tbody > tr.row-deleted > td {
+  background: #fef2f2 !important;
+}
+
+.ds-table .ant-table-tbody > tr:last-child > td {
+  border-bottom: none;
+}
+
+.dark .ds-table .ant-table-thead > tr > th {
+  background: #171a21;
+  color: #b0b4be;
+  border-bottom: 1px solid #2a2e37;
+}
+
+.dark .ds-table .ant-table-tbody > tr > td {
+  border-bottom: 1px solid #2a2e37;
+}
+
+.dark .ds-table .ant-table-tbody > tr:nth-child(even) > td {
+  background: #1d2028;
+}
+
+.dark .ds-table .ant-table-tbody > tr:hover > td {
+  background: #12281b !important;
+}
+
+.dark .ds-table .ant-table-tbody > tr.row-deleted > td {
+  background: #2a1315 !important;
+}
