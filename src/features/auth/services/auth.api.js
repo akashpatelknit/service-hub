@@ -59,7 +59,13 @@ apiClient.interceptors.response.use(
     const status = error.status;
     const originalRequest = error.raw?.config;
 
-    if (status !== 401 || !originalRequest || originalRequest._retry) {
+    // A 401 from the refresh endpoint itself means the refresh token is dead —
+    // must not re-enter this same retry flow, or it awaits `refreshPromise` from
+    // inside the call that produces `refreshPromise`, deadlocking forever (this
+    // masqueraded as an infinite login-page loading spinner: the hung promise
+    // chain kept useCurrentAdmin's query pending, so isSessionChecked never
+    // flipped to true and ProtectedRoute never got past the loader).
+    if (status !== 401 || !originalRequest || originalRequest._retry || originalRequest.url === ENDPOINTS.AUTH.REFRESH) {
       return Promise.reject(error);
     }
     originalRequest._retry = true;
