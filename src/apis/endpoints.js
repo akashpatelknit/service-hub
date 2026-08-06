@@ -257,6 +257,17 @@ export const ENDPOINTS = {
     KPIS: '/dashboard/kpis',
   },
 
+  // Admin dashboard (home page, "/") — features/dashboard on the backend, mounted at
+  // /admin/dashboard. Distinct from the legacy DASHBOARD.KPIS block above, which hits
+  // a dead, never-mounted endpoint.
+  ADMIN_DASHBOARD: {
+    SUMMARY: '/admin/dashboard/summary',
+    REVENUE_TREND: '/admin/dashboard/revenue-trend',
+    CATEGORY_PERFORMANCE: '/admin/dashboard/category-performance',
+    ACTION_NEEDED: '/admin/dashboard/action-needed',
+    RECENT_ACTIVITY: '/admin/dashboard/recent-activity',
+  },
+
   OPTIONS: {
     VENDORS: '/options/vendors',
     USERS: '/options/users',
