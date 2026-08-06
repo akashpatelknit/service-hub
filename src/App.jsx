@@ -6,24 +6,22 @@ import RealTime from './pages/realtime/realtime';
 import Login from './pages/login/login';
 
 import { VendorList, VendorProfile, KYCProfile, AddKYC, AddVendorForm } from './pages/Vendor';
-import Product from './pages/Product';
 
 import { ProtectedRoute, useCurrentAdmin } from './features/auth';
 
 import { Notification } from './pages/Notification';
-import User from './pages/User';
+import Customers from './pages/Customers';
 
 import Transactions from './pages/Transactions';
-import { Orders } from './pages/Order';
 
-import OrderDetail from './features/Dashboard/Orders/modules/OrderDetail';
-import ProductInfo from './components/product/ProductInfo';
+import { ServiceOrdersScreen, ProductOrdersScreen, OrderDetailScreen } from './features/order-management';
+import { ProductScreen, ProductCategoryScreen } from './features/product-catalog';
+import { PaymentsScreen, PaymentDetailScreen } from './features/payment-management';
 import { VendorKYCList } from './pages/kyc/Kycs';
 import { WalletDetails, WalletTable } from './pages/Wallet';
 import { BankAccountDetails, BankAccountTable } from './pages/BankAccount';
 import Chat from './pages/Chat';
 import Banner from '@/pages/Banner';
-import Booking from '@/pages/Booking';
 import Coupons from '@/pages/Coupons';
 import UserDetailsPage from '@/components/user/UserDetailsPage';
 import Category from '@/pages/Category';
@@ -69,17 +67,17 @@ const App = () => {
             <Route path="/vendors/edit/:id" element={<AddVendorForm formType="vendor" />} />
             {/* <Route path="/vendors/:1/service/add" element={<AddServiceForm />} /> */}
             {/* // User Related Routes - USER MANAGEMENT  */}
-            <Route path="/users" element={<User />} />
+            <Route path="/users" element={<Customers />} />
             <Route path="/users/:id" element={<UserDetailsPage />} />
             <Route path="/notification" element={<Notification />} />
-            <Route path="/orders" element={<Orders />} />
-            <Route path="/order/:id" element={<OrderDetail />} />
-            {/* // Service Booking */}
-            <Route path="/bookings" element={<Booking bookingType="all" />} />
-            <Route path="/bookings/active" element={<Booking bookingType="vendor_assigned" />} />,
-            <Route path="/bookings/ongoing" element={<Booking bookingType="ongoing" />} />,
-            <Route path="/bookings/completed" element={<Booking bookingType="completed" />} />,
-            <Route path="/bookings/cancelled" element={<Booking bookingType="cancelled" />} />,
+            {/* // Product Orders (ProductOrder) — fully migrated to the design system.
+                /order/:id (singular, legacy) is gone; detail now lives at /orders/:id */}
+            <Route path="/orders" element={<ProductOrdersScreen />} />
+            <Route path="/orders/:id" element={<OrderDetailScreen />} />
+            {/* // Service Bookings (ServiceOrder) — the 5 old status sub-routes are
+                collapsed into one /bookings route + the table's status filter */}
+            <Route path="/bookings" element={<ServiceOrdersScreen />} />
+            <Route path="/bookings/:id" element={<OrderDetailScreen />} />
             <Route path="/reports" element={<Reports />} />
             <Route path="/real-time-monitoring" element={<RealTime />} />
             {/* // Service Catalog Routes - CATEGORY -> SUBCATEGORY -> SERVICE GROUP hierarchy,
@@ -89,12 +87,21 @@ const App = () => {
             <Route path="/categories/:categoryId/:subcategoryId" element={<ServiceGroup />} />
             <Route path="/services" element={<Service />} />
             <Route path="/vendor-service-requests" element={<VendorServiceRequests />} />
-            {/* // Product  Routes - PRODUCT MANAGEMENT  */}
-            <Route path="/products" element={<Product />} />
-            <Route path="/products/:id" element={<ProductInfo />} />
-            {/* <Route path="/products/add" element={<AddProduct />} />
-            <Route path="/products/edit/:id" element={<EditProduct />} /> */}
+            {/* // Product Routes - PRODUCT MANAGEMENT — fully migrated to the design
+                system (list + create/edit drawer, same shape as Categories/Services;
+                no detail page, matching that convention). /products/:id (legacy
+                detail page, dead API calls) is gone along with it. Products have
+                their own dedicated ProductCategory system, separate from the service
+                catalog's categories — see /products/categories below. */}
+            <Route path="/products" element={<ProductScreen />} />
+            <Route path="/products/categories" element={<ProductCategoryScreen />} />
             <Route path="/settings" element={<Setting />} />
+            {/* // Payments — reconciles ServiceOrder + ProductOrder as ONE transaction
+                when a single checkout produces both (they share one paymentId). This
+                is distinct from /transactions/payments below (general ledger view),
+                which is untouched. */}
+            <Route path="/payments" element={<PaymentsScreen />} />
+            <Route path="/payments/:id" element={<PaymentDetailScreen />} />
             <Route path="/transactions" element={<Transactions />} />
             <Route path="/transactions/payments" element={<Transactions />} />
             <Route path="/transactions/refunds" element={<Transactions />} />

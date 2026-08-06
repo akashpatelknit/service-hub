@@ -22,6 +22,15 @@ export const ENDPOINTS = {
     VENDOR_BY_ID: (id) => `/vendor/${id}`,
   },
 
+  // Admin User Management — features/customer/routes/admin.routes.js on the backend,
+  // mounted at /admin/users. apiClient's baseURL already includes /api/v1.
+  ADMIN_USERS: {
+    LIST: '/admin/users',
+    BY_ID: (id) => `/admin/users/${id}`,
+    BLOCK: (id) => `/admin/users/${id}/block`,
+    DEACTIVATE: (id) => `/admin/users/${id}/deactivate`,
+  },
+
   CATEGORIES: {
     ALL_CATEGORIES: '/categories',
     CATEGORY_BY_ID: (id) => `/categories/${id}`,
@@ -136,12 +145,20 @@ export const ENDPOINTS = {
     USER: (id) => `/transactions/vendor/${id}`,
   },
 
-  PRODUCTS: {
-    ALL_PRODUCTS: '/products',
-    PRODUCT_BY_ID: (id) => `/products/${id}`,
-    ADD_PRODUCT: '/product/add',
-    UPDATE_PRODUCT: (id) => `/products/${id}`,
-    DELETE_PRODUCT: (id) => `/products/${id}`,
+  // product-catalog feature module — features/product-catalog on the backend, mounted
+  // at /api/v1/products. Replaces the old dead PRODUCTS block (those routes were never
+  // actually mounted server-side — see the product-management frontend feature).
+  // /products/categories MUST stay ahead of /products/:productId server-side, so keep
+  // referencing PRODUCT_CATALOG.CATEGORIES rather than hand-building paths here.
+  PRODUCT_CATALOG: {
+    CATEGORIES: {
+      LIST: '/products/categories',
+      BY_ID: (id) => `/products/categories/${id}`,
+    },
+    PRODUCTS: {
+      LIST: '/products',
+      BY_ID: (id) => `/products/${id}`,
+    },
   },
 
   ORDERS: {
@@ -150,6 +167,27 @@ export const ENDPOINTS = {
     VENDOR_ORDERS: (vendorId) => `/orders/vendor/${vendorId}`,
     ORDER_BY_ID: (orderId) => `/orders/${orderId}`,
     UPDATE_ORDER_STATUS: (orderId) => `/orders/${orderId}`,
+  },
+
+  // ServiceOrder + ProductOrder (shared CustomerOrder base, Mongoose discriminators) —
+  // features/cart/routes/adminOrder.routes.js + features/service-booking on the
+  // backend. LIST/BY_ID/UPDATE_STATUS are cross-type (filter with ?type=service|product);
+  // ASSIGN_VENDOR is service-orders-only.
+  ADMIN_ORDERS: {
+    LIST: '/admin/orders',
+    BY_ID: (id) => `/admin/orders/${id}`,
+    UPDATE_STATUS: (id) => `/admin/orders/${id}/status`,
+    ASSIGN_VENDOR: (id) => `/admin/service-orders/${id}/assign-vendor`,
+  },
+
+  // Payment — features/cart/routes/adminPayment.routes.js on the backend (lives in
+  // cart, not features/payment, since resolving "which customer/orders" for a payment
+  // needs order+user knowledge that the payment module deliberately doesn't have).
+  // REFUND calls the real Razorpay refund API server-side, not just a status flip.
+  ADMIN_PAYMENTS: {
+    LIST: '/admin/payments',
+    BY_ID: (id) => `/admin/payments/${id}`,
+    REFUND: (id) => `/admin/payments/${id}/refund`,
   },
 
   TRANSACTIONS: {

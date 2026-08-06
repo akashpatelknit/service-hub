@@ -8,50 +8,15 @@ export const topNavigationItems = [
     icon: 'DashboardOutlined',
   },
 
-  // Core Business Operations
+  // Core Business Operations — Service Orders (ServiceOrder). Per-status views
+  // (active/ongoing/completed/cancelled) live as one route's status filter now
+  // (see features/order-management/components/ServiceOrderTable.jsx) rather than
+  // separate sub-routes.
   {
     key: 'booking-management',
     label: 'Bookings',
     icon: 'ShoppingCartOutlined',
     to: '/bookings',
-    // children: [
-    //   {
-    //     key: 'all-bookings',
-    //     label: 'All Bookings',
-    //     to: '/bookings',
-    //     icon: 'UnorderedListOutlined',
-    //   },
-    //   {
-    //     key: 'active-bookings',
-    //     label: 'Active',
-    //     to: '/bookings/active',
-    //     icon: 'ClockCircleOutlined',
-    //   },
-    //   {
-    //     key: 'ongoing-bookings',
-    //     label: 'Ongoing',
-    //     to: '/bookings/ongoing',
-    //     icon: 'PlayCircleOutlined',
-    //   },
-    //   {
-    //     key: 'completed-bookings',
-    //     label: 'Completed',
-    //     to: '/bookings/completed',
-    //     icon: 'CheckCircleOutlined',
-    //   },
-    //   {
-    //     key: 'cancelled-bookings',
-    //     label: 'Cancelled',
-    //     to: '/bookings/cancelled',
-    //     icon: 'CloseCircleOutlined',
-    //   },
-    //   // {
-    //   //   key: 'service-bookings',
-    //   //   label: 'Service Bookings',
-    //   //   to: '/servicebookings',
-    //   //   icon: 'ToolOutlined',
-    //   // },
-    // ],
   },
 ];
 
@@ -107,16 +72,19 @@ export const navigationGroups = [
             icon: 'AppstoreOutlined',
           },
           {
+            // Now a real, dedicated screen (features/product-catalog/ProductCategoryScreen)
+            // backed by its own ProductCategory model — deliberately separate from the
+            // service catalog's Category/CatalogCategory, not the same collection.
             key: 'product-categories',
-            // NOTE: renamed for disambiguation from "Service Categories" above, but
-            // this still routes to the same `/categories` screen (features/service-catalog) —
-            // there is no dedicated product-category page/route yet. Point this at a real
-            // product-categories route once that screen exists.
             label: 'Product Categories',
-            to: '/categories',
+            to: '/products/categories',
             icon: 'GroupOutlined',
           },
           {
+            // Product Orders (ProductOrder) — now wired to the real order-management
+            // feature (was a placeholder). Disambiguated from "Bookings" (ServiceOrder,
+            // top-level) the same way "Product Categories" is disambiguated from
+            // "Service Categories" above: distinct label, distinct route.
             key: 'product-orders',
             label: 'Orders',
             to: '/orders',
@@ -145,7 +113,7 @@ export const navigationGroups = [
         children: [
           {
             key: 'all-users',
-            label: 'All Users',
+            label: 'Customers',
             to: '/users',
             icon: 'TeamOutlined',
           },
@@ -210,8 +178,17 @@ export const navigationGroups = [
             to: '/transactions',
             icon: 'HistoryOutlined',
           },
+          // Reconciles a checkout's ServiceOrder + ProductOrder pair as ONE payment —
+          // distinct from the commented-out /transactions/payments placeholder below,
+          // which is a different (general ledger) view.
+          {
+            key: 'payments',
+            label: 'Payments',
+            to: '/payments',
+            icon: 'CreditCardOutlined',
+          },
           // {
-          //   key: 'payments',
+          //   key: 'legacy-transactions-payments',
           //   label: 'Payments',
           //   to: '/transactions/payments',
           //   icon: 'CreditCardOutlined',

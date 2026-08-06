@@ -95,7 +95,10 @@ const MediaUpload = ({ entity, value, onChange, multiple = false }) => {
 };
 
 MediaUpload.propTypes = {
-  entity: PropTypes.oneOf(['category', 'subcategory', 'serviceGroup', 'service', 'addOn']).isRequired,
+  // 'product'/'productCategory' are the product-catalog feature's entities — reusing
+  // this component (and the backend's shared presigned-URL endpoint) rather than
+  // duplicating the upload mechanism there.
+  entity: PropTypes.oneOf(['category', 'subcategory', 'serviceGroup', 'service', 'addOn', 'product', 'productCategory']).isRequired,
   value: PropTypes.oneOfType([
     PropTypes.shape({ key: PropTypes.string, url: PropTypes.string }),
     PropTypes.arrayOf(PropTypes.shape({ key: PropTypes.string, url: PropTypes.string })),

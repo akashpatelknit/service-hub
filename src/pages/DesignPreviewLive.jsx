@@ -10,6 +10,7 @@ import {
   AddOnScreen,
   VendorServiceRequestsScreen,
 } from '@/features/service-catalog';
+import { CustomerScreen } from '@/features/customer-management';
 
 // Temporary smoke-test route — renders the REAL migrated Screens (not a recreation)
 // so the Step 4 migration can be checked end-to-end without a live backend session.
@@ -23,6 +24,7 @@ const SCREENS = {
   service: ServiceScreen,
   addon: AddOnScreen,
   vendorrequests: VendorServiceRequestsScreen,
+  customer: CustomerScreen,
 };
 
 const DesignPreviewLive = () => {
