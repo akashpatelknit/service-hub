@@ -1,7 +1,7 @@
 # Service Hub — Admin Panel
 
 Admin web app for managing the Service Hub platform: catalog, orders, payments, users,
-and vendor onboarding. Talks to [service-hub-backend](../service-hub-backend).
+and vendor onboarding. Talks to [service-hub-backend](https://github.com/akashpatelknit/ServiceHub-Backend).
 
 ## Tech Stack
 
