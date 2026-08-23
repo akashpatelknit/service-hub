@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { type QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { authApi } from '@/api/auth';
-import type { LoginPayload, ResetPasswordPayload, SignupPayload } from '@/api/types';
+import type { LoginPayload, ResetPasswordPayload, SignupPayload, UpdateVendorProfilePayload } from '@/api/types';
 import { queryKeys } from '@/lib/queryKeys';
 import { useAuthStore } from '@/store/authStore';
 
@@ -90,6 +90,18 @@ export function useChangePassword() {
     onSuccess: () => {
       useAuthStore.getState().clearSession();
       queryClient.clear();
+    },
+  });
+}
+
+/** Updates the real Vendor fields (name/email/phone/dob/purpose/serviceRadius/isAvailable) and syncs the result into both the auth store and the `me` query cache. */
+export function useUpdateProfile() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: UpdateVendorProfilePayload) => authApi.updateMe(payload),
+    onSuccess: (vendor) => {
+      useAuthStore.getState().setVendor(vendor);
+      queryClient.setQueryData(queryKeys.auth.me(), vendor);
     },
   });
 }

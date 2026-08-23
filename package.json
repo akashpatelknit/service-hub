@@ -1,7 +1,7 @@
 {
   "name": "service-hub-vendor",
   "version": "0.1.0",
-  "description": "ServiceHub Vendor — installable PWA for professionals to manage assigned jobs, KYC, and their profile.",
+  "description": "ServiceHub Vendor — installable PWA for professionals to manage their business: requests, bookings, services, earnings, KYC, and their profile.",
   "private": true,
   "keywords": [
     "service-marketplace",
@@ -42,6 +42,7 @@
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-hook-form": "^7.84.0",
+    "recharts": "^2.15.4",
     "sonner": "^2.0.7",
     "tailwind-merge": "^3.6.0",
     "zod": "^4.4.3",

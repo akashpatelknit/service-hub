@@ -12,12 +12,28 @@ export const queryKeys = {
   kyc: {
     status: () => ['kyc', 'status'] as const,
   },
-  jobs: {
-    lists: () => ['jobs', 'list'] as const,
-    list: (filters?: ListVendorOrdersParams) => ['jobs', 'list', filters] as const,
-    detail: (orderNumber: string | undefined) => ['jobs', orderNumber] as const,
+  bookings: {
+    lists: () => ['bookings', 'list'] as const,
+    list: (filters?: ListVendorOrdersParams) => ['bookings', 'list', filters] as const,
+    detail: (orderNumber: string | undefined) => ['bookings', orderNumber] as const,
   },
-  wallet: {
-    summary: () => ['wallet', 'summary'] as const,
+  services: {
+    lists: () => ['services', 'list'] as const,
+    detail: (id: string | undefined) => ['services', id] as const,
+  },
+  serviceOfferRequests: {
+    available: (params?: { page?: number; limit?: number; category?: string; search?: string }) =>
+      ['service-offer-requests', 'available', params] as const,
+    mine: (params?: { status?: string; page?: number; limit?: number }) =>
+      ['service-offer-requests', 'mine', params] as const,
+  },
+  earnings: {
+    summary: () => ['earnings', 'summary'] as const,
+  },
+  activity: {
+    list: () => ['activity', 'list'] as const,
+  },
+  notifications: {
+    list: () => ['notifications', 'list'] as const,
   },
 } as const;

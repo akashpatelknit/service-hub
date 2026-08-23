@@ -43,7 +43,7 @@ function RegisterPage() {
             toast('You can install ServiceHub Vendor as an app from the banner above for quicker access.');
           }
           // KYC-status-aware routing lands in the KYC phase — for now every fresh
-          // account routes through "/", which sends any logged-in vendor to /app/jobs.
+          // account routes through "/", which sends any logged-in vendor to /app.
           void navigate({ to: returnTo ?? '/' });
         },
       },

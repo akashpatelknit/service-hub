@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { useRequireApprovedVendor } from '@/hooks/useKycGuard';
 
-/** Nest inside RequireAuth — gates Jobs/Wallet/Profile behind a verified KYC record, redirecting to the right KYC screen otherwise. */
+/** Nest inside RequireAuth — gates the vendor portal behind a verified KYC record, redirecting to the right KYC screen otherwise. */
 export function RequireApprovedVendor({ children }: { children: ReactNode }) {
   const { isChecking, isApproved } = useRequireApprovedVendor();
 

@@ -25,11 +25,11 @@ export function kycDestination(kyc: KycRecord | null | undefined): string {
     case 'rejected':
       return '/kyc/rejected';
     case 'verified':
-      return '/app/jobs';
+      return '/app';
   }
 }
 
-/** Gates the main app (Jobs/Wallet/Profile) behind an approved KYC record. Assumes auth is already confirmed (nest inside RequireAuth). */
+/** Gates the main vendor portal behind an approved KYC record. Assumes auth is already confirmed (nest inside RequireAuth). */
 export function useRequireApprovedVendor() {
   const navigate = useNavigate();
   const { data: kyc, isFetched } = useKycStatus();

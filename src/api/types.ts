@@ -45,6 +45,7 @@ export interface VendorProfile {
   phoneNumber: string;
   email?: string;
   dob?: string;
+  purpose?: string;
   avatar?: ImageRef | null;
   isVerified: boolean;
   isEmailVerified: boolean;
@@ -58,6 +59,23 @@ export interface VendorProfile {
   lastSeen: string;
   createdAt: string;
   updatedAt: string;
+}
+
+/**
+ * PATCH /auth/vendor/me — allowlisted by CoreAccessor.updateVendorCoreFields on the
+ * backend. Deliberately excludes `avatar`: no presigned-upload flow exists for it yet
+ * (see kyc.ts's getUploadUrl for the pattern a future avatar upload would follow).
+ */
+export interface UpdateVendorProfilePayload {
+  firstName?: string;
+  lastName?: string;
+  middleName?: string;
+  email?: string;
+  phoneNumber?: string;
+  dob?: string;
+  purpose?: string;
+  serviceRadius?: number;
+  isAvailable?: boolean;
 }
 
 /** identifier is matched against email if it looks like one, else phoneNumber (EmailPasswordStrategy). */
@@ -248,4 +266,143 @@ export interface WalletSummary {
   pendingBalance: number;
   currency: 'INR' | 'USD' | 'EUR';
   transactions: WalletTransaction[];
+}
+
+/**
+ * ---------- Services, Earnings ----------
+ *
+ * Mock-shaped — no live backend endpoint this app talks to yet. Real vendor
+ * "services" are an admin-priced catalog the vendor can only request to offer
+ * (features/service-catalog/vendorService.model.js — see the real, wired-up
+ * "Service Offer Requests" section further below) — not vendor-managed pricing.
+ * Real earnings aggregates exist server-side (GET /vendor/stats,
+ * GET /transactions/vendor/:id) but aren't wired into any src/api/*.ts module here
+ * yet. These types/mocks are shaped so a later real integration is a matter of
+ * swapping the api/*.ts implementation, not the UI.
+ */
+
+export type VendorServiceStatus = 'active' | 'inactive';
+export type PricingType = 'fixed' | 'hourly' | 'per-guest' | 'per-unit';
+
+export interface ServiceAddon {
+  name: string;
+  price: number;
+}
+
+export interface VendorService {
+  id: string;
+  name: string;
+  category: string;
+  description: string;
+  image: string;
+  startingPrice: number;
+  pricingType: PricingType;
+  bookingsCount: number;
+  status: VendorServiceStatus;
+  availability: string;
+  addons: ServiceAddon[];
+  terms: string;
+}
+
+export type EarningsRangeKey = '7d' | '30d' | '3m' | '6m' | '1y';
+
+export interface RevenuePoint {
+  date: string;
+  revenue: number;
+  bookings: number;
+}
+
+export interface EarningsSummary {
+  totalRevenue: number;
+  thisMonth: number;
+  lastMonth: number;
+  pendingPayout: number;
+  paidOut: number;
+  totalBookings: number;
+  completedBookings: number;
+  cancelledBookings: number;
+  conversionRate: number;
+  averageOrderValue: number;
+  averageRating: number;
+  cancellationRate: number;
+  repeatCustomers: number;
+  monthlyComparison: { month: string; revenue: number }[];
+  servicePerformance: { serviceName: string; revenue: number; bookings: number }[];
+  revenueSeries: Record<EarningsRangeKey, RevenuePoint[]>;
+}
+
+export type ActivityEventType = 'request_received' | 'booking_accepted' | 'payment_received' | 'booking_completed' | 'customer_cancelled';
+
+export interface ActivityEvent {
+  id: string;
+  type: ActivityEventType;
+  title: string;
+  description: string;
+  timestamp: string;
+}
+
+export interface VendorNotification {
+  id: string;
+  title: string;
+  description: string;
+  timestamp: string;
+  read: boolean;
+}
+
+export type VerificationDocStatus = 'verified' | 'pending' | 'required';
+
+export interface VerificationDocument {
+  label: string;
+  status: VerificationDocStatus;
+}
+
+/**
+ * ---------- Service Offer Requests (real backend: features/service-catalog) ----------
+ *
+ * The "request approval to offer a catalog Category or Subcategory" flow — distinct
+ * from `VendorService` above (which is the mocked vendor-priced listing concept).
+ * Deliberately broader than the individual leaf Service: a vendor requests "AC"
+ * (category, covers every current/future subcategory and service under it) or
+ * "AC Repair" (subcategory, covers every current/future service under just that
+ * subcategory) once, rather than each service one at a time. Backed by
+ * GET/POST/DELETE /v1/service-catalog/vendor-services/* — see
+ * src/api/serviceOfferRequests.ts.
+ */
+
+export type ServiceOfferRequestStatus = 'pending' | 'approved' | 'rejected';
+export type ServiceOfferTargetType = 'category' | 'subcategory';
+
+export interface CatalogTargetSummary {
+  _id: string;
+  name: string;
+  description?: string;
+  targetType: ServiceOfferTargetType;
+  // Present only when targetType is 'subcategory' — its parent category, for context.
+  category?: { _id: string; name: string };
+}
+
+export interface ServiceOfferRequest {
+  _id: string;
+  status: ServiceOfferRequestStatus;
+  targetType: ServiceOfferTargetType;
+  requestedAt: string;
+  reviewedAt: string | null;
+  rejectionReason: string | null;
+  target: {
+    _id: string;
+    name: string;
+  };
+}
+
+export interface PaginatedResult<T> {
+  items: T[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
+export interface ListServiceOfferRequestsParams {
+  status?: ServiceOfferRequestStatus;
+  page?: number;
+  limit?: number;
 }

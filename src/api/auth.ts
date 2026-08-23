@@ -1,5 +1,5 @@
 import { apiGet, apiPatch, apiPost } from './client';
-import type { AuthTokens, LoginPayload, ResetPasswordPayload, SignupPayload, VendorProfile } from './types';
+import type { AuthTokens, LoginPayload, ResetPasswordPayload, SignupPayload, UpdateVendorProfilePayload, VendorProfile } from './types';
 
 const BASE = '/auth/vendor';
 
@@ -11,6 +11,8 @@ export const authApi = {
   refresh: () => apiPost<AuthTokens>(`${BASE}/refresh`),
 
   me: () => apiGet<VendorProfile>(`${BASE}/me`),
+
+  updateMe: (payload: UpdateVendorProfilePayload) => apiPatch<VendorProfile>(`${BASE}/me`, payload),
 
   logout: () => apiPost<void>(`${BASE}/logout`),
 

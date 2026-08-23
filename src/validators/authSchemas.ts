@@ -36,3 +36,37 @@ export const registerSchema = z
   });
 
 export type RegisterFormValues = z.infer<typeof registerSchema>;
+
+export const changePasswordSchema = z
+  .object({
+    oldPassword: z.string().min(1, 'Current password is required'),
+    newPassword: passwordSchema,
+    confirmPassword: z.string().min(1, 'Please confirm your new password'),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: 'Passwords do not match',
+    path: ['confirmPassword'],
+  });
+
+export type ChangePasswordFormValues = z.infer<typeof changePasswordSchema>;
+
+/** Mirrors updateProfileSchema (service-hub-backend/src/features/auth/validators/auth.validation.js) — only the fields CoreAccessor.updateVendorCoreFields actually persists. */
+export const updateProfileSchema = z.object({
+  firstName: nameSchema.optional().or(z.literal('')),
+  lastName: nameSchema.optional().or(z.literal('')),
+  middleName: nameSchema.optional().or(z.literal('')),
+  phoneNumber: phoneSchema,
+  email: z.union([z.string().trim().toLowerCase().email('Invalid email format'), z.literal('')]).optional(),
+  dob: z.string().optional().or(z.literal('')),
+  purpose: z.string().trim().max(500, 'Must be at most 500 characters').optional().or(z.literal('')),
+  // Kept as a string (not z.coerce.number()) so the form's input type matches its
+  // output type — zodResolver otherwise infers a `number` field from an `unknown`
+  // input, which useForm's generic can't reconcile. Converted to a number just
+  // before the PATCH call in VendorProfileForm.
+  serviceRadius: z
+    .string()
+    .refine((v) => v.trim() !== '' && !Number.isNaN(Number(v)), 'Must be a number')
+    .refine((v) => Number(v) >= 1 && Number(v) <= 100, 'Must be between 1 and 100km'),
+});
+
+export type UpdateProfileFormValues = z.infer<typeof updateProfileSchema>;
