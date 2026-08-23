@@ -5,7 +5,8 @@ import Reports from './pages/reports/report';
 import RealTime from './pages/realtime/realtime';
 import Login from './pages/login/login';
 
-import { VendorList, VendorProfile, KYCProfile, AddKYC, AddVendorForm } from './pages/Vendor';
+import { KYCProfile, AddVendorForm } from './pages/Vendor';
+import { VendorScreen, VendorDetailScreen } from './features/vendor-management';
 
 import { ProtectedRoute, useCurrentAdmin } from './features/auth';
 
@@ -57,12 +58,10 @@ const App = () => {
             <Route path="/admins" element={<Admin />} />
             {/* // Vendor Kyc Related Routes - KYC MANAGEMENT  */}
             <Route path="/kyc" element={<VendorKYCList />} />
-            <Route path="/kyc/add" element={<AddKYC />} />
-            <Route path="/kyc/edit/:id" element={<AddKYC />} />
             <Route path="/kyc/:id" element={<KYCProfile />} />
             {/* // Vendor Related Routes - VENDOR MANAGEMENT  */}
-            <Route path="/vendors" element={<VendorList />} />
-            <Route path="/vendor/:id" element={<VendorProfile />} />
+            <Route path="/vendors" element={<VendorScreen />} />
+            <Route path="/vendor/:id" element={<VendorDetailScreen />} />
             <Route path="/vendors/add" element={<AddVendorForm formType="vendor" />} />
             <Route path="/vendors/edit/:id" element={<AddVendorForm formType="vendor" />} />
             {/* <Route path="/vendors/:1/service/add" element={<AddServiceForm />} /> */}

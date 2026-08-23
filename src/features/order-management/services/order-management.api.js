@@ -20,4 +20,8 @@ export const orderManagementApi = {
     const response = await apiClient.post(AO.ASSIGN_VENDOR(id), { vendorId });
     return response.data;
   },
+  getVendorCandidates: async (id) => {
+    const response = await apiClient.get(AO.VENDOR_CANDIDATES(id));
+    return response.data; // { reasonCode, candidates }
+  },
 };

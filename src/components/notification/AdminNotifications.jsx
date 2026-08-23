@@ -1,30 +1,46 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import socket from '@/socket/socket';
+import { connectAdminSocket, disconnectAdminSocket } from '@/socket/adminSocket';
 import { notification } from 'antd';
 import { useAuthStore } from '@/features/auth';
+import { useLiveNotificationStore } from '@/store/useLiveNotificationStore';
 import NotificationDrawer from '@/components/drawer/NotificationDrawer';
 import { useDataFetch } from '@/hooks/useData';
 import { ENDPOINTS } from '@/apis/endpoints';
 
 const notificationTemplates = {
-  booking: (data) => ({
+  // Live admin-room events (booking:new / kyc:submitted / payment:*), pushed over
+  // the authenticated /admin namespace — see src/socket/adminSocket.js.
+  bookingNew: (data) => ({
     message: 'New Booking Received',
-    description: `${data.customerName} booked ${data.service}.`,
+    description: `${data.customerName} booked ${data.serviceNames?.join(', ')} — ₹${data.amount}.`,
     type: 'info',
   }),
+  kycSubmittedLive: (data) => ({
+    message: 'KYC Submitted',
+    description: `${data.vendorName} submitted KYC documents for review.`,
+    type: 'info',
+  }),
+  paymentPaid: (data) => ({
+    message: 'Payment Received',
+    description: `₹${data.amount} paid (${data.purposeType}).`,
+    type: 'success',
+  }),
+  paymentFailed: (data) => ({
+    message: 'Payment Failed',
+    description: `₹${data.amount} payment failed (${data.purposeType}).`,
+    type: 'warning',
+  }),
+  paymentRefunded: (data) => ({
+    message: 'Payment Refunded',
+    description: `₹${data.amount} refunded (${data.purposeType}).`,
+    type: 'info',
+  }),
+
   productOrder: (data) => ({
     message: 'New Product Order',
     description: `${data.customerName} (${data.userType}) placed an order for ${data.productName}.`,
-    type: 'success',
-  }),
-  kyc: (data) => ({
-    message: 'KYC Verification',
-    description: `${data.userName} submitted KYC documents.`,
-    type: 'warning',
-  }),
-  payment: (data) => ({
-    message: 'Payment Received',
-    description: `${data.userName} paid ₹${data.amount} for ${data.orderId}.`,
     type: 'success',
   }),
   general: (data) => ({
@@ -117,9 +133,19 @@ const notificationTemplates = {
 };
 
 const AdminNotifications = () => {
-  const { admin } = useAuthStore();
+  const { admin, isAuthenticated } = useAuthStore();
+  const navigate = useNavigate();
   const [api, contextHolder] = notification.useNotification();
-  const [notifications, setNotifications] = useState([]);
+  const {
+    notifications: liveNotifications,
+    unreadCount: liveUnreadCount,
+    isConnected: isLiveConnected,
+    addNotification,
+    markAsRead: markLiveAsRead,
+    markAllAsRead: markAllLiveAsRead,
+    setConnected,
+    reset: resetLiveNotifications,
+  } = useLiveNotificationStore();
   const [page, setPage] = useState(1);
   const [selectedFilter, setSelectedFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -149,99 +175,144 @@ const AdminNotifications = () => {
 
     socket.emit('registerAdmin', admin._id);
 
-    socket.on('newBooking', (data) => {
-      refetch();
-      setNotifications((prev) => [data, ...prev]);
-      showNotification('booking', data);
-    });
-
     socket.on('newProductOrder', (data) => {
       refetch();
-      console.log('data', data);
-      setNotifications((prev) => [data, ...prev]);
       showNotification('productOrder', data);
-    });
-
-    socket.on('kycSubmitted', (data) => {
-      refetch();
-      setNotifications((prev) => [data, ...prev]);
-      showNotification('kyc', data);
-    });
-
-    socket.on('paymentReceived', (data) => {
-      refetch();
-      setNotifications((prev) => [data, ...prev]);
-      showNotification('payment', data);
     });
 
     socket.on('generalNotification', (data) => {
       refetch();
-      setNotifications((prev) => [data, ...prev]);
       showNotification('general', data);
     });
 
     // New Membership Events
     socket.on('newMembershipPurchase', (data) => {
       refetch();
-      console.log('New membership purchase:', data);
-      setNotifications((prev) => [data, ...prev]);
       showNotification('membership', data);
     });
 
     socket.on('membershipPaymentSuccess', (data) => {
       refetch();
-      console.log('Membership payment successful:', data);
-      setNotifications((prev) => [data, ...prev]);
       showNotification('membershipPayment', data);
     });
 
     // New Wallet Events
     socket.on('newWalletTopup', (data) => {
       refetch();
-      console.log('New wallet top-up initiated:', data);
-      setNotifications((prev) => [data, ...prev]);
       showNotification('walletTopup', data);
     });
 
     socket.on('walletTopupPaymentSuccess', (data) => {
       refetch();
-      console.log('Wallet top-up payment successful:', data);
-      setNotifications((prev) => [data, ...prev]);
       showNotification('walletPayment', data);
     });
 
     // Wallet-related events (optional - for comprehensive wallet management)
     socket.on('walletBalanceLow', (data) => {
-      console.log('Wallet balance low:', data);
-      setNotifications((prev) => [data, ...prev]);
       showNotification('walletAlert', data);
     });
 
     socket.on('walletSuspended', (data) => {
-      console.log('Wallet suspended:', data);
-      setNotifications((prev) => [data, ...prev]);
       showNotification('walletSuspended', data);
     });
 
     return () => {
-      // Clean up all event listeners
-      socket.off('newBooking');
       socket.off('newProductOrder');
-      socket.off('kycSubmitted');
-      socket.off('paymentReceived');
       socket.off('generalNotification');
-
-      // Clean up new membership events
       socket.off('newMembershipPurchase');
       socket.off('membershipPaymentSuccess');
-
-      // Clean up new wallet events
       socket.off('newWalletTopup');
       socket.off('walletTopupPaymentSuccess');
       socket.off('walletBalanceLow');
       socket.off('walletSuspended');
     };
   }, [admin?._id]);
+
+  // Dedicated, JWT-authenticated /admin namespace feed for bookings/KYC/payment
+  // events — separate from the legacy socket above. Connects once logged in,
+  // disconnects cleanly on logout.
+  useEffect(() => {
+    if (!isAuthenticated) {
+      disconnectAdminSocket();
+      resetLiveNotifications();
+      return;
+    }
+
+    const adminSocket = connectAdminSocket();
+
+    const pushLive = (type, icon, link, template, data) => {
+      addNotification({
+        id: `${type}-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+        type: icon,
+        title: template(data).message,
+        description: template(data).description,
+        link,
+        createdAt: new Date().toISOString(),
+        isRead: false,
+      });
+      showNotification(type, data);
+    };
+
+    const onConnect = () => setConnected(true);
+    const onDisconnect = () => setConnected(false);
+    const onConnectError = () => setConnected(false);
+
+    adminSocket.on('connect', onConnect);
+    adminSocket.on('disconnect', onDisconnect);
+    adminSocket.on('connect_error', onConnectError);
+
+    adminSocket.on('booking:new', (data) => {
+      pushLive('bookingNew', 'booking', `/bookings/${data.orderId}`, notificationTemplates.bookingNew, data);
+    });
+
+    adminSocket.on('kyc:submitted', (data) => {
+      pushLive('kycSubmittedLive', 'kyc', `/vendor/${data.vendorId}`, notificationTemplates.kycSubmittedLive, data);
+    });
+
+    adminSocket.on('payment:paid', (data) => {
+      pushLive('paymentPaid', 'payment', `/payments/${data.paymentId}`, notificationTemplates.paymentPaid, data);
+    });
+
+    adminSocket.on('payment:failed', (data) => {
+      addNotification({
+        id: `paymentFailed-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+        type: 'payment',
+        title: notificationTemplates.paymentFailed(data).message,
+        description: notificationTemplates.paymentFailed(data).description,
+        link: `/payments/${data.paymentId}`,
+        createdAt: new Date().toISOString(),
+        isRead: false,
+      });
+      api.open({
+        message: notificationTemplates.paymentFailed(data).message,
+        description: notificationTemplates.paymentFailed(data).description,
+        showProgress: true,
+        placement: 'topRight',
+        duration: 0, // actionable — stays until dismissed
+        type: notificationTemplates.paymentFailed(data).type,
+      });
+    });
+
+    adminSocket.on('payment:refunded', (data) => {
+      pushLive('paymentRefunded', 'payment', `/payments/${data.paymentId}`, notificationTemplates.paymentRefunded, data);
+    });
+
+    return () => {
+      adminSocket.off('connect', onConnect);
+      adminSocket.off('disconnect', onDisconnect);
+      adminSocket.off('connect_error', onConnectError);
+      adminSocket.off('booking:new');
+      adminSocket.off('kyc:submitted');
+      adminSocket.off('payment:paid');
+      adminSocket.off('payment:failed');
+      adminSocket.off('payment:refunded');
+    };
+  }, [isAuthenticated]);
+
+  const handleLiveItemClick = (item) => {
+    markLiveAsRead(item.id);
+    if (item.link) navigate(item.link);
+  };
 
   return (
     <div>
@@ -255,6 +326,11 @@ const AdminNotifications = () => {
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
         isLoading={isLoading}
+        liveNotifications={liveNotifications}
+        liveUnreadCount={liveUnreadCount}
+        isLiveConnected={isLiveConnected}
+        onLiveItemClick={handleLiveItemClick}
+        onMarkAllLiveAsRead={markAllLiveAsRead}
       />
     </div>
   );

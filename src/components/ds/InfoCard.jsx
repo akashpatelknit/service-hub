@@ -1,12 +1,9 @@
 import PropTypes from 'prop-types';
 import { Card } from 'antd';
 
-// Local to order-management for now, not promoted into ds/ — DataTable and StatCard
-// each hardcode their own card recipe inline rather than sharing one, so there's no
-// existing packaged "plain info card" to import. This reuses that exact same recipe
-// (see DataTable.jsx's <Card> wrapper) so this — the first ds-styled detail page in
-// the app — stays visually consistent. Worth promoting into ds/ once a second detail
-// page needs it.
+// Promoted from order-management (its first user) once a second detail page
+// (Vendor) needed the same "plain info card" recipe — see DataTable.jsx's <Card>
+// wrapper, which this reuses exactly, for why the styling matches.
 const InfoCard = ({ title, actions, children, className = '' }) => (
   <Card
     className={`!rounded-card !border-line dark:!border-line-dark !bg-surface dark:!bg-surface-dark !shadow-card-light dark:!shadow-card-dark transition-theme ${className}`}

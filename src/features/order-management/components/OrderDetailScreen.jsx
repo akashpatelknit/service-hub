@@ -3,12 +3,10 @@ import { useParams, Link } from 'react-router-dom';
 import { Skeleton } from 'antd';
 import { UserAddOutlined, SyncOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
-import { PageHeader, StatusBadge, Button, EmptyState } from '@/components/ds';
+import { PageHeader, StatusBadge, Button, EmptyState, InfoCard, Field } from '@/components/ds';
 import { useOrder } from '../hooks/useOrders';
 import UpdateStatusModal from './UpdateStatusModal';
 import AssignVendorModal from './AssignVendorModal';
-import InfoCard from './InfoCard';
-import Field from './Field';
 import StatusHistoryTimeline from './StatusHistoryTimeline';
 import { serviceOrderStatusMeta, productOrderStatusMeta, shippingStatusMeta, paymentStatusMeta } from '../constants/orderStatus';
 

@@ -2,8 +2,6 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import Header from '../common/header/header';
 import Sidebar from '../common/sidebar/main-sidebar';
 import SidebarDrawer from '../common/sidebar/SidebarDrawer';
-import { Button } from 'antd';
-import { LeftOutlined } from '@ant-design/icons';
 import { useEffect, useState } from 'react';
 import { useBreakpoint } from '@/hooks/useBreakpoint';
 

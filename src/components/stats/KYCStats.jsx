@@ -1,13 +1,6 @@
 import { Row } from 'antd';
 import StatCard from '@/components/common/StatCard';
-import {
-  FileTextOutlined,
-  ClockCircleOutlined,
-  CheckCircleOutlined,
-  EyeOutlined,
-  DollarOutlined,
-  WarningOutlined,
-} from '@ant-design/icons';
+import { FileTextOutlined, ClockCircleOutlined, CheckCircleOutlined, CloseCircleOutlined } from '@ant-design/icons';
 
 const KYCStats = ({ stats }) => {
   if (!stats) return null;
@@ -25,49 +18,31 @@ const KYCStats = ({ stats }) => {
       />
       <StatCard
         icon={ClockCircleOutlined}
-        title="Pending Review"
-        value={stats.pending}
+        title="Awaiting Review"
+        value={stats.pendingVerification}
         color="#fa8c16"
-        subtitle="Awaiting Verification"
+        subtitle="Submitted, needs a decision"
         badge="Pending"
         badgeColor="orange"
       />
       <StatCard
         icon={CheckCircleOutlined}
-        title="Approved"
-        value={stats.approved}
+        title="Verified"
+        value={stats.verified}
         color="#52c41a"
-        subtitle="Verified Accounts"
-        badge="Approved"
+        subtitle="Approved vendors"
+        badge="Verified"
         badgeColor="green"
       />
-      {/* <StatCard
-        icon={EyeOutlined}
-        title="Under Review"
-        value={stats.underReview}
-        color="#722ed1"
-        subtitle="Manual Checking"
-        badge="Review"
-        badgeColor="purple"
-      /> */}
       <StatCard
-        icon={DollarOutlined}
-        title="Payment Verified"
-        value={stats.paymentVerified}
-        color="#13c2c2"
-        subtitle="Transaction Confirmed"
-        badge="Payment"
-        badgeColor="cyan"
-      />
-      {/* <StatCard
-        icon={WarningOutlined}
-        title="High Risk"
-        value={stats.highRisk}
-        color="#ff4d4f"
-        subtitle="Flagged Accounts"
-        badge="Risk"
+        icon={CloseCircleOutlined}
+        title="Rejected"
+        value={stats.rejected}
+        color="#f5222d"
+        subtitle="Declined applications"
+        badge="Rejected"
         badgeColor="red"
-      /> */}
+      />
     </Row>
   );
 };

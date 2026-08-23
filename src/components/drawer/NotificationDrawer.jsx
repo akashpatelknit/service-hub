@@ -11,11 +11,78 @@ import {
   ReadFilled,
   DeleteFilled,
   SendOutlined,
+  CalendarOutlined,
+  IdcardOutlined,
+  DollarCircleOutlined,
 } from '@ant-design/icons';
 import moment from 'moment';
 import { useDataFetch } from '@/hooks/useData';
 import { ENDPOINTS } from '@/apis/endpoints';
 import { useMutate } from '@/hooks/useMutate';
+
+// Shared clean-list row: circular icon avatar, small red unread dot, title +
+// inline description, "date • relative time" footer, thin bottom divider —
+// no card background/left-border accents.
+const NotificationRow = ({ icon, iconBg, iconColor, isRead, title, description, date, onClick, actions }) => (
+  <div
+    onClick={onClick}
+    className={`group flex items-start gap-3 py-3 border-b border-line dark:border-line-dark last:border-b-0 transition-theme ${onClick ? 'cursor-pointer hover:bg-surface-hover dark:hover:bg-surface-dark-hover' : ''}`}
+  >
+    <div className="relative flex-shrink-0">
+      <div className={`w-10 h-10 rounded-full flex items-center justify-center ${iconBg}`}>
+        <span className={iconColor}>{icon}</span>
+      </div>
+      {!isRead && (
+        <span className="absolute -top-0.5 -left-0.5 w-2.5 h-2.5 rounded-full bg-danger dark:bg-danger-dark ring-2 ring-surface dark:ring-surface-dark" />
+      )}
+    </div>
+    <div className="flex-1 min-w-0 pt-0.5">
+      <p className="text-sm leading-5 text-ink-primary dark:text-ink-primary-dark">
+        <span className="font-semibold">{title}</span>
+        {description && <span className="font-normal"> — {description}</span>}
+      </p>
+      <p className="text-xs text-ink-muted dark:text-ink-muted-dark mt-1">{date}</p>
+    </div>
+    {actions && <div className="flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">{actions}</div>}
+  </div>
+);
+
+const formatWhen = (date) => `${moment(date).format('Do MMM, YYYY')} • ${moment(date).fromNow()}`;
+
+const LIVE_TYPE_CONFIG = {
+  booking: {
+    icon: <CalendarOutlined />,
+    iconBg: 'bg-primary-subtle dark:bg-primary-dark-subtle',
+    iconColor: 'text-primary-subtle-text dark:text-primary-dark-subtle-text',
+  },
+  kyc: {
+    icon: <IdcardOutlined />,
+    iconBg: 'bg-warning-subtle dark:bg-warning-dark-subtle',
+    iconColor: 'text-warning-subtle-text dark:text-warning-dark-subtle-text',
+  },
+  payment: {
+    icon: <DollarCircleOutlined />,
+    iconBg: 'bg-accent-subtle dark:bg-accent-dark-subtle',
+    iconColor: 'text-accent-subtle-text dark:text-accent-dark-subtle-text',
+  },
+};
+
+const LiveNotificationItem = ({ item, onClick }) => {
+  const typeInfo = LIVE_TYPE_CONFIG[item.type] || LIVE_TYPE_CONFIG.booking;
+
+  return (
+    <NotificationRow
+      icon={typeInfo.icon}
+      iconBg={typeInfo.iconBg}
+      iconColor={typeInfo.iconColor}
+      isRead={item.isRead}
+      title={item.title}
+      description={item.description}
+      date={formatWhen(item.createdAt)}
+      onClick={() => onClick(item)}
+    />
+  );
+};
 
 const NotificationDrawer = ({
   data,
@@ -25,6 +92,11 @@ const NotificationDrawer = ({
   searchQuery,
   setSearchQuery,
   isLoading,
+  liveNotifications = [],
+  liveUnreadCount = 0,
+  isLiveConnected = false,
+  onLiveItemClick = () => {},
+  onMarkAllLiveAsRead = () => {},
 }) => {
   const [visible, setVisible] = useState(false);
   const [notifications, setNotifications] = useState([]);
@@ -42,42 +114,30 @@ const NotificationDrawer = ({
     }
   }, [data]);
 
-  const getNotificationTypeInfo = (type, isRead = false) => {
+  const getNotificationTypeInfo = (type) => {
     const configs = {
       user: {
-        icon: <UserOutlined className="w-4 h-4" />,
-        emoji: '👤',
-        bgColor: isRead ? 'bg-gray-50' : 'bg-blue-50',
-        leftBorder: 'border-l-4 border-blue-500',
-        dotColor: 'bg-blue-500',
-        tagColor: 'bg-blue-100 text-blue-700',
+        icon: <UserOutlined />,
+        iconBg: 'bg-primary-subtle dark:bg-primary-dark-subtle',
+        iconColor: 'text-primary-subtle-text dark:text-primary-dark-subtle-text',
         label: 'User',
       },
       vendor: {
-        icon: <ShopOutlined className="w-4 h-4" />,
-        emoji: '🏪',
-        bgColor: isRead ? 'bg-gray-50' : 'bg-green-50',
-        leftBorder: 'border-l-4 border-green-500',
-        dotColor: 'bg-green-500',
-        tagColor: 'bg-green-100 text-green-700',
+        icon: <ShopOutlined />,
+        iconBg: 'bg-secondary-subtle dark:bg-secondary-dark-subtle',
+        iconColor: 'text-secondary-subtle-text dark:text-secondary-dark-subtle-text',
         label: 'Vendor',
       },
       admin: {
-        icon: <CrownOutlined className="w-4 h-4" />,
-        emoji: '👑',
-        bgColor: isRead ? 'bg-gray-50' : 'bg-yellow-50',
-        leftBorder: 'border-l-4 border-yellow-500',
-        dotColor: 'bg-yellow-500',
-        tagColor: 'bg-yellow-100 text-yellow-700',
+        icon: <CrownOutlined />,
+        iconBg: 'bg-warning-subtle dark:bg-warning-dark-subtle',
+        iconColor: 'text-warning-subtle-text dark:text-warning-dark-subtle-text',
         label: 'Admin',
       },
       all: {
-        icon: <TeamOutlined className="w-4 h-4" />,
-        emoji: '📢',
-        bgColor: isRead ? 'bg-gray-50' : 'bg-purple-50',
-        leftBorder: 'border-l-4 border-purple-500',
-        dotColor: 'bg-purple-500',
-        tagColor: 'bg-purple-100 text-purple-700',
+        icon: <TeamOutlined />,
+        iconBg: 'bg-accent-subtle dark:bg-accent-dark-subtle',
+        iconColor: 'text-accent-subtle-text dark:text-accent-dark-subtle-text',
         label: 'All',
       },
     };
@@ -91,25 +151,26 @@ const NotificationDrawer = ({
         key: 'all',
         label: 'All',
         count: allNotifications.length,
-        color: 'bg-gray-100 text-gray-700',
+        color: 'bg-surface-sunken dark:bg-surface-dark-sunken text-ink-secondary dark:text-ink-secondary-dark',
       },
       {
         key: 'user',
         label: 'User',
         count: allNotifications.filter((n) => n.type === 'user').length,
-        color: 'bg-blue-100 text-blue-700',
+        color: 'bg-primary-subtle dark:bg-primary-dark-subtle text-primary-subtle-text dark:text-primary-dark-subtle-text',
       },
       {
         key: 'vendor',
         label: 'Vendor',
         count: allNotifications.filter((n) => n.type === 'vendor').length,
-        color: 'bg-green-100 text-green-700',
+        color:
+          'bg-secondary-subtle dark:bg-secondary-dark-subtle text-secondary-subtle-text dark:text-secondary-dark-subtle-text',
       },
       {
         key: 'admin',
         label: 'Admin',
         count: allNotifications.filter((n) => n.type === 'admin').length,
-        color: 'bg-yellow-100 text-yellow-700',
+        color: 'bg-warning-subtle dark:bg-warning-dark-subtle text-warning-subtle-text dark:text-warning-dark-subtle-text',
       },
     ];
   };
@@ -196,45 +257,18 @@ const NotificationDrawer = ({
   const unreadCount = notifications.filter((n) => !n.isRead && !n.isDelete).length;
 
   const NotificationItem = ({ notification }) => {
-    const typeInfo = getNotificationTypeInfo(notification.type, notification.isRead);
+    const typeInfo = getNotificationTypeInfo(notification.type);
 
     return (
-      <div
-        className={`
-          relative p-3 mb-2 rounded-lg cursor-pointer transition-all hover:shadow-sm
-          ${typeInfo.leftBorder} ${typeInfo.bgColor}
-        `}
-      >
-        <div className="flex items-start justify-between">
-          <div className="flex items-start space-x-3 flex-1">
-            {/* Content */}
-            <div className="flex-1 min-w-0">
-              <h4
-                className={`text-sm leading-5 ${!notification.isRead ? 'font-semibold text-gray-900' : 'font-medium text-gray-600'}`}
-              >
-                {notification.title}
-              </h4>
-
-              {notification.description && (
-                <p className="text-xs text-gray-500 mt-1 line-clamp-2">{notification.description}</p>
-              )}
-
-              <div className="flex items-center justify-between mt-2">
-                <span
-                  className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${typeInfo.tagColor}`}
-                >
-                  {typeInfo.label}
-                </span>
-                <span className="text-xs text-gray-500">{moment(notification.createdAt).fromNow()}</span>
-              </div>
-            </div>
-
-            {/* Unread indicator */}
-            {!notification.isRead && (
-              <div className={`w-2 h-2 rounded-full ${typeInfo.dotColor} flex-shrink-0 mt-2 mr-5`}></div>
-            )}
-          </div>
-
+      <NotificationRow
+        icon={typeInfo.icon}
+        iconBg={typeInfo.iconBg}
+        iconColor={typeInfo.iconColor}
+        isRead={notification.isRead}
+        title={notification.title}
+        description={notification.description}
+        date={formatWhen(notification.createdAt)}
+        actions={
           <Dropdown
             overlay={
               <Menu>
@@ -256,10 +290,10 @@ const NotificationDrawer = ({
             trigger={['click']}
             placement="bottomRight"
           >
-            <Button size="small" type="text" icon={<MoreOutlined />} className="ml-2" />
+            <Button size="small" type="text" icon={<MoreOutlined />} />
           </Dropdown>
-        </div>
-      </div>
+        }
+      />
     );
   };
 
@@ -272,30 +306,44 @@ const NotificationDrawer = ({
     return () => clearTimeout(delayedSearch);
   }, [searchQuery]);
 
+  const totalUnreadCount = unreadCount + liveUnreadCount;
+
+  const handleMarkAllAsReadCombined = async () => {
+    await handleMarkAllAsRead();
+    onMarkAllLiveAsRead();
+  };
+
   return (
     <>
       {/* Notification Bell Button */}
       <Tooltip title="Notifications">
-        <Badge count={unreadCount} size={unreadCount < 10 ? 'small' : 'large'} overflowCount={99}>
-          <Button
-            type="text"
-            size="large"
-            className="flex items-center justify-center bg-surface-sunken dark:bg-surface-dark-sunken rounded-btn transition-theme hover:bg-surface-hover dark:hover:bg-surface-dark-hover"
-            icon={<BellOutlined className="text-ink-secondary dark:text-ink-secondary-dark" style={{ fontSize: 18 }} />}
-            onClick={() => setVisible(true)}
+        <span className="relative inline-block">
+          <Badge count={totalUnreadCount} size={totalUnreadCount < 10 ? 'small' : 'large'} overflowCount={99}>
+            <Button
+              type="text"
+              size="large"
+              className="flex items-center justify-center bg-surface-sunken dark:bg-surface-dark-sunken rounded-btn transition-theme hover:bg-surface-hover dark:hover:bg-surface-dark-hover"
+              icon={<BellOutlined className="text-ink-secondary dark:text-ink-secondary-dark" style={{ fontSize: 18 }} />}
+              onClick={() => setVisible(true)}
+            />
+          </Badge>
+          {/* Live-connection indicator — subtle dot, not a banner */}
+          <span
+            title={isLiveConnected ? 'Live updates connected' : 'Live updates disconnected'}
+            className={`absolute bottom-0.5 right-0.5 w-1.5 h-1.5 rounded-full border border-white ${isLiveConnected ? 'bg-green-500' : 'bg-gray-400'}`}
           />
-        </Badge>
+        </span>
       </Tooltip>
 
       {/* Notification Drawer */}
       <Drawer
         title={
           <div className="flex items-center justify-between w-full pr-6">
-            <span className="text-lg font-semibold">Notifications</span>
-            {unreadCount > 0 && (
+            <span className="text-lg font-semibold text-ink-primary dark:text-ink-primary-dark">Notifications</span>
+            {totalUnreadCount > 0 && (
               <button
-                onClick={handleMarkAllAsRead}
-                className="text-sm text-blue-600 hover:text-blue-700 font-medium"
+                onClick={handleMarkAllAsReadCombined}
+                className="text-sm text-ink-link dark:text-ink-link-dark hover:underline font-medium"
                 disabled={loading}
               >
                 Mark all as read
@@ -313,14 +361,14 @@ const NotificationDrawer = ({
         }}
       >
         {/* Search and Filters */}
-        <div className="p-4 border-b border-gray-100 bg-white sticky top-0 z-10">
+        <div className="p-4 border-b border-line dark:border-line-dark bg-surface dark:bg-surface-dark sticky top-0 z-10 transition-theme">
           {/* Search Bar */}
           <div className="relative mb-4">
             <Input
               placeholder="Search notifications..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              prefix={<SearchOutlined className="text-gray-400" />}
+              prefix={<SearchOutlined className="text-ink-muted dark:text-ink-muted-dark" />}
               className="rounded-lg"
               size="large"
               allowClear
@@ -334,13 +382,13 @@ const NotificationDrawer = ({
                 key={filter.key}
                 onClick={() => setSelectedFilter(filter.key)}
                 className={`
-                  inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium transition-colors
-                  ${selectedFilter === filter.key ? filter.color : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}
+                  inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium transition-theme
+                  ${selectedFilter === filter.key ? filter.color : 'bg-surface-sunken dark:bg-surface-dark-sunken text-ink-secondary dark:text-ink-secondary-dark hover:bg-surface-hover dark:hover:bg-surface-dark-hover'}
                 `}
               >
                 {filter.label}
                 {filter.count > 0 && (
-                  <span className="ml-1.5 px-1.5 py-0.5 bg-white bg-opacity-70 rounded-full text-xs">
+                  <span className="ml-1.5 px-1.5 py-0.5 bg-surface dark:bg-surface-dark bg-opacity-70 rounded-full text-xs">
                     {filter.count}
                   </span>
                 )}
@@ -350,32 +398,45 @@ const NotificationDrawer = ({
         </div>
 
         {/* Notifications Content */}
-        <div className="flex-1 overflow-auto">
+        <div className="flex-1 overflow-auto bg-surface dark:bg-surface-dark transition-theme">
+          {liveNotifications.length > 0 && (
+            <div className="p-4 pb-0">
+              <h3 className="text-sm font-medium text-ink-muted dark:text-ink-muted-dark mb-1">Live</h3>
+              <div>
+                {liveNotifications.map((item) => (
+                  <LiveNotificationItem key={item.id} item={item} onClick={onLiveItemClick} />
+                ))}
+              </div>
+            </div>
+          )}
+
           <Spin spinning={isLoading}>
             {Object.keys(groupedNotifications).length === 0 ? (
-              <div className="flex flex-col items-center justify-center h-96 p-8">
-                <Empty
-                  image={Empty.PRESENTED_IMAGE_SIMPLE}
-                  description={
-                    <span className="text-gray-500">
-                      {searchQuery ? 'No notifications found matching your search' : 'No notifications found'}
-                    </span>
-                  }
-                />
-              </div>
+              liveNotifications.length === 0 && (
+                <div className="flex flex-col items-center justify-center h-96 p-8">
+                  <Empty
+                    image={Empty.PRESENTED_IMAGE_SIMPLE}
+                    description={
+                      <span className="text-ink-muted dark:text-ink-muted-dark">
+                        {searchQuery ? 'No notifications found matching your search' : 'No new notifications'}
+                      </span>
+                    }
+                  />
+                </div>
+              )
             ) : (
               <div className="p-4">
                 {Object.entries(groupedNotifications).map(([category, categoryNotifications]) => (
                   <div key={category} className="mb-6">
                     {/* Category Header */}
-                    <h3 className="text-sm font-medium text-gray-500 mb-3 sticky top-0 bg-white">{category}</h3>
+                    <h3 className="text-sm font-medium text-ink-muted dark:text-ink-muted-dark mb-3 sticky top-0 bg-surface dark:bg-surface-dark transition-theme">
+                      {category}
+                    </h3>
 
                     {/* Notifications in Category */}
-                    <div className="space-y-2">
+                    <div>
                       {categoryNotifications.map((notification) => (
-                        <div key={notification._id} className="group">
-                          <NotificationItem notification={notification} />
-                        </div>
+                        <NotificationItem key={notification._id} notification={notification} />
                       ))}
                     </div>
                   </div>
@@ -385,12 +446,12 @@ const NotificationDrawer = ({
 
             {/* Load More / View All */}
             {hasMore && filteredNotifications.length > 0 && (
-              <div className="p-4 border-t border-gray-100">
+              <div className="p-4 border-t border-line dark:border-line-dark">
                 <Button
                   type="text"
                   loading={loading}
                   onClick={() => setPage((prev) => prev + 1)}
-                  className="w-full hover:bg-gray-50"
+                  className="w-full hover:bg-surface-hover dark:hover:bg-surface-dark-hover"
                 >
                   Load More Notifications
                 </Button>
@@ -398,8 +459,8 @@ const NotificationDrawer = ({
             )}
 
             {!hasMore && filteredNotifications.length > 0 && (
-              <div className="p-4 border-t border-gray-100 text-center">
-                <button className="text-sm text-blue-600 hover:text-blue-700 font-medium">
+              <div className="p-4 border-t border-line dark:border-line-dark text-center">
+                <button className="text-sm text-ink-link dark:text-ink-link-dark hover:underline font-medium">
                   View all notifications
                 </button>
               </div>

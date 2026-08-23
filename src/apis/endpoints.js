@@ -31,6 +31,14 @@ export const ENDPOINTS = {
     DEACTIVATE: (id) => `/admin/users/${id}/deactivate`,
   },
 
+  // Admin Vendor Management — features/vendor-management/routes/admin.routes.js on
+  // the backend, mounted at /admin/vendors.
+  ADMIN_VENDORS: {
+    LIST: '/admin/vendors',
+    BY_ID: (id) => `/admin/vendors/${id}`,
+    UPDATE_STATUS: (id) => `/admin/vendors/${id}/status`,
+  },
+
   CATEGORIES: {
     ALL_CATEGORIES: '/categories',
     CATEGORY_BY_ID: (id) => `/categories/${id}`,
@@ -57,20 +65,14 @@ export const ENDPOINTS = {
     DELETE_SERVICE_REQUEST: (id) => `/services/request/${id}`,
   },
 
+  // Admin KYC Review — features/auth/routes/admin.routes.js on the backend, mounted at
+  // /admin/kyc. KYC itself is vendor self-serve only (5-step flow); admin only ever
+  // reads and approves/rejects here, never creates or edits KYC data directly.
   KYC: {
-    SUBMIT_KYC: '/vendor-kyc',
-    GET_KYC_STATUS: '/vendor-kyc/status',
-    GET_ALL_KYCS: '/vendor-kyc',
-    GET_PENDING_KYCS: '/vendor-kyc/pending',
-    GET_KYC_STATS: '/vendor-kyc/stats',
-    APPROVE_KYC: (id) => `/vendor-kyc/${id}/update`,
-    VERIFY_DOCUMENT: (id) => `/vendor-kyc/${id}/verify-doc`,
-    REJECT_KYC: (id) => `/vendor-kyc/${id}/reject`,
-    MARK_REVIEW_KYC: (id) => `/vendor-kyc/${id}/review`,
-    GET_KYC_BY_ID: (id) => `/vendor-kyc/${id}`,
-    UPDATE_PAYMENT_STATUS: (id) => `/vendor-kyc/${id}/payment`,
-    DELETE_KYC: (id) => `/vendor-kyc/${id}`,
-    BULK_UPDATE_KYC_STATUS: '/vendor-kyc/bulk-update',
+    LIST: '/admin/kyc',
+    BY_VENDOR: (vendorId) => `/admin/kyc/${vendorId}`,
+    APPROVE: (vendorId) => `/admin/kyc/${vendorId}/approve`,
+    REJECT: (vendorId) => `/admin/kyc/${vendorId}/reject`,
   },
 
   VENDOR_SERVICES: {
@@ -178,6 +180,7 @@ export const ENDPOINTS = {
     BY_ID: (id) => `/admin/orders/${id}`,
     UPDATE_STATUS: (id) => `/admin/orders/${id}/status`,
     ASSIGN_VENDOR: (id) => `/admin/service-orders/${id}/assign-vendor`,
+    VENDOR_CANDIDATES: (id) => `/admin/service-orders/${id}/vendor-candidates`,
   },
 
   // Payment — features/cart/routes/adminPayment.routes.js on the backend (lives in

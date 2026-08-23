@@ -3,11 +3,9 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import { Skeleton, Tooltip } from 'antd';
 import { RollbackOutlined, ToolOutlined, ShoppingOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
-import { PageHeader, StatusBadge, Button, EmptyState } from '@/components/ds';
+import { PageHeader, StatusBadge, Button, EmptyState, InfoCard, Field } from '@/components/ds';
 import { usePayment } from '../hooks/usePayments';
 import RefundModal from './RefundModal';
-import InfoCard from '@/features/order-management/components/InfoCard';
-import Field from '@/features/order-management/components/Field';
 import { paymentStatusMeta, serviceOrderStatusMeta, productOrderStatusMeta } from '@/features/order-management/constants/orderStatus';
 
 const currency = (value) => `₹${Number(value || 0).toLocaleString('en-IN')}`;

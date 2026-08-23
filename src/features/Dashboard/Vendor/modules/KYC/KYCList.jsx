@@ -1,12 +1,10 @@
-import { useState } from 'react';
-import dayjs from 'dayjs';
+import { useMemo, useState } from 'react';
 import { Input, Select, Row, Col, Space, Button } from 'antd';
 import { ReloadOutlined, SearchOutlined } from '@ant-design/icons';
 
-import { isArray } from 'lodash';
-import { useAllKYCs } from '@/hooks/queries/useKycQueries';
-import DateRange from '@/components/common/DateRange';
-import { useVendorContainer } from '@/hooks/vendor/useVendorContainer';
+import { useAllKycs } from '@/hooks/queries/useKycQueries';
+import { useKycListColumns } from '@/hooks/kyc/useKycListColumns';
+import { KYC_STATUSES, KYC_STATUS_LABELS } from '@/constants/kycStatus';
 import PageHeader from '@/components/common/PageHeader';
 import KYCStats from '@/components/stats/KYCStats';
 import DataTable from '@/components/table/DataTable';
@@ -15,47 +13,37 @@ const { Search } = Input;
 const { Option } = Select;
 
 const VendorKYCList = () => {
-  const { data, isLoading, refetch } = useAllKYCs();
-  const { columns } = useVendorContainer();
-  const kycs = isArray(data) ? data : [];
-
-  const [dateRange, setDateRange] = useState([dayjs().subtract(31, 'day').startOf('day'), dayjs().endOf('day')]);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
-  const [paymentFilter, setPaymentFilter] = useState('all');
 
-  const filteredKycs = kycs.filter((kyc) => {
-    const matchesSearch =
-      search === '' ||
-      `${kyc.vendor?.firstName} ${kyc.vendor?.lastName}`.toLowerCase().includes(search.toLowerCase()) ||
-      kyc.vendor?.email?.toLowerCase().includes(search.toLowerCase()) ||
-      kyc.phoneNumber?.includes(search);
+  const { data, isLoading, refetch } = useAllKycs(statusFilter === 'all' ? {} : { status: statusFilter });
+  const { columns } = useKycListColumns();
 
-    const matchesStatus = statusFilter === 'all' || kyc.kycStatus === statusFilter;
-    const matchesPayment =
-      paymentFilter === 'all' ||
-      (paymentFilter === 'verified' && kyc.isKYCPaymentVerified) ||
-      (paymentFilter === 'pending' && !kyc.isKYCPaymentVerified);
+  const kycs = data?.items || [];
 
-    return matchesSearch && matchesStatus && matchesPayment;
-  });
+  const filteredKycs = useMemo(
+    () =>
+      kycs.filter((kyc) => {
+        if (!search) return true;
+        const vendor = kyc.vendor || {};
+        const haystack = `${vendor.firstName || ''} ${vendor.lastName || ''} ${vendor.email || ''} ${vendor.phoneNumber || ''}`.toLowerCase();
+        return haystack.includes(search.toLowerCase());
+      }),
+    [kycs, search]
+  );
 
-  // Calculate statistics
   const stats = {
-    total: kycs.length,
-    pending: kycs.filter((kyc) => kyc.kycStatus === 'pending').length,
-    approved: kycs.filter((kyc) => kyc.kycStatus === 'approved').length,
-    rejected: kycs.filter((kyc) => kyc.kycStatus === 'rejected').length,
-    underReview: kycs.filter((kyc) => kyc.kycStatus === 'under_review').length,
-    paymentVerified: kycs.filter((kyc) => kyc.isKYCPaymentVerified).length,
-    highRisk: kycs.filter((kyc) => kyc.riskLevel === 'high').length,
+    total: data?.total ?? kycs.length,
+    pendingVerification: kycs.filter((kyc) => kyc.status === 'pending_verification').length,
+    verified: kycs.filter((kyc) => kyc.status === 'verified').length,
+    rejected: kycs.filter((kyc) => kyc.status === 'rejected').length,
   };
 
   return (
     <div className="w-full space-y-4 min-h-screen">
       <PageHeader
         title="KYC Management"
-        subtitle="Manage system users and their permissions"
+        subtitle="Review and approve vendor KYC submissions"
         actions={
           <Space>
             <Button icon={<ReloadOutlined />} onClick={refetch} loading={isLoading}>
@@ -66,47 +54,26 @@ const VendorKYCList = () => {
       />
 
       <KYCStats stats={stats} />
+
       <Row gutter={[12, 12]} align="middle">
-        <Col xs={24} sm={12} md={8} lg={6}>
+        <Col xs={24} sm={12} md={10} lg={8}>
           <Search
-            placeholder="Search vendors..."
+            placeholder="Search vendors by name, email, or phone..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             prefix={<SearchOutlined />}
             allowClear
           />
         </Col>
-        <Col xs={12} sm={6} md={4} lg={3}>
-          <Select
-            placeholder="Status"
-            style={{ width: '100%' }}
-            value={statusFilter}
-            onChange={setStatusFilter}
-            allowClear
-          >
+        <Col xs={12} sm={8} md={6} lg={5}>
+          <Select placeholder="Status" style={{ width: '100%' }} value={statusFilter} onChange={setStatusFilter}>
             <Option value="all">All Status</Option>
-            <Option value="pending">Pending</Option>
-            <Option value="approved">Approved</Option>
-            <Option value="rejected">Rejected</Option>
-            <Option value="under_review">Under Review</Option>
-            <Option value="incomplete">Incomplete</Option>
+            {KYC_STATUSES.map((status) => (
+              <Option key={status} value={status}>
+                {KYC_STATUS_LABELS[status]}
+              </Option>
+            ))}
           </Select>
-        </Col>
-        <Col xs={12} sm={6} md={4} lg={3}>
-          <Select
-            placeholder="Payment"
-            style={{ width: '100%' }}
-            value={paymentFilter}
-            onChange={setPaymentFilter}
-            allowClear
-          >
-            <Option value="all">All Payments</Option>
-            <Option value="verified">Verified</Option>
-            <Option value="pending">Pending</Option>
-          </Select>
-        </Col>
-        <Col xs={24} sm={12} md={8} lg={6}>
-          <DateRange dateRange={dateRange} setDateRange={setDateRange} />
         </Col>
       </Row>
 
