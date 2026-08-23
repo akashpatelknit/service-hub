@@ -53,7 +53,7 @@ const VendorKYCList = () => {
         }
       />
 
-      <KYCStats stats={stats} />
+      <KYCStats stats={stats} loading={isLoading} />
 
       <Row gutter={[12, 12]} align="middle">
         <Col xs={24} sm={12} md={10} lg={8}>

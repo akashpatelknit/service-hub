@@ -1,49 +1,48 @@
-import { Row } from 'antd';
-import StatCard from '@/components/common/StatCard';
-import { FileTextOutlined, ClockCircleOutlined, CheckCircleOutlined, CloseCircleOutlined } from '@ant-design/icons';
+import { FileText, Clock, CheckCircle2, XCircle } from 'lucide-react';
+import { StatCard } from '@/components/ds';
 
-const KYCStats = ({ stats }) => {
+const KYCStats = ({ stats, loading = false }) => {
   if (!stats) return null;
 
   return (
-    <Row gutter={[16, 16]}>
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <StatCard
-        icon={FileTextOutlined}
-        title="Total Applications"
+        icon={<FileText />}
+        label="Total Applications"
         value={stats.total}
-        color="#1976D2"
-        subtitle="All Applications"
-        badge="Overview"
-        badgeColor="blue"
+        tone="brand"
+        tag="Overview"
+        caption="All applications"
+        loading={loading}
       />
       <StatCard
-        icon={ClockCircleOutlined}
-        title="Awaiting Review"
+        icon={<Clock />}
+        label="Awaiting Review"
         value={stats.pendingVerification}
-        color="#fa8c16"
-        subtitle="Submitted, needs a decision"
-        badge="Pending"
-        badgeColor="orange"
+        tone="warning"
+        tag="Pending"
+        caption="Submitted, needs a decision"
+        loading={loading}
       />
       <StatCard
-        icon={CheckCircleOutlined}
-        title="Verified"
+        icon={<CheckCircle2 />}
+        label="Verified"
         value={stats.verified}
-        color="#52c41a"
-        subtitle="Approved vendors"
-        badge="Verified"
-        badgeColor="green"
+        tone="success"
+        tag="Verified"
+        caption="Approved vendors"
+        loading={loading}
       />
       <StatCard
-        icon={CloseCircleOutlined}
-        title="Rejected"
+        icon={<XCircle />}
+        label="Rejected"
         value={stats.rejected}
-        color="#f5222d"
-        subtitle="Declined applications"
-        badge="Rejected"
-        badgeColor="red"
+        tone="danger"
+        tag="Rejected"
+        caption="Declined applications"
+        loading={loading}
       />
-    </Row>
+    </div>
   );
 };
 
