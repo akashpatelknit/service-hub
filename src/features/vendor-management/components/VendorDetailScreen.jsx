@@ -143,7 +143,8 @@ const VendorDetailScreen = () => {
                     key={entry._id}
                     className="inline-flex items-center rounded-pill bg-surface-sunken px-3 py-1 text-xs font-medium text-ink-secondary dark:bg-surface-dark-sunken dark:text-ink-secondary-dark"
                   >
-                    {entry.service?.name}
+                    {entry.target?.name}
+                    <span className="ml-1 capitalize text-ink-muted dark:text-ink-muted-dark">({entry.targetType})</span>
                   </span>
                 ))}
               </div>

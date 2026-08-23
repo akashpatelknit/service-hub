@@ -17,12 +17,12 @@ export const useMyVendorServiceRequests = (params = {}) =>
     queryFn: () => serviceCatalogApi.vendorServices.listMine(params),
   });
 
-// Vendor: request to offer a Service. Re-requesting a previously rejected service
-// resets it back to pending (see docs/features/service-catalog.md) — same call either way.
+// Vendor: request approval to offer a catalog Category or Subcategory. Re-requesting
+// after a rejection resets it back to pending — same call either way.
 export const useRequestVendorService = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (serviceId) => serviceCatalogApi.vendorServices.request(serviceId),
+    mutationFn: ({ targetType, targetId }) => serviceCatalogApi.vendorServices.request(targetType, targetId),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: KEY }),
   });
 };

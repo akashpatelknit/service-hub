@@ -135,9 +135,9 @@ export const serviceCatalogApi = {
   },
 
   vendorServices: {
-    // Vendor-only: request to offer a Service.
-    request: async (serviceId) => {
-      const response = await apiClient.post(SC.VENDOR_SERVICES.REQUEST, { service: serviceId });
+    // Vendor-only: request approval to offer a catalog Category or Subcategory.
+    request: async (targetType, targetId) => {
+      const response = await apiClient.post(SC.VENDOR_SERVICES.REQUEST, { targetType, targetId });
       return response.data;
     },
     // Vendor-only: the caller's own requests.

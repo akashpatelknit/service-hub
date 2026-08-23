@@ -9,6 +9,7 @@ import {
 } from '../hooks/useVendorServiceRequests';
 
 const STATUS_TONE = { pending: 'warning', approved: 'success', rejected: 'danger' };
+const KYC_TONE = { verified: 'success', rejected: 'danger', pending_verification: 'warning' };
 
 // Admin-only review queue: approve/reject vendor requests to offer a catalog Service.
 // Both actions are only valid while status === 'pending' — the backend rejects
@@ -20,10 +21,11 @@ const VendorServiceRequestsScreen = () => {
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(20);
   const [status, setStatus] = useState('pending');
+  const [search, setSearch] = useState(undefined);
   const [rejectTarget, setRejectTarget] = useState(null);
   const [rejectionReason, setRejectionReason] = useState('');
 
-  const { data, isLoading } = useVendorServiceRequests({ page, limit, status });
+  const { data, isLoading } = useVendorServiceRequests({ page, limit, status, search });
   const approveRequest = useApproveVendorServiceRequest();
   const rejectRequest = useRejectVendorServiceRequest();
 
@@ -69,18 +71,19 @@ const VendorServiceRequestsScreen = () => {
             {vendor?.firstName} {vendor?.lastName}
           </div>
           <div className="truncate text-xs text-ink-muted dark:text-ink-muted-dark">{vendor?.phoneNumber || vendor?.email}</div>
+          {vendor?.kycStatus ? (
+            <StatusBadge tone={KYC_TONE[vendor.kycStatus] ?? 'neutral'} label={`KYC: ${vendor.kycStatus.replace(/_/g, ' ')}`} />
+          ) : null}
         </div>
       ),
     },
     {
-      title: 'Service',
-      dataIndex: 'service',
-      render: (service) => (
+      title: 'Requested',
+      dataIndex: 'target',
+      render: (target, record) => (
         <div className="min-w-0">
-          <div className="truncate font-medium text-ink-primary dark:text-ink-primary-dark">{service?.name}</div>
-          <div className="truncate text-xs text-ink-muted dark:text-ink-muted-dark">
-            ₹{service?.price} · {service?.durationMins} min
-          </div>
+          <div className="truncate font-medium text-ink-primary dark:text-ink-primary-dark">{target?.name}</div>
+          <div className="truncate text-xs text-ink-muted dark:text-ink-muted-dark capitalize">{record.targetType}</div>
         </div>
       ),
     },
@@ -125,7 +128,7 @@ const VendorServiceRequestsScreen = () => {
       <PageHeader
         breadcrumb={['Main Menu', 'Vendor Service Requests']}
         title="Vendor Service Requests"
-        subtitle="Vendors requesting to offer catalog services"
+        subtitle="Vendors requesting approval to offer a catalog category or subcategory"
       />
 
       <div className="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -141,6 +144,12 @@ const VendorServiceRequestsScreen = () => {
         onPaginationChange={({ page: newPage, limit: newLimit }) => {
           setPage(newPage);
           setLimit(newLimit);
+        }}
+        searchPlaceholder="Search by vendor name, phone, or email..."
+        searchValue={search}
+        onSearch={(value) => {
+          setSearch(value);
+          setPage(1);
         }}
         filters={[
           {
@@ -163,7 +172,7 @@ const VendorServiceRequestsScreen = () => {
           <EmptyState
             icon={<TeamOutlined />}
             title="No requests found"
-            description="Vendor requests to offer a catalog service will show up here for review."
+            description="Vendor requests to offer a catalog category or subcategory will show up here for review."
           />
         }
       />
