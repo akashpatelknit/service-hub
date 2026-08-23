@@ -5,12 +5,16 @@ import type { ApiErrorEnvelope } from './types';
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? 'http://localhost:8000/api/v1';
 
 /**
- * Backend (service-hub-backend) issues the access token BOTH as an httpOnly cookie
- * and in the JSON response body (src/features/auth/controllers/auth.controller.js).
- * withCredentials lets the cookie flow automatically for same-site dev; the request
- * interceptor also attaches it as a Bearer header (mirrors service-hub-admin's
- * apis/client.js) so auth keeps working if customer/backend ever end up on different
- * subdomains in production, where a SameSite=Strict cookie would otherwise be dropped.
+ * Backend (service-hub-backend) issues both tokens as httpOnly cookies AND in the
+ * JSON response body (src/features/auth/controllers/auth.controller.js).
+ * withCredentials lets the cookies flow automatically when frontend and backend
+ * share a site; the request interceptor also attaches the access token as a Bearer
+ * header (mirrors service-hub-admin's apis/client.js), and refreshAccessToken below
+ * sends the refresh token in the request body, so auth keeps working when
+ * customer/backend are deployed on genuinely different sites (e.g. this app on
+ * Vercel, the API on Render) — different sites, not just different origins, means
+ * SameSite=Strict cookies never get attached at all, not merely dev-vs-prod hosts on
+ * a shared registrable domain.
  */
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
@@ -45,18 +49,26 @@ async function refreshAccessToken(): Promise<string | null> {
     // authStore.ts), the session this call was reasoning about no longer exists, so
     // its result — success or failure — must not be applied on top of the newer one.
     const versionAtStart = useAuthStore.getState().sessionVersion;
+    // The refreshToken cookie is the primary mechanism, but it's SameSite=Strict and
+    // frontend/backend can be deployed on entirely different sites (e.g. a Vercel
+    // frontend + a Render backend) — in that case the browser never attaches it, and
+    // refresh would 401 every single time the access token expires. Sending the
+    // in-memory copy in the body is a fallback the backend already accepts
+    // (auth.controller.js's `refresh` reads `req.body?.refreshToken`); mirrors the
+    // Bearer-header fallback accessToken already gets for the same reason.
+    const bodyRefreshToken = useAuthStore.getState().refreshToken;
     refreshPromise = axios
       .post<{ data: { accessToken: string; refreshToken: string } }>(
         `${API_BASE_URL}/auth/user/refresh`,
-        {},
+        bodyRefreshToken ? { refreshToken: bodyRefreshToken } : {},
         { withCredentials: true },
       )
       .then((res) => {
-        const token = res.data.data.accessToken;
+        const { accessToken, refreshToken } = res.data.data;
         if (useAuthStore.getState().sessionVersion === versionAtStart) {
-          useAuthStore.getState().setAccessToken(token);
+          useAuthStore.getState().setTokens(accessToken, refreshToken);
         }
-        return token;
+        return accessToken;
       })
       .catch(() => {
         if (useAuthStore.getState().sessionVersion === versionAtStart) {

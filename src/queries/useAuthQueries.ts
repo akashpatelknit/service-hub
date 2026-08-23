@@ -44,10 +44,10 @@ export function useMe() {
  * request paid a cold-start penalty) it would otherwise settle with `isError` *after* this
  * function sets the real session, and `useMe()`'s effect would clobber it back to `null`.
  */
-async function establishSession(tokens: { accessToken: string }, queryClient: QueryClient) {
+async function establishSession(tokens: { accessToken: string; refreshToken: string }, queryClient: QueryClient) {
   await queryClient.cancelQueries({ queryKey: queryKeys.auth.me() });
 
-  useAuthStore.getState().setAccessToken(tokens.accessToken);
+  useAuthStore.getState().setTokens(tokens.accessToken, tokens.refreshToken);
 
   const user = await queryClient.fetchQuery({ queryKey: queryKeys.auth.me(), queryFn: authApi.me });
   useAuthStore.getState().setUser(user);
