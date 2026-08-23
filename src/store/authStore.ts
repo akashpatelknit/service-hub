@@ -6,6 +6,14 @@ interface AuthState {
   user: CustomerProfile | null;
   /** True once the boot-time session check (GET /auth/user/me) has settled — gates rendering auth-dependent UI to avoid a logged-out flash. */
   isInitialized: boolean;
+  /**
+   * Bumped by every mutation below. Lets a long-running async op (client.ts's
+   * refresh-on-401 flow) detect that the session it started acting on has since
+   * moved on — e.g. a login completed while a stale, pre-login refresh attempt was
+   * still in flight — and skip applying its now-outdated result instead of
+   * clobbering the newer session.
+   */
+  sessionVersion: number;
   setSession: (accessToken: string, user: CustomerProfile) => void;
   setAccessToken: (accessToken: string) => void;
   setUser: (user: CustomerProfile | null) => void;
@@ -24,9 +32,10 @@ export const useAuthStore = create<AuthState>((set) => ({
   accessToken: null,
   user: null,
   isInitialized: false,
-  setSession: (accessToken, user) => set({ accessToken, user }),
-  setAccessToken: (accessToken) => set({ accessToken }),
-  setUser: (user) => set({ user }),
+  sessionVersion: 0,
+  setSession: (accessToken, user) => set((state) => ({ accessToken, user, sessionVersion: state.sessionVersion + 1 })),
+  setAccessToken: (accessToken) => set((state) => ({ accessToken, sessionVersion: state.sessionVersion + 1 })),
+  setUser: (user) => set((state) => ({ user, sessionVersion: state.sessionVersion + 1 })),
   setInitialized: () => set({ isInitialized: true }),
-  clearSession: () => set({ accessToken: null, user: null }),
+  clearSession: () => set((state) => ({ accessToken: null, user: null, sessionVersion: state.sessionVersion + 1 })),
 }));

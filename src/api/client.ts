@@ -40,6 +40,11 @@ let refreshPromise: Promise<string | null> | null = null;
 
 async function refreshAccessToken(): Promise<string | null> {
   if (!refreshPromise) {
+    // Snapshot the session version before the request goes out. If it's moved on by
+    // the time this settles (e.g. a login or another refresh already landed — see
+    // authStore.ts), the session this call was reasoning about no longer exists, so
+    // its result — success or failure — must not be applied on top of the newer one.
+    const versionAtStart = useAuthStore.getState().sessionVersion;
     refreshPromise = axios
       .post<{ data: { accessToken: string; refreshToken: string } }>(
         `${API_BASE_URL}/auth/user/refresh`,
@@ -48,11 +53,15 @@ async function refreshAccessToken(): Promise<string | null> {
       )
       .then((res) => {
         const token = res.data.data.accessToken;
-        useAuthStore.getState().setAccessToken(token);
+        if (useAuthStore.getState().sessionVersion === versionAtStart) {
+          useAuthStore.getState().setAccessToken(token);
+        }
         return token;
       })
       .catch(() => {
-        useAuthStore.getState().clearSession();
+        if (useAuthStore.getState().sessionVersion === versionAtStart) {
+          useAuthStore.getState().clearSession();
+        }
         return null;
       })
       .finally(() => {
