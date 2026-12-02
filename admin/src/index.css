@@ -1,0 +1,146 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  width: 100%;
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  background-color: #f5f6fa;
+}
+
+.dark body {
+  background-color: #0f1115;
+}
+
+/* Smooth, non-flashing light/dark transition. Scoped to color-related properties
+   only, so layout/transform animations elsewhere are unaffected. */
+body,
+body * {
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body,
+  body * {
+    transition: none;
+  }
+}
+
+/* Engaged for one paint by ThemeProvider during a mode switch (see theme/ThemeProvider.jsx).
+   Kills every transition — ours AND antd's own internal per-component ones (buttons,
+   inputs, menu items each ship a different default duration/easing we don't control) —
+   so the switch lands as a single atomic flip instead of components visibly cross-fading
+   at different speeds. Regular hover/interaction transitions are unaffected; this class
+   is never present outside the ~2-frame window of an active toggle. !important is
+   required to beat antd's own non-important transition declarations. */
+.theme-switching,
+.theme-switching * {
+  transition: none !important;
+}
+
+.hidescrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.customscrollbar::-webkit-scrollbar {
+  width: 4px;
+}
+
+.customscrollbar::-webkit-scrollbar-track {
+  background: #d9d9d9;
+}
+
+.customscrollbar::-webkit-scrollbar-thumb {
+  background: #48bb78;
+  border-radius: 100px;
+  height: 80px;
+}
+.customscrollbarRed::-webkit-scrollbar {
+  width: 4px;
+}
+
+.customscrollbarRed::-webkit-scrollbar-track {
+  background: #d9d9d9;
+}
+
+.customscrollbarRed::-webkit-scrollbar-thumb {
+  background: #ff1919;
+  border-radius: 20px;
+  height: 80px;
+}
+
+/* Apply border-radius to the outer container of the table */
+.custom-ant-table .ant-table-wrapper {
+  border-radius: 0px;
+  overflow: hidden; /* Ensure the content respects the border-radius */
+}
+
+/* Apply border-radius to the table itself */
+.custom-ant-table .ant-table {
+  border-radius: 0px;
+  overflow: hidden;
+}
+
+.ant-table-wrapper .ant-table-container {
+  border-radius: 0px;
+  overflow: hidden;
+}
+
+.custom-ant-table .ant-table-tbody > tr > td:first-child,
+.custom-ant-table .ant-table-thead > tr > th:first-child {
+  border-left: none;
+}
+
+/* Remove the right border of the last column */
+.custom-ant-table .ant-table-tbody > tr > td:last-child,
+.custom-ant-table .ant-table-thead > tr > th:last-child {
+  border-right: none;
+}
+
+/* Apply border-radius to the header and body parts individually */
+.custom-ant-table .ant-table-thead > tr:first-child th:first-child {
+  border-top-left-radius: 0px;
+  overflow: hidden;
+}
+
+.custom-ant-table .ant-table-thead > tr:first-child th:last-child {
+  border-top-right-radius: 0px;
+}
+
+.custom-ant-table .ant-table-tbody > tr:last-child td:first-child {
+  border-bottom-left-radius: 0px;
+}
+
+.custom-ant-table .ant-table-tbody > tr:last-child td:last-child {
+  border-bottom-right-radius: 0px;
+}
+
+/* Apply border-radius to the header and body parts individually */
+.custom-ant-table .ant-table-thead > tr > th {
+  font-family: 'Lexend', sans-serif;
+  color: #8f93a9;
+  font-weight: 500;
+}
+
+.custom-ant-table-normal .ant-table-thead > tr > th {
+  font-family: 'Poppins', sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.ant-modal .ant-modal-content {
+  padding: 15px 0px;
+}
+
+.ant-modal-body::-webkit-scrollbar {
+  width: 0;
+}
+
+.ant-modal-body {
+  scrollbar-width: none;
+}

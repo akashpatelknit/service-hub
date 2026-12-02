@@ -1,0 +1,379 @@
+import React, { useState, useEffect } from 'react';
+import {
+  Card,
+  Avatar,
+  Typography,
+  Button,
+  Space,
+  Tag,
+  Row,
+  Col,
+  Tabs,
+  Timeline,
+  Progress,
+  Statistic,
+  Badge,
+  Descriptions,
+} from 'antd';
+import { BiEdit, BiPhone, BiMessage, BiBlock, BiCheck, BiX, BiCalendar, BiMoney, BiStar } from 'react-icons/bi';
+import { FiMail, FiSmartphone, FiGift, FiActivity } from 'react-icons/fi';
+import { MdOutlineVerified, MdOutlineLocationOn, MdOutlineCheckCircle } from 'react-icons/md';
+import { useParams } from 'react-router-dom';
+import { useDataFetch } from '@/hooks/useData';
+import { ENDPOINTS } from '@/apis/endpoints';
+import Address from '@/components/common/Address';
+import DataTable from '@/components/table/DataTable';
+import BackButton from '@/components/common/BackButton';
+
+const { Title, Text } = Typography;
+const { TabPane } = Tabs;
+
+const UserDetailsPage = () => {
+  const params = useParams();
+  const [user, setUser] = useState(null);
+  const [activeTab, setActiveTab] = useState('bookings');
+
+  const { data: userInfo, isLoading } = useDataFetch(ENDPOINTS.USER.USER_BY_ID(params?.id));
+
+  useEffect(() => {
+    setUser(userInfo);
+  }, [userInfo]);
+
+  if (isLoading || !user) {
+    return <div>Loading...</div>;
+  }
+
+  const getVerificationStatus = () => {
+    if (user.isVerified && user.isEmailVerified && user.isMobileVerified) {
+      return { status: 'success', text: 'Fully Verified', color: 'green' };
+    } else if (user.isEmailVerified || user.isMobileVerified) {
+      return { status: 'warning', text: 'Partially Verified', color: 'orange' };
+    } else {
+      return { status: 'error', text: 'Not Verified', color: 'red' };
+    }
+  };
+
+  const bookingColumns = [
+    {
+      title: 'Service',
+      key: 'service',
+      render: (_, record) => <Text className="font-medium">{record?.serviceTemplate?.title}</Text>,
+    },
+    {
+      title: 'Date & Time',
+      key: 'datetime',
+      render: (_, record) => (
+        <div>
+          <Text className="font-medium">{record.date}</Text>
+          <br />
+          <Text className="text-gray-500 text-sm">{record.time}</Text>
+        </div>
+      ),
+    },
+    {
+      title: 'Vendor',
+      key: 'vendor',
+      render: (_, record) => (
+        <div>
+          <Text className="font-medium capitalize">
+            {record.vendor?.firstName} {record?.vendor?.lastName}
+          </Text>
+        </div>
+      ),
+    },
+    {
+      title: 'Amount',
+      dataIndex: 'pricing',
+      key: 'pricing',
+      render: (amount, record) => <Text className="font-semibold">₹{record?.pricing?.totalAmount}</Text>,
+    },
+    {
+      title: 'Status',
+      key: 'status',
+      render: (_, record) => (
+        <Tag color={record.status === 'completed' ? 'success' : record.status === 'cancelled' ? 'error' : 'processing'}>
+          {record.status.charAt(0).toUpperCase() + record.status.slice(1)}
+        </Tag>
+      ),
+    },
+  ];
+
+  const verificationStatus = getVerificationStatus();
+
+  return (
+    <div className="w-full min-h-screen space-y-4">
+      <BackButton />
+
+      <Card className="mb-6 " style={{ borderRadius: '12px' }}>
+        <Row gutter={[24, 24]} align="middle">
+          <Col xs={24} sm={8} md={6} lg={4}>
+            <div className="text-center">
+              <div className="relative inline-block">
+                <Avatar size={120} src={user?.avatar} className="border-4 border-blue-100">
+                  {user?.firstName ?? 'U'}
+                  {user?.lastName ?? ''}
+                </Avatar>
+                {user.isVerified && (
+                  <MdOutlineVerified
+                    className="absolute -bottom-2 -right-2 text-green-600 bg-white rounded-full p-1"
+                    size={28}
+                  />
+                )}
+              </div>
+              <div className="mt-3">
+                <Badge status={verificationStatus?.status} text={verificationStatus?.text} />
+              </div>
+            </div>
+          </Col>
+
+          <Col xs={24} sm={16} md={12} lg={12}>
+            <div className="space-y-3">
+              <div>
+                <Title level={2} className="!mb-1">
+                  {user?.firstName} {user?.middleName} {user?.lastName}
+                </Title>
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex items-center gap-2">
+                  <FiMail className="text-gray-500" />
+                  <Text>{user.email}</Text>
+                  {user.isEmailVerified && <MdOutlineVerified className="text-green-600" />}
+                </div>
+                <div className="flex items-center gap-2">
+                  <FiSmartphone className="text-gray-500" />
+                  <Text>{user.phoneNumber}</Text>
+                  {user.isMobileVerified && <MdOutlineVerified className="text-green-600" />}
+                </div>
+                <div className="flex items-start gap-2">
+                  <div className="h-5 w-5">
+                    <MdOutlineLocationOn className="text-gray-500 text-lg h-5" size={16} />
+                  </div>
+                  <Text>
+                    <Address
+                      address={user.addresses.find((addr) => addr.address.isDefault) || user.addresses[0].address}
+                      simple
+                    />
+                  </Text>
+                </div>
+                <div className="flex items-center gap-2">
+                  <BiCalendar className="text-gray-500" />
+                  <Text>Joined {new Date(user.joinedDate).toLocaleDateString()}</Text>
+                </div>
+              </div>
+            </div>
+          </Col>
+        </Row>
+
+        {/* Action Buttons */}
+        <div className="mt-6 pt-4 border-t border-gray-200">
+          <Space wrap>
+            <Button type="primary" icon={<BiEdit />}>
+              Edit Profile
+            </Button>
+            <Button icon={<BiPhone />} className="text-green-600">
+              Call User
+            </Button>
+            <Button icon={<BiMessage />} className="text-blue-600">
+              Send Message
+            </Button>
+            {user.isVerified ? (
+              <Button icon={<BiBlock />} danger>
+                Block User
+              </Button>
+            ) : (
+              <Button icon={<BiCheck />} className="text-green-600">
+                Verify User
+              </Button>
+            )}
+            <Button icon={<FiGift />} className="text-purple-600">
+              Send Reward
+            </Button>
+          </Space>
+        </div>
+      </Card>
+
+      {/* Detailed Information Tabs */}
+      <Card className="hover:shadow-lg transition-shadow duration-300" style={{ borderRadius: '12px' }}>
+        <Tabs activeKey={activeTab} onChange={setActiveTab}>
+          {/* Overview Tab */}
+          {/* <TabPane tab="Overview" key="overview">
+            <Row gutter={[24, 24]}>
+              <Col xs={24} lg={12}>
+                <Card title="Account Information" size="small" className="mb-4" style={{ borderRadius: '8px' }}>
+                  <Descriptions column={1} size="small">
+                    <Descriptions.Item label="User ID">{user._id}</Descriptions.Item>
+                    <Descriptions.Item label="Date of Birth">
+                      {new Date(user.dob).toLocaleDateString()}
+                    </Descriptions.Item>
+                  </Descriptions>
+                </Card>
+
+                <Card title="Activity Summary" size="small" style={{ borderRadius: '8px' }}>
+                  <div className="space-y-4">
+                    <div className="flex justify-between items-center">
+                      <Text>Account Completion</Text>
+                      <Progress percent={85} size="small" status="active" strokeColor="#1976D2" />
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <Text>Booking Frequency</Text>
+                      <Progress percent={70} size="small" strokeColor="#388E3C" />
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <Text>Customer Satisfaction</Text>
+                      <Progress percent={95} size="small" strokeColor="#F57C00" />
+                    </div>
+                  </div>
+                </Card>
+              </Col>
+
+              <Col xs={24} lg={12}>
+                <Card title="Recent Activity" size="small" style={{ borderRadius: '8px' }}>
+                  <Timeline>
+                    <Timeline.Item dot={<MdOutlineCheckCircle className="text-green-600" />} color="green">
+                      <div>
+                        <Text className="font-medium">Booking Completed</Text>
+                        <br />
+                        <Text className="text-gray-500 text-sm">Deep House Cleaning - Aug 5, 2024</Text>
+                      </div>
+                    </Timeline.Item>
+                    <Timeline.Item dot={<BiMoney className="text-blue-600" />} color="blue">
+                      <div>
+                        <Text className="font-medium">Payment Successful</Text>
+                        <br />
+                        <Text className="text-gray-500 text-sm">₹899 paid via UPI - Aug 5, 2024</Text>
+                      </div>
+                    </Timeline.Item>
+                    <Timeline.Item dot={<BiStar className="text-yellow-600" />} color="orange">
+                      <div>
+                        <Text className="font-medium">Rating Given</Text>
+                        <br />
+                        <Text className="text-gray-500 text-sm">5 stars to Rajesh Kumar - Aug 5, 2024</Text>
+                      </div>
+                    </Timeline.Item>
+                    <Timeline.Item dot={<FiActivity className="text-purple-600" />} color="purple">
+                      <div>
+                        <Text className="font-medium">Profile Updated</Text>
+                        <br />
+                        <Text className="text-gray-500 text-sm">Added new address - Aug 1, 2024</Text>
+                      </div>
+                    </Timeline.Item>
+                  </Timeline>
+                </Card>
+              </Col>
+            </Row>
+          </TabPane> */}
+
+          {/* Booking History Tab */}
+          <TabPane tab="Booking History" key="bookings">
+            <DataTable
+              columns={bookingColumns}
+              tableData={user.bookings}
+              rowKey="_id"
+              pagination={{ pageSize: 10 }}
+              isScroll={false}
+            />
+          </TabPane>
+
+          <TabPane tab="Payments" key="payments">
+            <div>Payments content goes here...</div>
+          </TabPane>
+
+          <TabPane tab="Orders" key="orders">
+            <div>Referrals content goes here...</div>
+          </TabPane>
+
+          {/* Addresses Tab */}
+          <TabPane tab="Addresses" key="addresses">
+            <Row gutter={[16, 16]}>
+              {user.addresses.map((addr, index) => {
+                const address = addr.address;
+                return (
+                  <Col xs={24} md={12} key={address._id}>
+                    <Card
+                      title={
+                        <div className="flex items-center justify-between">
+                          <span>{address.type} Address</span>
+                          <div>
+                            {addr.isDefault && <Tag color="blue">Default</Tag>}
+                            {addr.isCurrent && <Tag color="green">Current</Tag>}
+                          </div>
+                        </div>
+                      }
+                      size="small"
+                      style={{ borderRadius: '8px' }}
+                    >
+                      <Address address={address} />
+                    </Card>
+                  </Col>
+                );
+              })}
+            </Row>
+          </TabPane>
+
+          {/* Support Tab */}
+          <TabPane tab="Support" key="support">
+            <Card
+              title="Support Tickets"
+              size="small"
+              style={{ borderRadius: '8px' }}
+              extra={
+                <Button type="primary" size="small">
+                  Create New Ticket
+                </Button>
+              }
+            >
+              {/* {user.supportTickets.length > 0 ? (
+                <List
+                  dataSource={user.supportTickets}
+                  renderItem={(ticket) => (
+                    <List.Item>
+                      <List.Item.Meta
+                        title={
+                          <div className="flex items-center gap-2">
+                            <Text>{ticket.subject}</Text>
+                            <Tag color={ticket.status === 'resolved' ? 'success' : 'processing'}>{ticket.status}</Tag>
+                            <Tag
+                              color={
+                                ticket.priority === 'high'
+                                  ? 'error'
+                                  : ticket.priority === 'medium'
+                                    ? 'warning'
+                                    : 'default'
+                              }
+                            >
+                              {ticket.priority}
+                            </Tag>
+                          </div>
+                        }
+                        description={
+                          <div>
+                            <Text className="text-sm">Created: {new Date(ticket.createdAt).toLocaleString()}</Text>
+                            {ticket.resolvedAt && (
+                              <>
+                                <br />
+                                <Text className="text-sm text-green-600">
+                                  Resolved: {new Date(ticket.resolvedAt).toLocaleString()}
+                                </Text>
+                              </>
+                            )}
+                          </div>
+                        }
+                      />
+                    </List.Item>
+                  )}
+                />
+              ) : (
+                <div className="text-center py-8">
+                  <Text className="text-gray-500">No support tickets found</Text>
+                </div>
+              )} */}
+            </Card>
+          </TabPane>
+        </Tabs>
+      </Card>
+    </div>
+  );
+};
+
+export default UserDetailsPage;
