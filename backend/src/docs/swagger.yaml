@@ -1,0 +1,205 @@
+openapi: 3.0.0
+info:
+  title: ServiceHub API Documentation
+  version: 1.0.0
+  description: Complete API documentation for ServiceHub application
+  contact:
+    name: API Support
+    email: support@servicehub.com
+
+servers:
+  - url: http://localhost:8000/api/v1
+    description: Development server
+  - url: https://api.servicehub.com/api/v1
+    description: Production server
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  # Schemas are auto-loaded from every file under ./schemas/*.yaml by
+  # config/swagger.js — no need to $ref them individually here.
+  schemas: {}
+
+tags:
+  - name: User Authentication
+    description: Signup, login, tokens, and password management for the User identity
+  - name: Vendor Authentication
+    description: Signup, login, tokens, and password management for the Vendor identity
+  - name: Admin Authentication
+    description: Login, tokens, and password management for the Admin identity (no public signup)
+  - name: Vendor KYC
+    description: Vendor-only multi-step, payment-gated KYC state machine
+  - name: Admin Management
+    description: Admin sub-role assignment and KYC review — permission-gated by ADMIN_SUB_ROLE_PERMISSIONS
+  - name: Address
+    description: Address CRUD — used to get an address id to reference from KYC step 1
+  - name: User Profile
+    description: Self-service profile and password management for the User identity
+  - name: User Addresses
+    description: Self-service address book for the User identity — the shared Address collection, scoped to owner=me
+  - name: Admin — User Management
+    description: Admin listing/lookup/block/deactivate of customer accounts — permission-gated by ADMIN_SUB_ROLE_PERMISSIONS on the `users` resource
+  - name: Catalog Categories
+    description: Level 1 of the service catalog hierarchy. Public reads, admin-only writes.
+  - name: Catalog Subcategories
+    description: Level 2 of the service catalog hierarchy. Public reads, admin-only writes.
+  - name: Catalog Service Groups
+    description: Level 3 of the service catalog hierarchy. Public reads, admin-only writes.
+  - name: Catalog Services
+    description: Level 4 (leaf) of the service catalog hierarchy. Public reads, admin-only writes.
+  - name: Catalog Add-ons
+    description: Booking add-ons linked to a Service or ServiceGroup. Public reads, admin-only writes.
+  - name: Vendor Service Requests
+    description: Vendor-facing endpoints to browse and request catalog services.
+  - name: Admin — Vendor Service Requests
+    description: Admin review/approval of vendor service requests.
+  - name: Catalog Media
+    description: Presigned direct-to-R2 image upload for catalog entries.
+
+paths:
+  # User Auth Routes
+  /auth/user/signup:
+    $ref: './paths/auth/user.yaml#/signup'
+  /auth/user/login:
+    $ref: './paths/auth/user.yaml#/login'
+  /auth/user/refresh:
+    $ref: './paths/auth/user.yaml#/refresh'
+  /auth/user/logout:
+    $ref: './paths/auth/user.yaml#/logout'
+  /auth/user/forgot-password:
+    $ref: './paths/auth/user.yaml#/forgotPassword'
+  /auth/user/reset-password:
+    $ref: './paths/auth/user.yaml#/resetPassword'
+  /auth/user/change-password:
+    $ref: './paths/auth/user.yaml#/changePassword'
+
+  # Vendor Auth Routes
+  /auth/vendor/signup:
+    $ref: './paths/auth/vendor.yaml#/signup'
+  /auth/vendor/login:
+    $ref: './paths/auth/vendor.yaml#/login'
+  /auth/vendor/refresh:
+    $ref: './paths/auth/vendor.yaml#/refresh'
+  /auth/vendor/logout:
+    $ref: './paths/auth/vendor.yaml#/logout'
+  /auth/vendor/forgot-password:
+    $ref: './paths/auth/vendor.yaml#/forgotPassword'
+  /auth/vendor/reset-password:
+    $ref: './paths/auth/vendor.yaml#/resetPassword'
+  /auth/vendor/change-password:
+    $ref: './paths/auth/vendor.yaml#/changePassword'
+
+  # Admin Auth Routes (no signup — see /admin/{adminId}/sub-role)
+  /auth/admin/login:
+    $ref: './paths/auth/admin.yaml#/login'
+  /auth/admin/refresh:
+    $ref: './paths/auth/admin.yaml#/refresh'
+  /auth/admin/logout:
+    $ref: './paths/auth/admin.yaml#/logout'
+  /auth/admin/forgot-password:
+    $ref: './paths/auth/admin.yaml#/forgotPassword'
+  /auth/admin/reset-password:
+    $ref: './paths/auth/admin.yaml#/resetPassword'
+  /auth/admin/change-password:
+    $ref: './paths/auth/admin.yaml#/changePassword'
+
+  # Vendor KYC Routes
+  /vendor/kyc:
+    $ref: './paths/auth/kyc.yaml#/getStatus'
+  /vendor/kyc/steps/info:
+    $ref: './paths/auth/kyc.yaml#/submitInfo'
+  /vendor/kyc/steps/documents:
+    $ref: './paths/auth/kyc.yaml#/submitDocuments'
+  /vendor/kyc/steps/bank-details:
+    $ref: './paths/auth/kyc.yaml#/submitBankDetails'
+  /vendor/kyc/payment/initiate:
+    $ref: './paths/auth/kyc.yaml#/initiatePayment'
+  /vendor/kyc/payment/verify:
+    $ref: './paths/auth/kyc.yaml#/verifyPayment'
+
+  # Admin Management Routes
+  /admin/{adminId}/sub-role:
+    $ref: './paths/auth/adminManagement.yaml#/assignSubRole'
+  /admin/kyc/{vendorId}/approve:
+    $ref: './paths/auth/adminManagement.yaml#/approveKyc'
+  /admin/kyc/{vendorId}/reject:
+    $ref: './paths/auth/adminManagement.yaml#/rejectKyc'
+
+  # Address Routes
+  /addresses:
+    $ref: './paths/address.yaml#/create'
+  /addresses/{addressId}:
+    $ref: './paths/address.yaml#/byId'
+
+  # User Profile Routes
+  /users/me:
+    $ref: './paths/customer/profile.yaml#/me'
+  /users/me/password:
+    $ref: './paths/customer/profile.yaml#/changePassword'
+
+  # User Address Routes
+  /users/me/addresses:
+    $ref: './paths/customer/address.yaml#/collection'
+  /users/me/addresses/{addressId}:
+    $ref: './paths/customer/address.yaml#/byId'
+  /users/me/addresses/{addressId}/default:
+    $ref: './paths/customer/address.yaml#/setDefault'
+
+  # Admin — User Management Routes
+  /admin/users:
+    $ref: './paths/customer/admin.yaml#/list'
+  /admin/users/{id}:
+    $ref: './paths/customer/admin.yaml#/byId'
+  /admin/users/{id}/block:
+    $ref: './paths/customer/admin.yaml#/block'
+  /admin/users/{id}/deactivate:
+    $ref: './paths/customer/admin.yaml#/deactivate'
+
+  # Service Catalog — Categories (level 1)
+  /service-catalog/categories:
+    $ref: './paths/service-catalog/category.yaml#/list'
+  /service-catalog/categories/{categoryId}:
+    $ref: './paths/service-catalog/category.yaml#/byId'
+
+  # Service Catalog — Subcategories (level 2)
+  /service-catalog/subcategories:
+    $ref: './paths/service-catalog/subcategory.yaml#/list'
+  /service-catalog/subcategories/{subcategoryId}:
+    $ref: './paths/service-catalog/subcategory.yaml#/byId'
+
+  # Service Catalog — Service Groups (level 3)
+  /service-catalog/service-groups:
+    $ref: './paths/service-catalog/serviceGroup.yaml#/list'
+  /service-catalog/service-groups/{serviceGroupId}:
+    $ref: './paths/service-catalog/serviceGroup.yaml#/byId'
+
+  # Service Catalog — Services (level 4)
+  /service-catalog/services:
+    $ref: './paths/service-catalog/service.yaml#/list'
+  /service-catalog/services/{serviceId}:
+    $ref: './paths/service-catalog/service.yaml#/byId'
+
+  # Service Catalog — Add-ons
+  /service-catalog/add-ons:
+    $ref: './paths/service-catalog/addOn.yaml#/list'
+  /service-catalog/add-ons/{addOnId}:
+    $ref: './paths/service-catalog/addOn.yaml#/byId'
+
+  # Service Catalog — Vendor Service Requests
+  # (POST = vendor request, GET = admin list — same URL, resolved as one path item)
+  /service-catalog/vendor-services:
+    $ref: './paths/service-catalog/vendorService.yaml#/collection'
+  /service-catalog/vendor-services/me:
+    $ref: './paths/service-catalog/vendorService.yaml#/listMine'
+  /service-catalog/vendor-services/{vendorServiceId}/approve:
+    $ref: './paths/service-catalog/vendorService.yaml#/approve'
+  /service-catalog/vendor-services/{vendorServiceId}/reject:
+    $ref: './paths/service-catalog/vendorService.yaml#/reject'
+
+  # Service Catalog — Media (presigned R2 upload)
+  /service-catalog/media/presigned-url:
+    $ref: './paths/service-catalog/media.yaml#/presignedUploadUrl'
